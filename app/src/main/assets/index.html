@@ -1,0 +1,2066 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#D9777F">
+<title>Ημερολόγιο Μωρού</title>
+<style>
+  :root {
+    --bg: #FDF8F5;
+    --card: #FFFFFF;
+    --text: #2D2627;
+    --muted: #7A6E70;
+    --border: #EFE4DF;
+    --primary: #D9777F;
+    --primary-soft: #FCEEEF;
+    --feed: #D9777F;
+    --feed-soft: #FCEEEF;
+    --diaper: #5E9785;
+    --diaper-soft: #EBF5F1;
+    --weight: #C98E4E;
+    --weight-soft: #FAF1E6;
+    --danger: #C94A4A;
+    --danger-soft: #FDECEC;
+    --input-bg: #FAF5F2;
+    --shadow: 0 2px 10px rgba(45, 38, 39, 0.06);
+    --radius: 16px;
+  }
+
+  body.night {
+    --bg: #121012;
+    --card: #1D1A1D;
+    --text: #EFE8E9;
+    --muted: #A39698;
+    --border: #302A2E;
+    --primary: #D47A82;
+    --primary-soft: #332024;
+    --feed: #D47A82;
+    --feed-soft: #332024;
+    --diaper: #6CA895;
+    --diaper-soft: #1C2E29;
+    --weight: #D19B5E;
+    --weight-soft: #30261B;
+    --danger: #E06666;
+    --danger-soft: #361D1D;
+    --input-bg: #262226;
+    --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.4;
+    min-height: 100%;
+  }
+
+  body {
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Header */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .topbar-title {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .topbar-title h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+  }
+
+  .topbar-sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .icon-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  /* Main Container */
+  .container {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 14px 16px 20px;
+  }
+
+  .view {
+    display: none;
+  }
+
+  .view.active {
+    display: block;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+
+  .card-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin: 0 0 10px 0;
+  }
+
+  /* Welcome Banner */
+  .welcome-card {
+    background: var(--primary-soft);
+    border: 1px solid var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .welcome-text {
+    font-size: 14px;
+  }
+
+  .welcome-text strong {
+    display: block;
+    font-size: 15px;
+    margin-bottom: 2px;
+  }
+
+  /* Summary Card */
+  .last-feed-label {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .last-feed-time {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--primary);
+    line-height: 1.2;
+  }
+
+  .last-feed-detail {
+    font-size: 14px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .today-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .today-stat {
+    text-align: center;
+    background: var(--input-bg);
+    border-radius: 12px;
+    padding: 8px 4px;
+  }
+
+  .today-stat .val {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .today-stat .lbl {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* Timer Card */
+  .timer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .awake-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 12px;
+    background: var(--diaper-soft);
+    color: var(--diaper);
+    white-space: nowrap;
+  }
+
+  .timer-display {
+    font-size: 40px;
+    font-weight: 800;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 1px;
+    margin: 4px 0 14px;
+    color: var(--text);
+  }
+
+  .timer-actions {
+    display: flex;
+    gap: 10px;
+  }
+
+  /* Quick Log Buttons */
+  .quick-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .quick-btn {
+    width: 100%;
+    min-height: 60px;
+    border-radius: var(--radius);
+    border: 1.5px solid transparent;
+    padding: 12px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .quick-btn .q-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .quick-btn .q-sub {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    opacity: 0.85;
+    margin-top: 1px;
+  }
+
+  .quick-feed {
+    background: var(--feed-soft);
+    border-color: var(--feed);
+    color: var(--feed);
+  }
+  .quick-feed .q-icon { background: var(--feed); color: #fff; }
+
+  .quick-diaper {
+    background: var(--diaper-soft);
+    border-color: var(--diaper);
+    color: var(--diaper);
+  }
+  .quick-diaper .q-icon { background: var(--diaper); color: #fff; }
+
+  .quick-weight {
+    background: var(--weight-soft);
+    border-color: var(--weight);
+    color: var(--weight);
+  }
+  .quick-weight .q-icon { background: var(--weight); color: #fff; }
+
+  /* Buttons */
+  .btn {
+    border: none;
+    border-radius: 12px;
+    min-height: 48px;
+    padding: 10px 16px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex: 1;
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    color: #FFFFFF;
+  }
+
+  .btn-secondary {
+    background: var(--input-bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .btn-danger {
+    background: var(--danger-soft);
+    color: var(--danger);
+    border: 1px solid var(--danger);
+  }
+
+  .btn-sm {
+    min-height: 36px;
+    padding: 6px 12px;
+    font-size: 13px;
+    flex: 0 0 auto;
+  }
+
+  /* Filter Tabs */
+  .filter-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+
+  .filter-pill {
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    border-radius: 20px;
+    padding: 8px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .filter-pill.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #FFFFFF;
+  }
+
+  /* History List */
+  .date-header {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    margin: 14px 4px 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+
+  .entry-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    cursor: pointer;
+  }
+
+  .entry-dot {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .entry-dot.feed { background: var(--feed-soft); color: var(--feed); }
+  .entry-dot.diaper { background: var(--diaper-soft); color: var(--diaper); }
+  .entry-dot.weight { background: var(--weight-soft); color: var(--weight); }
+
+  .entry-body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .entry-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .entry-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .entry-time {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .entry-meta {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  .entry-badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--input-bg);
+    color: var(--muted);
+    border-radius: 8px;
+    padding: 2px 8px;
+    margin-top: 5px;
+  }
+
+  .entry-comment {
+    font-size: 13px;
+    color: var(--text);
+    background: var(--input-bg);
+    border-left: 3px solid var(--primary);
+    border-radius: 6px;
+    padding: 6px 8px;
+    margin-top: 6px;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 36px 16px;
+    color: var(--muted);
+    font-size: 15px;
+  }
+
+  /* Forms */
+  .field {
+    margin-bottom: 14px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .input, textarea, select {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--input-bg);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 16px;
+    outline: none;
+  }
+
+  .input:focus, textarea:focus, select:focus {
+    border-color: var(--primary);
+  }
+
+  textarea {
+    min-height: 84px;
+    resize: vertical;
+  }
+
+  .hint {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* Choice Grid */
+  .choice-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .choice-grid.cols-3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .choice-btn {
+    min-height: 46px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: var(--input-bg);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 8px 6px;
+    text-align: center;
+  }
+
+  .choice-btn.active {
+    background: var(--primary-soft);
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .chip {
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    border-radius: 16px;
+    padding: 5px 11px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* Toggle Switch */
+  .switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .switch {
+    position: relative;
+    width: 52px;
+    height: 30px;
+    flex-shrink: 0;
+  }
+
+  .switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .slider {
+    position: absolute;
+    inset: 0;
+    background: var(--border);
+    border-radius: 30px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .slider:before {
+    content: "";
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    left: 3px;
+    top: 3px;
+    background: #FFFFFF;
+    border-radius: 50%;
+    transition: 0.2s;
+  }
+
+  .switch input:checked + .slider {
+    background: var(--primary);
+  }
+
+  .switch input:checked + .slider:before {
+    transform: translateX(22px);
+  }
+
+  /* Bottom Navigation */
+  .bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    display: flex;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .nav-btn {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    padding: 10px 4px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .nav-btn.active {
+    color: var(--primary);
+  }
+
+  /* Modals */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(0, 0, 0, 0.55);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .modal-overlay.open {
+    display: flex;
+  }
+
+  .modal-sheet {
+    background: var(--card);
+    width: 100%;
+    max-width: 560px;
+    max-height: 92vh;
+    overflow-y: auto;
+    border-radius: 22px 22px 0 0;
+    padding: 18px 18px calc(20px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .modal-header h2 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 800;
+  }
+
+  .close-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: none;
+    background: var(--input-bg);
+    color: var(--text);
+    font-size: 20px;
+    cursor: pointer;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .delete-box {
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 12px;
+    background: var(--danger-soft);
+    border: 1px solid var(--danger);
+    display: none;
+  }
+
+  .delete-box.open {
+    display: block;
+  }
+
+  .delete-box p {
+    margin: 0 0 10px 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--danger);
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 84px;
+    transform: translateX(-50%) translateY(20px);
+    background: #2D2627;
+    color: #FFFFFF;
+    padding: 10px 18px;
+    border-radius: 24px;
+    font-size: 14px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 80;
+    max-width: 90%;
+    text-align: center;
+  }
+
+  body.night .toast {
+    background: #EFE8E9;
+    color: #121012;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .hidden {
+    display: none !important;
+  }
+
+  .row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-title">
+    <h1>Ημερολόγιο Μωρού</h1>
+    <div id="headerSub" class="topbar-sub">Απλή καθημερινή παρακολούθηση</div>
+  </div>
+  <button id="nightQuickBtn" class="icon-btn" type="button" aria-label="Νυχτερινή λειτουργία">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+    </svg>
+  </button>
+</header>
+
+<main class="container">
+
+  <!-- VIEW 1: HOME -->
+  <section id="view-home" class="view active">
+
+    <div id="welcomeCard" class="card welcome-card hidden">
+      <div class="welcome-text">
+        <strong>Καλώς ήρθατε!</strong>
+        Προσθέστε το όνομα και τα στοιχεία του μωρού στις Ρυθμίσεις.
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button id="goSettingsBtn" class="btn btn-primary btn-sm" type="button">Ρυθμίσεις</button>
+        <button id="dismissWelcomeBtn" class="btn btn-secondary btn-sm" type="button">×</button>
+      </div>
+    </div>
+
+    <!-- Last Feed & Today Summary -->
+    <div class="card">
+      <div class="last-feed-label">Από το τελευταίο γεύμα</div>
+      <div id="lastFeedAgo" class="last-feed-time">Καμία καταχώρηση</div>
+      <div id="lastFeedDetail" class="last-feed-detail">Πατήστε «+ Γεύμα» για να ξεκινήσετε.</div>
+
+      <div class="today-grid">
+        <div class="today-stat">
+          <div id="statFeeds" class="val">0</div>
+          <div class="lbl">Γεύματα σήμερα</div>
+        </div>
+        <div class="today-stat">
+          <div id="statDiapers" class="val">0</div>
+          <div class="lbl">Πάνες σήμερα</div>
+        </div>
+        <div class="today-stat">
+          <div id="statWeight" class="val">—</div>
+          <div class="lbl">Τελευτ. βάρος</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Simple Feed Timer -->
+    <div class="card">
+      <div class="timer-head">
+        <div class="card-title" style="margin:0;">Χρονόμετρο Γεύματος</div>
+        <span id="awakeBadge" class="awake-pill hidden">Οθόνη ενεργή</span>
+      </div>
+      <div id="timerDisplay" class="timer-display">00:00</div>
+      <div class="timer-actions">
+        <button id="timerToggleBtn" class="btn btn-primary" type="button" onclick="toggleTimer()">Έναρξη</button>
+        <button id="timerSaveBtn" class="btn btn-secondary hidden" type="button" onclick="saveTimerToFeed()">Αποθήκευση</button>
+        <button id="timerResetBtn" class="btn btn-secondary hidden" type="button" style="flex:0 0 auto;" onclick="resetTimer()">Μηδενισμός</button>
+      </div>
+    </div>
+
+    <!-- 3 Big Quick-Log Buttons -->
+    <div class="quick-grid">
+      <button class="quick-btn quick-feed" type="button" onclick="openModal('feed')">
+        <span class="q-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+          </svg>
+        </span>
+        <span>+ Γεύμα<span class="q-sub">Θηλασμός (Αριστερό / Δεξί) ή Μπιμπερό</span></span>
+      </button>
+
+      <button class="quick-btn quick-diaper" type="button" onclick="openModal('diaper')">
+        <span class="q-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M8 14s1.5 2 4 2 4-2 4-2"></path>
+            <line x1="9" y1="9" x2="9.01" y2="9"></line>
+            <line x1="15" y1="9" x2="15.01" y2="9"></line>
+          </svg>
+        </span>
+        <span>+ Πάνα<span class="q-sub">Ούρα, Κόπρανα ή Και τα δύο</span></span>
+      </button>
+
+      <button class="quick-btn quick-weight" type="button" onclick="openModal('weight')">
+        <span class="q-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 18h12a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2z"></path>
+            <path d="M12 10v4"></path>
+            <path d="M9 10h6"></path>
+          </svg>
+        </span>
+        <span>+ Βάρος<span class="q-sub">Εβδομαδιαίο βάρος &amp; σχόλια</span></span>
+      </button>
+    </div>
+
+  </section>
+
+  <!-- VIEW 2: HISTORY -->
+  <section id="view-history" class="view">
+    <div class="filter-row">
+      <button class="filter-pill active" type="button" data-filter="all" onclick="setFilter('all')">Όλα</button>
+      <button class="filter-pill" type="button" data-filter="feed" onclick="setFilter('feed')">Γεύματα</button>
+      <button class="filter-pill" type="button" data-filter="diaper" onclick="setFilter('diaper')">Πάνες</button>
+      <button class="filter-pill" type="button" data-filter="weight" onclick="setFilter('weight')">Βάρος</button>
+    </div>
+    <div id="historyList"></div>
+  </section>
+
+  <!-- VIEW 3: SETTINGS -->
+  <section id="view-settings" class="view">
+
+    <div class="card">
+      <div class="card-title">Στοιχεία Μωρού</div>
+      <div class="field">
+        <label for="profName">Όνομα μωρού</label>
+        <input id="profName" class="input" type="text" placeholder="π.χ. Μαρία">
+      </div>
+      <div class="field">
+        <label for="profDob">Ημερομηνία γέννησης</label>
+        <input id="profDob" class="input" type="date">
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label for="profWeight">Βάρος γέννησης (kg)</label>
+          <input id="profWeight" class="input" type="text" inputmode="decimal" placeholder="π.χ. 3.35">
+        </div>
+        <div class="field">
+          <label for="profHeight">Ύψος γέννησης (cm)</label>
+          <input id="profHeight" class="input" type="text" inputmode="decimal" placeholder="π.χ. 51">
+        </div>
+      </div>
+      <button id="saveProfileBtn" class="btn btn-primary" type="button" style="width:100%;">Αποθήκευση στοιχείων</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Εμφάνιση</div>
+      <div class="switch-row">
+        <div>
+          <div style="font-weight:700;">Νυχτερινή λειτουργία</div>
+          <div class="hint" style="margin-top:2px;">Απαλά σκούρα χρώματα για τη νύχτα</div>
+        </div>
+        <label class="switch">
+          <input id="nightSwitch" type="checkbox">
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Αντίγραφο Ασφαλείας</div>
+      <div id="backupInfo" class="hint" style="margin-bottom:12px; font-size:13px;">Αποθηκευμένες καταχωρήσεις: 0</div>
+      <div class="row-2">
+        <button id="backupBtn" class="btn btn-primary" type="button">Αποθήκευση</button>
+        <button id="restoreBtn" class="btn btn-secondary" type="button">Επαναφορά</button>
+      </div>
+      <input id="restoreFileInput" type="file" accept=".json,application/json,text/plain" class="hidden">
+      <div style="margin-top:10px; text-align:center;">
+        <button id="openTextBackupBtn" class="btn btn-secondary btn-sm" type="button">Αντιγραφή / Επικόλληση κειμένου</button>
+      </div>
+    </div>
+
+  </section>
+
+</main>
+
+<!-- BOTTOM NAVIGATION -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" type="button" data-tab="home" onclick="switchTab('home')">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+      <polyline points="9 22 9 12 15 12 15 22"></polyline>
+    </svg>
+    <span>Αρχική</span>
+  </button>
+  <button class="nav-btn" type="button" data-tab="history" onclick="switchTab('history')">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="8" y1="6" x2="21" y2="6"></line>
+      <line x1="8" y1="12" x2="21" y2="12"></line>
+      <line x1="8" y1="18" x2="21" y2="18"></line>
+      <line x1="3" y1="6" x2="3.01" y2="6"></line>
+      <line x1="3" y1="12" x2="3.01" y2="12"></line>
+      <line x1="3" y1="18" x2="3.01" y2="18"></line>
+    </svg>
+    <span>Ιστορικό</span>
+  </button>
+  <button class="nav-btn" type="button" data-tab="settings" onclick="switchTab('settings')">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="3"></circle>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+    </svg>
+    <span>Ρυθμίσεις</span>
+  </button>
+</nav>
+
+<!-- ENTRY MODAL -->
+<div id="entryModal" class="modal-overlay">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h2 id="modalTitle">Νέα καταχώρηση</h2>
+      <button class="close-btn" type="button" onclick="closeModal()">×</button>
+    </div>
+
+    <div class="field">
+      <label for="entryDateTime">Ημερομηνία &amp; Ώρα</label>
+      <input id="entryDateTime" class="input" type="datetime-local">
+    </div>
+
+    <!-- FEED FIELDS -->
+    <div id="feedFields" class="hidden">
+      <div class="field">
+        <label>Τρόπος σίτισης</label>
+        <div class="choice-grid">
+          <button type="button" class="choice-btn" data-feed="left" onclick="selectFeedType('left')">Αριστερό</button>
+          <button type="button" class="choice-btn" data-feed="right" onclick="selectFeedType('right')">Δεξί</button>
+          <button type="button" class="choice-btn" data-feed="both" onclick="selectFeedType('both')">Και τα δύο</button>
+          <button type="button" class="choice-btn" data-feed="bottle" onclick="selectFeedType('bottle')">Μπιμπερό</button>
+        </div>
+      </div>
+
+      <div id="bottleFields" class="hidden">
+        <div class="field">
+          <label for="milkType">Είδος γάλακτος</label>
+          <select id="milkType" onchange="onMilkTypeChange()">
+            <option value="Μητρικό (αντλημένο)">Μητρικό (αντλημένο)</option>
+            <option value="Φόρμουλα (ξένο γάλα)">Φόρμουλα (ξένο γάλα)</option>
+            <option value="Μικτό (Μητρικό + Φόρμουλα)">Μικτό (Μητρικό + Φόρμουλα)</option>
+            <option value="Άλλο">Άλλο</option>
+          </select>
+        </div>
+        <div id="milkOtherField" class="field hidden">
+          <label for="milkOther">Περιγραφή γάλακτος</label>
+          <input id="milkOther" class="input" type="text" placeholder="π.χ. Αντιαναγωγικό">
+        </div>
+        <div class="field">
+          <label for="bottleMl">Ποσότητα (ml) — προαιρετικό</label>
+          <input id="bottleMl" class="input" type="number" inputmode="numeric" min="0" max="500" placeholder="π.χ. 120">
+          <div class="chip-row">
+            <button type="button" class="chip" onclick="setMl(60)">60 ml</button>
+            <button type="button" class="chip" onclick="setMl(90)">90 ml</button>
+            <button type="button" class="chip" onclick="setMl(120)">120 ml</button>
+            <button type="button" class="chip" onclick="setMl(150)">150 ml</button>
+            <button type="button" class="chip" onclick="setMl(180)">180 ml</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="feedMinutes">Διάρκεια (λεπτά) — προαιρετικό</label>
+        <input id="feedMinutes" class="input" type="number" inputmode="numeric" min="0" max="300" placeholder="π.χ. 15">
+      </div>
+    </div>
+
+    <!-- DIAPER FIELDS -->
+    <div id="diaperFields" class="hidden">
+      <div class="field">
+        <label>Τύπος πάνας</label>
+        <div class="choice-grid cols-3">
+          <button type="button" class="choice-btn" data-diaper="pee" onclick="selectDiaperType('pee')">Ούρα</button>
+          <button type="button" class="choice-btn" data-diaper="poop" onclick="selectDiaperType('poop')">Κόπρανα</button>
+          <button type="button" class="choice-btn" data-diaper="both" onclick="selectDiaperType('both')">Και τα δύο</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- WEIGHT FIELDS -->
+    <div id="weightFields" class="hidden">
+      <div class="field">
+        <label for="weightKg">Βάρος (kg)</label>
+        <input id="weightKg" class="input" type="text" inputmode="decimal" placeholder="π.χ. 4.35" oninput="updateWeightHint()">
+        <div id="weightHint" class="hint"></div>
+      </div>
+      <div class="field">
+        <label for="heightCm">Ύψος (cm) — προαιρετικό</label>
+        <input id="heightCm" class="input" type="text" inputmode="decimal" placeholder="π.χ. 56">
+      </div>
+    </div>
+
+    <!-- COMMENTS (ALL CATEGORIES) -->
+    <div class="field">
+      <label for="entryComment">Σχόλια</label>
+      <textarea id="entryComment" placeholder="Γράψτε ό,τι θέλετε να θυμάστε..."></textarea>
+    </div>
+
+    <div class="modal-actions">
+      <button id="deleteToggleBtn" class="btn btn-danger hidden" type="button" style="flex:0 0 auto;" onclick="toggleDeleteConfirm(true)">Διαγραφή</button>
+      <button class="btn btn-primary" type="button" onclick="saveEntry()">Αποθήκευση</button>
+    </div>
+
+    <div id="deleteConfirmBox" class="delete-box">
+      <p>Να διαγραφεί οριστικά αυτή η καταχώρηση;</p>
+      <div class="row-2">
+        <button class="btn btn-secondary btn-sm" type="button" onclick="toggleDeleteConfirm(false)">Άκυρο</button>
+        <button class="btn btn-danger btn-sm" type="button" onclick="confirmDeleteEntry()">Ναι, διαγραφή</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TEXT BACKUP / RESTORE MODAL -->
+<div id="backupModal" class="modal-overlay">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h2>Αντίγραφο σε Κείμενο</h2>
+      <button class="close-btn" type="button" onclick="closeBackupModal()">×</button>
+    </div>
+    <p class="hint" style="margin-top:0; font-size:13px;">
+      Αντιγράψτε το παρακάτω κείμενο για να το φυλάξετε, ή επικολλήστε ένα παλιό αντίγραφο και πατήστε «Επαναφορά».
+    </p>
+    <div class="field">
+      <textarea id="backupTextArea" style="min-height:150px; font-family:monospace; font-size:12px;"></textarea>
+    </div>
+    <div class="row-2">
+      <button class="btn btn-secondary" type="button" onclick="copyBackupText()">Αντιγραφή</button>
+      <button class="btn btn-primary" type="button" onclick="restoreFromTextArea()">Επαναφορά</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+(function () {
+  var STORAGE_KEY = 'imerologio_morou_simple_v1';
+
+  var state = {
+    profile: { name: '', dob: '', birthWeight: '', birthHeight: '' },
+    nightMode: false,
+    welcomeDismissed: false,
+    entries: [],
+    timer: { running: false, startMs: 0, elapsedMs: 0 }
+  };
+
+  var currentTab = 'home';
+  var currentFilter = 'all';
+  var modalMode = 'feed';
+  var editingId = null;
+  var selectedFeedType = 'left';
+  var selectedDiaperType = 'pee';
+  var timerFromSave = false;
+  var toastTimer = null;
+  var wakeLockSentinel = null;
+  var wakeLockRequesting = false;
+
+  var FEED_LABELS = {
+    left: 'Αριστερό στήθος',
+    right: 'Δεξί στήθος',
+    both: 'Και τα δύο στήθη',
+    bottle: 'Μπιμπερό'
+  };
+
+  var DIAPER_LABELS = {
+    pee: 'Ούρα',
+    poop: 'Κόπρανα',
+    both: 'Ούρα & Κόπρανα'
+  };
+
+  function safeLoad() {
+    try {
+      var raw = window.localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          if (parsed.profile) state.profile = parsed.profile;
+          if (typeof parsed.nightMode === 'boolean') state.nightMode = parsed.nightMode;
+          if (typeof parsed.welcomeDismissed === 'boolean') state.welcomeDismissed = parsed.welcomeDismissed;
+          if (Array.isArray(parsed.entries)) state.entries = parsed.entries;
+          if (parsed.timer) state.timer = parsed.timer;
+        }
+      }
+    } catch (e) {
+      // Fallback to in-memory state
+    }
+  }
+
+  function safeSave() {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      // Ignore storage restriction errors
+    }
+  }
+
+  function makeId() {
+    return 'id_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+  }
+
+  function pad(n) {
+    return n < 10 ? '0' + n : '' + n;
+  }
+
+  function toInputDateTime(ts) {
+    var d = new Date(ts);
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
+      'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+
+  function parseInputDateTime(val) {
+    if (!val) return Date.now();
+    var parts = val.split('T');
+    if (parts.length !== 2) return Date.now();
+    var d = parts[0].split('-');
+    var t = parts[1].split(':');
+    var dt = new Date(
+      parseInt(d[0], 10),
+      parseInt(d[1], 10) - 1,
+      parseInt(d[2], 10),
+      parseInt(t[0], 10),
+      parseInt(t[1], 10),
+      0,
+      0
+    );
+    var ms = dt.getTime();
+    return isNaN(ms) ? Date.now() : ms;
+  }
+
+  function parseDecimal(str) {
+    if (str === null || str === undefined) return NaN;
+    var clean = String(str).trim().replace(',', '.');
+    if (!clean) return NaN;
+    return parseFloat(clean);
+  }
+
+  function formatTime(ts) {
+    var d = new Date(ts);
+    return pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+
+  function isSameDay(a, b) {
+    var d1 = new Date(a);
+    var d2 = new Date(b);
+    return d1.getFullYear() === d2.getFullYear() &&
+      d1.getMonth() === d2.getMonth() &&
+      d1.getDate() === d2.getDate();
+  }
+
+  function formatDateHeading(ts) {
+    var now = Date.now();
+    if (isSameDay(ts, now)) return 'Σήμερα';
+    var yest = new Date();
+    yest.setDate(yest.getDate() - 1);
+    if (isSameDay(ts, yest.getTime())) return 'Χθες';
+    var d = new Date(ts);
+    var days = ['Κυρ', 'Δευ', 'Τρι', 'Τετ', 'Πεμ', 'Παρ', 'Σαβ'];
+    var months = ['Ιαν', 'Φεβ', 'Μαρ', 'Απρ', 'Μαΐ', 'Ιουν', 'Ιουλ', 'Αυγ', 'Σεπ', 'Οκτ', 'Νοε', 'Δεκ'];
+    return days[d.getDay()] + ' ' + d.getDate() + ' ' + months[d.getMonth()] + ' ' + d.getFullYear();
+  }
+
+  function formatGap(ms) {
+    if (ms < 0) return '';
+    var mins = Math.floor(ms / 60000);
+    if (mins < 1) return 'μόλις τώρα';
+    var h = Math.floor(mins / 60);
+    var m = mins % 60;
+    if (h === 0) return m + 'λ';
+    if (m === 0) return h + 'ώ';
+    return h + 'ώ ' + m + 'λ';
+  }
+
+  function formatBabyAge(dobStr) {
+    if (!dobStr) return '';
+    var parts = dobStr.split('-');
+    if (parts.length !== 3) return '';
+    var dob = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+    var now = new Date();
+    var diffDays = Math.floor((now.getTime() - dob.getTime()) / 86400000);
+    if (isNaN(diffDays) || diffDays < 0) return '';
+    if (diffDays < 30) {
+      return diffDays === 1 ? '1 ημέρας' : diffDays + ' ημερών';
+    }
+    var months = Math.floor(diffDays / 30.4375);
+    if (months < 24) {
+      return months === 1 ? '1 μηνός' : months + ' μηνών';
+    }
+    var years = Math.floor(months / 12);
+    return years === 1 ? '1 έτους' : years + ' ετών';
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function showToast(msg) {
+    var el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      el.classList.remove('show');
+    }, 2400);
+  }
+
+  function getTimerSeconds() {
+    var totalMs = state.timer.elapsedMs || 0;
+    if (state.timer.running && state.timer.startMs) {
+      totalMs += (Date.now() - state.timer.startMs);
+    }
+    return Math.max(0, Math.floor(totalMs / 1000));
+  }
+
+  function formatTimerMMSS(totalSec) {
+    var mins = Math.floor(totalSec / 60);
+    var secs = totalSec % 60;
+    return pad(mins) + ':' + pad(secs);
+  }
+
+  // --- Rendering ---
+  function applyTheme() {
+    if (state.nightMode) {
+      document.body.classList.add('night');
+    } else {
+      document.body.classList.remove('night');
+    }
+    document.getElementById('nightSwitch').checked = state.nightMode;
+  }
+
+  function renderHeader() {
+    var sub = document.getElementById('headerSub');
+    var name = (state.profile && state.profile.name) ? state.profile.name.trim() : '';
+    var age = formatBabyAge(state.profile ? state.profile.dob : '');
+    if (name && age) {
+      sub.textContent = name + ' • ' + age;
+    } else if (name) {
+      sub.textContent = name;
+    } else if (age) {
+      sub.textContent = 'Ηλικία: ' + age;
+    } else {
+      sub.textContent = 'Απλή καθημερινή παρακολούθηση';
+    }
+
+    var welcome = document.getElementById('welcomeCard');
+    if (!name && !state.welcomeDismissed) {
+      welcome.classList.remove('hidden');
+    } else {
+      welcome.classList.add('hidden');
+    }
+  }
+
+  function getSortedEntries() {
+    return state.entries.slice().sort(function (a, b) {
+      return b.time - a.time;
+    });
+  }
+
+  function renderHome() {
+    var sorted = getSortedEntries();
+    var now = Date.now();
+    var feedsToday = 0;
+    var diapersToday = 0;
+    var lastFeed = null;
+    var lastWeight = null;
+
+    for (var i = 0; i < sorted.length; i++) {
+      var e = sorted[i];
+      if (e.type === 'feed') {
+        if (!lastFeed) lastFeed = e;
+        if (isSameDay(e.time, now)) feedsToday++;
+      } else if (e.type === 'diaper') {
+        if (isSameDay(e.time, now)) diapersToday++;
+      } else if (e.type === 'weight') {
+        if (!lastWeight) lastWeight = e;
+      }
+    }
+
+    var agoEl = document.getElementById('lastFeedAgo');
+    var detEl = document.getElementById('lastFeedDetail');
+    if (lastFeed) {
+      var diff = now - lastFeed.time;
+      agoEl.textContent = diff >= 60000 ? (formatGap(diff) + ' πριν') : 'Μόλις τώρα';
+      var parts = [formatTime(lastFeed.time), FEED_LABELS[lastFeed.feedType] || 'Γεύμα'];
+      if (lastFeed.feedType === 'bottle') {
+        if (lastFeed.milkType) parts.push(lastFeed.milkType);
+        if (lastFeed.ml) parts.push(lastFeed.ml + ' ml');
+      }
+      if (lastFeed.minutes) parts.push(lastFeed.minutes + ' λεπτά');
+      detEl.textContent = parts.join(' • ');
+    } else {
+      agoEl.textContent = 'Καμία καταχώρηση';
+      detEl.textContent = 'Πατήστε «+ Γεύμα» για να ξεκινήσετε.';
+    }
+
+    document.getElementById('statFeeds').textContent = feedsToday;
+    document.getElementById('statDiapers').textContent = diapersToday;
+    if (lastWeight && !isNaN(lastWeight.kg)) {
+      document.getElementById('statWeight').textContent = lastWeight.kg.toFixed(2).replace('.', ',') + ' kg';
+    } else if (state.profile && state.profile.birthWeight) {
+      var bw = parseDecimal(state.profile.birthWeight);
+      document.getElementById('statWeight').textContent = isNaN(bw) ? '—' : (bw.toFixed(2).replace('.', ',') + ' kg');
+    } else {
+      document.getElementById('statWeight').textContent = '—';
+    }
+  }
+
+  function renderTimer() {
+    var totalSec = getTimerSeconds();
+    document.getElementById('timerDisplay').textContent = formatTimerMMSS(totalSec);
+
+    var toggleBtn = document.getElementById('timerToggleBtn');
+    var saveBtn = document.getElementById('timerSaveBtn');
+    var resetBtn = document.getElementById('timerResetBtn');
+
+    if (state.timer.running) {
+      toggleBtn.textContent = 'Παύση';
+      saveBtn.classList.remove('hidden');
+      resetBtn.classList.remove('hidden');
+    } else if (totalSec > 0) {
+      toggleBtn.textContent = 'Συνέχεια';
+      saveBtn.classList.remove('hidden');
+      resetBtn.classList.remove('hidden');
+    } else {
+      toggleBtn.textContent = 'Έναρξη';
+      saveBtn.classList.add('hidden');
+      resetBtn.classList.add('hidden');
+    }
+  }
+
+  function renderHistory() {
+    var listEl = document.getElementById('historyList');
+    var sorted = getSortedEntries();
+
+    var prevFeedGapById = {};
+    var prevWeightDiffById = {};
+    var feedsAsc = sorted.filter(function (e) { return e.type === 'feed'; }).reverse();
+    for (var f = 1; f < feedsAsc.length; f++) {
+      var gap = feedsAsc[f].time - feedsAsc[f - 1].time;
+      if (gap >= 60000) {
+        prevFeedGapById[feedsAsc[f].id] = formatGap(gap);
+      }
+    }
+
+    var weightsAsc = sorted.filter(function (e) { return e.type === 'weight'; }).reverse();
+    for (var w = 1; w < weightsAsc.length; w++) {
+      var diffG = Math.round((weightsAsc[w].kg - weightsAsc[w - 1].kg) * 1000);
+      if (!isNaN(diffG)) {
+        prevWeightDiffById[weightsAsc[w].id] = (diffG >= 0 ? '+' : '') + diffG + ' γρ.';
+      }
+    }
+
+    var filtered = sorted.filter(function (e) {
+      return currentFilter === 'all' || e.type === currentFilter;
+    });
+
+    if (filtered.length === 0) {
+      listEl.innerHTML = '<div class="empty-state">Δεν υπάρχουν καταχωρήσεις ακόμα.</div>';
+      return;
+    }
+
+    var html = '';
+    var lastDayKey = '';
+
+    for (var i = 0; i < filtered.length; i++) {
+      var item = filtered[i];
+      var d = new Date(item.time);
+      var dayKey = d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate();
+      if (dayKey !== lastDayKey) {
+        html += '<div class="date-header">' + escapeHtml(formatDateHeading(item.time)) + '</div>';
+        lastDayKey = dayKey;
+      }
+
+      var iconSvg = '';
+      var title = '';
+      var metaParts = [];
+      var badge = '';
+
+      if (item.type === 'feed') {
+        iconSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>';
+        title = FEED_LABELS[item.feedType] || 'Γεύμα';
+        if (item.feedType === 'bottle') {
+          if (item.milkType) metaParts.push(item.milkType);
+          if (item.ml) metaParts.push(item.ml + ' ml');
+        }
+        if (item.minutes) metaParts.push(item.minutes + ' λεπτά');
+        if (prevFeedGapById[item.id]) {
+          badge = 'Διάστημα από προηγ. γεύμα: ' + prevFeedGapById[item.id];
+        }
+      } else if (item.type === 'diaper') {
+        iconSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"></circle><path d="M8 14s1.5 2 4 2 4-2 4-2"></path></svg>';
+        title = 'Πάνα • ' + (DIAPER_LABELS[item.diaperType] || '');
+      } else if (item.type === 'weight') {
+        iconSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 18h12a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2z"></path></svg>';
+        title = 'Βάρος • ' + item.kg.toFixed(2).replace('.', ',') + ' kg';
+        metaParts.push(Math.round(item.kg * 1000) + ' γρ.');
+        if (item.height) metaParts.push('Ύψος: ' + item.height + ' cm');
+        if (prevWeightDiffById[item.id]) {
+          badge = 'Μεταβολή: ' + prevWeightDiffById[item.id];
+        }
+      }
+
+      html += '<div class="entry-item" onclick="editEntry(\'' + item.id + '\')">';
+      html += '<div class="entry-dot ' + item.type + '">' + iconSvg + '</div>';
+      html += '<div class="entry-body">';
+      html += '<div class="entry-top">';
+      html += '<div class="entry-title">' + escapeHtml(title) + '</div>';
+      html += '<div class="entry-time">' + escapeHtml(formatTime(item.time)) + '</div>';
+      html += '</div>';
+      if (metaParts.length > 0) {
+        html += '<div class="entry-meta">' + escapeHtml(metaParts.join(' • ')) + '</div>';
+      }
+      if (badge) {
+        html += '<div class="entry-badge">' + escapeHtml(badge) + '</div>';
+      }
+      if (item.comment) {
+        html += '<div class="entry-comment">' + escapeHtml(item.comment) + '</div>';
+      }
+      html += '</div></div>';
+    }
+
+    listEl.innerHTML = html;
+  }
+
+  function renderSettings() {
+    document.getElementById('profName').value = state.profile.name || '';
+    document.getElementById('profDob').value = state.profile.dob || '';
+    document.getElementById('profWeight').value = state.profile.birthWeight || '';
+    document.getElementById('profHeight').value = state.profile.birthHeight || '';
+    document.getElementById('backupInfo').textContent = 'Αποθηκευμένες καταχωρήσεις: ' + state.entries.length;
+  }
+
+  function renderAll() {
+    applyTheme();
+    renderHeader();
+    renderHome();
+    renderTimer();
+    renderHistory();
+    renderSettings();
+  }
+
+  // --- Keep Screen Awake While Timer Runs ---
+  function updateAwakeBadge() {
+    var badge = document.getElementById('awakeBadge');
+    if (!badge) return;
+    var hasNativeKeepOn = !!(window.AndroidBridge && typeof window.AndroidBridge.setKeepScreenOn === 'function');
+    if (state.timer.running && (wakeLockSentinel || hasNativeKeepOn)) {
+      badge.classList.remove('hidden');
+    } else {
+      badge.classList.add('hidden');
+    }
+  }
+
+  // --- Sync Timer with Native Android Lock Screen & Status Bar ---
+  function syncNativeTimer() {
+    try {
+      if (window.AndroidBridge && typeof window.AndroidBridge.syncTimer === 'function') {
+        var totalMs = state.timer.elapsedMs || 0;
+        if (state.timer.running && state.timer.startMs) {
+          totalMs += (Date.now() - state.timer.startMs);
+        }
+        window.AndroidBridge.syncTimer(!!state.timer.running, Math.max(0, Math.floor(totalMs)));
+      }
+    } catch (e) {}
+  }
+
+  window.onNativeTimerSync = function (running, elapsedMs) {
+    var isRun = !!running;
+    var ms = Math.max(0, Number(elapsedMs) || 0);
+    state.timer = {
+      running: isRun,
+      startMs: isRun ? Date.now() : 0,
+      elapsedMs: ms
+    };
+    safeSave();
+    renderTimer();
+    updateAwakeBadge();
+  };
+
+  function releaseWakeLock() {
+    try {
+      if (wakeLockSentinel && typeof wakeLockSentinel.release === 'function') {
+        wakeLockSentinel.release().catch(function () {});
+      }
+    } catch (e) {}
+    wakeLockSentinel = null;
+    updateAwakeBadge();
+  }
+
+  function requestWakeLock() {
+    if (!state.timer.running || wakeLockSentinel || wakeLockRequesting) return;
+    try {
+      if (navigator.wakeLock && typeof navigator.wakeLock.request === 'function') {
+        wakeLockRequesting = true;
+        navigator.wakeLock.request('screen').then(function (sentinel) {
+          wakeLockRequesting = false;
+          if (!state.timer.running) {
+            try { sentinel.release().catch(function () {}); } catch (e) {}
+            wakeLockSentinel = null;
+            updateAwakeBadge();
+            return;
+          }
+          wakeLockSentinel = sentinel;
+          updateAwakeBadge();
+          sentinel.addEventListener('release', function () {
+            wakeLockSentinel = null;
+            updateAwakeBadge();
+          });
+        }, function () {
+          wakeLockRequesting = false;
+          wakeLockSentinel = null;
+          updateAwakeBadge();
+        });
+      }
+    } catch (e) {
+      wakeLockRequesting = false;
+      wakeLockSentinel = null;
+      updateAwakeBadge();
+    }
+  }
+
+  function syncWakeLock() {
+    var active = !!state.timer.running;
+    try {
+      if (window.AndroidBridge && typeof window.AndroidBridge.setKeepScreenOn === 'function') {
+        window.AndroidBridge.setKeepScreenOn(active);
+      }
+    } catch (e) {}
+    if (active) {
+      requestWakeLock();
+    } else {
+      releaseWakeLock();
+    }
+    updateAwakeBadge();
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') {
+      syncWakeLock();
+    }
+  });
+
+  document.addEventListener('click', function () {
+    if (state.timer.running && !wakeLockSentinel) {
+      requestWakeLock();
+    }
+  });
+
+  // --- Timer Actions ---
+  window.toggleTimer = function () {
+    if (state.timer.running) {
+      state.timer.elapsedMs += (Date.now() - state.timer.startMs);
+      state.timer.running = false;
+      state.timer.startMs = 0;
+    } else {
+      state.timer.running = true;
+      state.timer.startMs = Date.now();
+    }
+    safeSave();
+    renderTimer();
+    syncWakeLock();
+    syncNativeTimer();
+  };
+
+  window.resetTimer = function () {
+    state.timer = { running: false, startMs: 0, elapsedMs: 0 };
+    safeSave();
+    renderTimer();
+    syncWakeLock();
+    syncNativeTimer();
+    showToast('Το χρονόμετρο μηδενίστηκε');
+  };
+
+  window.saveTimerToFeed = function () {
+    var totalMs = state.timer.elapsedMs || 0;
+    if (state.timer.running && state.timer.startMs) {
+      totalMs += (Date.now() - state.timer.startMs);
+      state.timer.elapsedMs = totalMs;
+      state.timer.running = false;
+      state.timer.startMs = 0;
+      safeSave();
+      renderTimer();
+      syncWakeLock();
+      syncNativeTimer();
+    }
+    var mins = Math.max(1, Math.round(totalMs / 60000));
+    openModal('feed', null, mins);
+  };
+
+  // --- Navigation ---
+  window.switchTab = function (tab) {
+    currentTab = tab;
+    var views = document.querySelectorAll('.view');
+    for (var i = 0; i < views.length; i++) {
+      views[i].classList.remove('active');
+    }
+    document.getElementById('view-' + tab).classList.add('active');
+
+    var navs = document.querySelectorAll('.nav-btn');
+    for (var j = 0; j < navs.length; j++) {
+      if (navs[j].getAttribute('data-tab') === tab) {
+        navs[j].classList.add('active');
+      } else {
+        navs[j].classList.remove('active');
+      }
+    }
+    renderAll();
+  };
+
+  window.setFilter = function (filter) {
+    currentFilter = filter;
+    var pills = document.querySelectorAll('.filter-pill');
+    for (var i = 0; i < pills.length; i++) {
+      if (pills[i].getAttribute('data-filter') === filter) {
+        pills[i].classList.add('active');
+      } else {
+        pills[i].classList.remove('active');
+      }
+    }
+    renderHistory();
+  };
+
+  // --- Entry Modal ---
+  window.selectFeedType = function (type) {
+    selectedFeedType = type;
+    var btns = document.querySelectorAll('[data-feed]');
+    for (var i = 0; i < btns.length; i++) {
+      if (btns[i].getAttribute('data-feed') === type) {
+        btns[i].classList.add('active');
+      } else {
+        btns[i].classList.remove('active');
+      }
+    }
+    var bottleBox = document.getElementById('bottleFields');
+    if (type === 'bottle') {
+      bottleBox.classList.remove('hidden');
+    } else {
+      bottleBox.classList.add('hidden');
+    }
+  };
+
+  window.onMilkTypeChange = function () {
+    var val = document.getElementById('milkType').value;
+    var otherBox = document.getElementById('milkOtherField');
+    if (val === 'Άλλο') {
+      otherBox.classList.remove('hidden');
+    } else {
+      otherBox.classList.add('hidden');
+    }
+  };
+
+  window.setMl = function (val) {
+    document.getElementById('bottleMl').value = val;
+  };
+
+  window.selectDiaperType = function (type) {
+    selectedDiaperType = type;
+    var btns = document.querySelectorAll('[data-diaper]');
+    for (var i = 0; i < btns.length; i++) {
+      if (btns[i].getAttribute('data-diaper') === type) {
+        btns[i].classList.add('active');
+      } else {
+        btns[i].classList.remove('active');
+      }
+    }
+  };
+
+  window.updateWeightHint = function () {
+    var kg = parseDecimal(document.getElementById('weightKg').value);
+    var hint = document.getElementById('weightHint');
+    if (!isNaN(kg) && kg > 0 && kg < 50) {
+      hint.textContent = '= ' + Math.round(kg * 1000) + ' γραμμάρια';
+    } else {
+      hint.textContent = '';
+    }
+  };
+
+  window.openModal = function (type, existing, prefillMinutes) {
+    modalMode = type;
+    editingId = existing ? existing.id : null;
+    timerFromSave = !!prefillMinutes;
+
+    document.getElementById('feedFields').classList.add('hidden');
+    document.getElementById('diaperFields').classList.add('hidden');
+    document.getElementById('weightFields').classList.add('hidden');
+    document.getElementById('deleteConfirmBox').classList.remove('open');
+
+    var delBtn = document.getElementById('deleteToggleBtn');
+    if (existing) {
+      delBtn.classList.remove('hidden');
+    } else {
+      delBtn.classList.add('hidden');
+    }
+
+    var titleMap = {
+      feed: existing ? 'Επεξεργασία Γεύματος' : 'Νέο Γεύμα',
+      diaper: existing ? 'Επεξεργασία Πάνας' : 'Νέα Πάνα',
+      weight: existing ? 'Επεξεργασία Βάρους' : 'Νέο Βάρος'
+    };
+    document.getElementById('modalTitle').textContent = titleMap[type] || 'Καταχώρηση';
+    document.getElementById('entryDateTime').value = toInputDateTime(existing ? existing.time : Date.now());
+    document.getElementById('entryComment').value = existing ? (existing.comment || '') : '';
+
+    if (type === 'feed') {
+      document.getElementById('feedFields').classList.remove('hidden');
+      selectFeedType(existing ? (existing.feedType || 'left') : 'left');
+      var milkSel = document.getElementById('milkType');
+      var knownMilks = ['Μητρικό (αντλημένο)', 'Φόρμουλα (ξένο γάλα)', 'Μικτό (Μητρικό + Φόρμουλα)'];
+      if (existing && existing.milkType && knownMilks.indexOf(existing.milkType) === -1) {
+        milkSel.value = 'Άλλο';
+        document.getElementById('milkOther').value = existing.milkType;
+      } else {
+        milkSel.value = (existing && existing.milkType) ? existing.milkType : 'Μητρικό (αντλημένο)';
+        document.getElementById('milkOther').value = '';
+      }
+      onMilkTypeChange();
+      document.getElementById('bottleMl').value = (existing && existing.ml) ? existing.ml : '';
+      document.getElementById('feedMinutes').value = existing
+        ? (existing.minutes || '')
+        : (prefillMinutes ? prefillMinutes : '');
+    } else if (type === 'diaper') {
+      document.getElementById('diaperFields').classList.remove('hidden');
+      selectDiaperType(existing ? (existing.diaperType || 'pee') : 'pee');
+    } else if (type === 'weight') {
+      document.getElementById('weightFields').classList.remove('hidden');
+      document.getElementById('weightKg').value = existing ? existing.kg : '';
+      document.getElementById('heightCm').value = (existing && existing.height) ? existing.height : '';
+      updateWeightHint();
+    }
+
+    document.getElementById('entryModal').classList.add('open');
+  };
+
+  window.closeModal = function () {
+    document.getElementById('entryModal').classList.remove('open');
+    editingId = null;
+    timerFromSave = false;
+  };
+
+  window.editEntry = function (id) {
+    for (var i = 0; i < state.entries.length; i++) {
+      if (state.entries[i].id === id) {
+        openModal(state.entries[i].type, state.entries[i]);
+        return;
+      }
+    }
+  };
+
+  window.saveEntry = function () {
+    var ts = parseInputDateTime(document.getElementById('entryDateTime').value);
+    var comment = document.getElementById('entryComment').value.trim();
+    var entry = {
+      id: editingId || makeId(),
+      type: modalMode,
+      time: ts,
+      comment: comment
+    };
+
+    if (modalMode === 'feed') {
+      entry.feedType = selectedFeedType;
+      var mins = parseInt(document.getElementById('feedMinutes').value, 10);
+      if (!isNaN(mins) && mins > 0) entry.minutes = mins;
+      if (selectedFeedType === 'bottle') {
+        var milkVal = document.getElementById('milkType').value;
+        if (milkVal === 'Άλλο') {
+          var custom = document.getElementById('milkOther').value.trim();
+          entry.milkType = custom || 'Άλλο';
+        } else {
+          entry.milkType = milkVal;
+        }
+        var ml = parseInt(document.getElementById('bottleMl').value, 10);
+        if (!isNaN(ml) && ml > 0) entry.ml = ml;
+      }
+    } else if (modalMode === 'diaper') {
+      entry.diaperType = selectedDiaperType;
+    } else if (modalMode === 'weight') {
+      var kg = parseDecimal(document.getElementById('weightKg').value);
+      if (isNaN(kg) || kg <= 0 || kg > 50) {
+        showToast('Συμπληρώστε έγκυρο βάρος σε kg (π.χ. 4.35)');
+        return;
+      }
+      entry.kg = Math.round(kg * 1000) / 1000;
+      var h = parseDecimal(document.getElementById('heightCm').value);
+      if (!isNaN(h) && h > 0 && h < 150) {
+        entry.height = Math.round(h * 10) / 10;
+      }
+    }
+
+    if (editingId) {
+      for (var i = 0; i < state.entries.length; i++) {
+        if (state.entries[i].id === editingId) {
+          state.entries[i] = entry;
+          break;
+        }
+      }
+      showToast('Η καταχώρηση ενημερώθηκε');
+    } else {
+      state.entries.push(entry);
+      showToast('Αποθηκεύτηκε!');
+      if (timerFromSave) {
+        state.timer = { running: false, startMs: 0, elapsedMs: 0 };
+        syncWakeLock();
+        syncNativeTimer();
+      }
+    }
+
+    safeSave();
+    closeModal();
+    renderAll();
+  };
+
+  window.toggleDeleteConfirm = function (show) {
+    var box = document.getElementById('deleteConfirmBox');
+    if (show) box.classList.add('open');
+    else box.classList.remove('open');
+  };
+
+  window.confirmDeleteEntry = function () {
+    if (!editingId) return;
+    state.entries = state.entries.filter(function (e) { return e.id !== editingId; });
+    safeSave();
+    closeModal();
+    renderAll();
+    showToast('Η καταχώρηση διαγράφηκε');
+  };
+
+  // --- Night Mode ---
+  function toggleNight() {
+    state.nightMode = !state.nightMode;
+    safeSave();
+    applyTheme();
+  }
+  document.getElementById('nightQuickBtn').addEventListener('click', toggleNight);
+  document.getElementById('nightSwitch').addEventListener('change', function (e) {
+    state.nightMode = !!e.target.checked;
+    safeSave();
+    applyTheme();
+  });
+
+  // --- Welcome & Profile ---
+  document.getElementById('goSettingsBtn').addEventListener('click', function () {
+    switchTab('settings');
+  });
+  document.getElementById('dismissWelcomeBtn').addEventListener('click', function () {
+    state.welcomeDismissed = true;
+    safeSave();
+    renderHeader();
+  });
+
+  document.getElementById('saveProfileBtn').addEventListener('click', function () {
+    state.profile = {
+      name: document.getElementById('profName').value.trim(),
+      dob: document.getElementById('profDob').value,
+      birthWeight: document.getElementById('profWeight').value.trim(),
+      birthHeight: document.getElementById('profHeight').value.trim()
+    };
+    state.welcomeDismissed = true;
+    safeSave();
+    renderAll();
+    showToast('Τα στοιχεία του μωρού αποθηκεύτηκαν');
+  });
+
+  // --- Backup & Restore ---
+  function buildBackupJson() {
+    return JSON.stringify({
+      app: 'ImerologioMorou',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      profile: state.profile,
+      entries: state.entries
+    }, null, 2);
+  }
+
+  function applyBackupObject(obj) {
+    if (!obj || typeof obj !== 'object' || !Array.isArray(obj.entries)) {
+      showToast('Μη έγκυρο αρχείο αντιγράφου');
+      return false;
+    }
+    if (obj.profile && typeof obj.profile === 'object') {
+      state.profile = {
+        name: obj.profile.name || '',
+        dob: obj.profile.dob || '',
+        birthWeight: obj.profile.birthWeight || '',
+        birthHeight: obj.profile.birthHeight || ''
+      };
+    }
+    state.entries = obj.entries;
+    safeSave();
+    renderAll();
+    showToast('Επαναφέρθηκαν ' + state.entries.length + ' καταχωρήσεις');
+    return true;
+  }
+
+  document.getElementById('backupBtn').addEventListener('click', function () {
+    var json = buildBackupJson();
+    var today = new Date();
+    var fname = 'imerologio_morou_' + today.getFullYear() + '-' + pad(today.getMonth() + 1) + '-' + pad(today.getDate()) + '.json';
+    try {
+      if (window.AndroidBridge && typeof window.AndroidBridge.saveBackupFile === 'function') {
+        window.AndroidBridge.saveBackupFile(fname, json);
+        return;
+      }
+      var blob = new Blob([json], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = fname;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      showToast('Το αντίγραφο αποθηκεύτηκε');
+    } catch (e) {
+      openBackupModal();
+      showToast('Χρησιμοποιήστε αντιγραφή κειμένου');
+    }
+  });
+
+  document.getElementById('restoreBtn').addEventListener('click', function () {
+    var input = document.getElementById('restoreFileInput');
+    input.value = '';
+    input.click();
+  });
+
+  document.getElementById('restoreFileInput').addEventListener('change', function (e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var obj = JSON.parse(String(reader.result || ''));
+        applyBackupObject(obj);
+      } catch (err) {
+        showToast('Σφάλμα ανάγνωσης αρχείου JSON');
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  function openBackupModal() {
+    document.getElementById('backupTextArea').value = buildBackupJson();
+    document.getElementById('backupModal').classList.add('open');
+  }
+
+  window.closeBackupModal = function () {
+    document.getElementById('backupModal').classList.remove('open');
+  };
+
+  document.getElementById('openTextBackupBtn').addEventListener('click', openBackupModal);
+
+  window.copyBackupText = function () {
+    var area = document.getElementById('backupTextArea');
+    area.select();
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(area.value);
+      } else {
+        document.execCommand('copy');
+      }
+      showToast('Αντιγράφηκε στο πρόχειρο');
+    } catch (e) {
+      showToast('Επιλέξτε και αντιγράψτε το κείμενο');
+    }
+  };
+
+  window.restoreFromTextArea = function () {
+    var raw = document.getElementById('backupTextArea').value.trim();
+    if (!raw) {
+      showToast('Επικολλήστε πρώτα το κείμενο');
+      return;
+    }
+    try {
+      var obj = JSON.parse(raw);
+      if (applyBackupObject(obj)) {
+        closeBackupModal();
+      }
+    } catch (e) {
+      showToast('Μη έγκυρο κείμενο αντιγράφου');
+    }
+  };
+
+  // Backdrop closes
+  document.getElementById('entryModal').addEventListener('click', function (e) {
+    if (e.target === this) closeModal();
+  });
+  document.getElementById('backupModal').addEventListener('click', function (e) {
+    if (e.target === this) closeBackupModal();
+  });
+
+  // Init & live tick
+  safeLoad();
+  renderAll();
+  syncWakeLock();
+  syncNativeTimer();
+  setInterval(function () {
+    if (state.timer.running) renderTimer();
+    if (currentTab === 'home') renderHome();
+  }, 1000);
+})();
+</script>
+</body>
+</html>
