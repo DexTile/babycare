@@ -300,7 +300,17 @@
 
   .timer-actions {
     display: flex;
+    flex-direction: column;
     gap: 10px;
+  }
+
+  .timer-row {
+    display: flex;
+    gap: 10px;
+  }
+
+  .timer-row .btn {
+    min-width: 0;
   }
 
   /* Quick Log Buttons */
@@ -854,7 +864,7 @@
 
 <header class="topbar">
   <div class="topbar-title">
-    <h1>Ημερολόγιο Μωρού</h1>
+    <h1 id="appTitle">Ημερολόγιο Μωρού</h1>
     <div id="headerSub" class="topbar-sub">Απλή καθημερινή παρακολούθηση</div>
   </div>
   <button id="nightQuickBtn" class="icon-btn" type="button" aria-label="Νυχτερινή λειτουργία">
@@ -871,48 +881,50 @@
 
     <div id="welcomeCard" class="card welcome-card hidden">
       <div class="welcome-text">
-        <strong>Καλώς ήρθατε!</strong>
-        Προσθέστε το όνομα και τα στοιχεία του μωρού στις Ρυθμίσεις.
+        <strong data-i18n="welcome_title">Καλώς ήρθατε!</strong>
+        <span data-i18n="welcome_desc">Προσθέστε το όνομα και τα στοιχεία του μωρού στις Ρυθμίσεις.</span>
       </div>
       <div style="display:flex; gap:6px;">
-        <button id="goSettingsBtn" class="btn btn-primary btn-sm" type="button">Ρυθμίσεις</button>
+        <button id="goSettingsBtn" class="btn btn-primary btn-sm" type="button" data-i18n="nav_settings">Ρυθμίσεις</button>
         <button id="dismissWelcomeBtn" class="btn btn-secondary btn-sm" type="button">×</button>
       </div>
     </div>
 
     <!-- Last Feed & Today Summary -->
     <div class="card">
-      <div class="last-feed-label">Από το τελευταίο γεύμα</div>
+      <div class="last-feed-label" data-i18n="since_last_feed">Από το τελευταίο γεύμα</div>
       <div id="lastFeedAgo" class="last-feed-time">Καμία καταχώρηση</div>
       <div id="lastFeedDetail" class="last-feed-detail">Πατήστε «+ Γεύμα» για να ξεκινήσετε.</div>
 
       <div class="today-grid">
         <div class="today-stat">
           <div id="statFeeds" class="val">0</div>
-          <div class="lbl">Γεύματα σήμερα</div>
+          <div class="lbl" data-i18n="feeds_today">Γεύματα σήμερα</div>
         </div>
         <div class="today-stat">
           <div id="statDiapers" class="val">0</div>
-          <div class="lbl">Πάνες σήμερα</div>
+          <div class="lbl" data-i18n="diapers_today">Πάνες σήμερα</div>
         </div>
         <div class="today-stat">
           <div id="statWeight" class="val">—</div>
-          <div class="lbl">Τελευτ. βάρος</div>
+          <div class="lbl" data-i18n="last_weight">Τελευτ. βάρος</div>
         </div>
       </div>
     </div>
 
-    <!-- Simple Feed Timer -->
+    <!-- Simple Feed Timer (Row 1: Start + Save, Row 2: Clear) -->
     <div class="card">
       <div class="timer-head">
-        <div class="card-title" style="margin:0;">Χρονόμετρο Γεύματος</div>
-        <span id="awakeBadge" class="awake-pill hidden">Οθόνη ενεργή</span>
+        <div class="card-title" style="margin:0;" data-i18n="timer_title">Χρονόμετρο Γεύματος</div>
+        <span id="awakeBadge" class="awake-pill hidden" data-i18n="screen_awake">Οθόνη ενεργή</span>
       </div>
       <div id="timerDisplay" class="timer-display">00:00</div>
       <div class="timer-actions">
-        <button id="timerToggleBtn" class="btn btn-primary" type="button" onclick="toggleTimer()">Έναρξη</button>
-        <button id="timerSaveBtn" class="btn btn-secondary hidden" type="button" onclick="saveTimerToFeed()">Αποθήκευση</button>
-        <button id="timerResetBtn" class="btn btn-secondary hidden" type="button" style="flex:0 0 auto;" onclick="resetTimer()">Μηδενισμός</button>
+        <div class="timer-row">
+          <button id="timerToggleBtn" class="btn btn-primary" type="button" onclick="toggleTimer()">Έναρξη</button>
+          <button id="timerSaveBtn" class="btn btn-secondary hidden" type="button" onclick="saveTimerToFeed()">Αποθήκευση</button>
+        </div>
+        <button id="timerResetBtn" class="btn btn-secondary hidden" type="button" style="width:100%;" onclick="resetTimer()">Καθαρισμός</button>
       </div>
     </div>
 
@@ -924,7 +936,7 @@
             <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
           </svg>
         </span>
-        <span>+ Γεύμα<span class="q-sub">Θηλασμός (Αριστερό / Δεξί) ή Μπιμπερό</span></span>
+        <span><span data-i18n="quick_feed">+ Γεύμα</span><span class="q-sub" data-i18n="quick_feed_sub">Θηλασμός (Αριστερό / Δεξί) ή Μπιμπερό</span></span>
       </button>
 
       <button class="quick-btn quick-diaper" type="button" onclick="openModal('diaper')">
@@ -936,7 +948,7 @@
             <line x1="15" y1="9" x2="15.01" y2="9"></line>
           </svg>
         </span>
-        <span>+ Πάνα<span class="q-sub">Ούρα, Κόπρανα ή Και τα δύο</span></span>
+        <span><span data-i18n="quick_diaper">+ Πάνα</span><span class="q-sub" data-i18n="quick_diaper_sub">Ούρα, Κόπρανα ή Και τα δύο</span></span>
       </button>
 
       <button class="quick-btn quick-weight" type="button" onclick="openModal('weight')">
@@ -947,7 +959,7 @@
             <path d="M9 10h6"></path>
           </svg>
         </span>
-        <span>+ Βάρος<span class="q-sub">Εβδομαδιαίο βάρος &amp; σχόλια</span></span>
+        <span><span data-i18n="quick_weight">+ Βάρος</span><span class="q-sub" data-i18n="quick_weight_sub">Εβδομαδιαίο βάρος &amp; σχόλια</span></span>
       </button>
     </div>
 
@@ -956,10 +968,10 @@
   <!-- VIEW 2: HISTORY -->
   <section id="view-history" class="view">
     <div class="filter-row">
-      <button class="filter-pill active" type="button" data-filter="all" onclick="setFilter('all')">Όλα</button>
-      <button class="filter-pill" type="button" data-filter="feed" onclick="setFilter('feed')">Γεύματα</button>
-      <button class="filter-pill" type="button" data-filter="diaper" onclick="setFilter('diaper')">Πάνες</button>
-      <button class="filter-pill" type="button" data-filter="weight" onclick="setFilter('weight')">Βάρος</button>
+      <button class="filter-pill active" type="button" data-filter="all" onclick="setFilter('all')" data-i18n="filter_all">Όλα</button>
+      <button class="filter-pill" type="button" data-filter="feed" onclick="setFilter('feed')" data-i18n="filter_feeds">Γεύματα</button>
+      <button class="filter-pill" type="button" data-filter="diaper" onclick="setFilter('diaper')" data-i18n="filter_diapers">Πάνες</button>
+      <button class="filter-pill" type="button" data-filter="weight" onclick="setFilter('weight')" data-i18n="filter_weight">Βάρος</button>
     </div>
     <div id="historyList"></div>
   </section>
@@ -968,41 +980,49 @@
   <section id="view-settings" class="view">
 
     <div class="card">
-      <div class="card-title">Στοιχεία Μωρού</div>
+      <div class="card-title" data-i18n="baby_info_title">Στοιχεία Μωρού</div>
       <div class="field">
-        <label for="profName">Όνομα μωρού</label>
-        <input id="profName" class="input" type="text" placeholder="π.χ. Μαρία ή Νίκος">
+        <label for="profName" data-i18n="baby_name_lbl">Όνομα μωρού</label>
+        <input id="profName" class="input" type="text" placeholder="π.χ. Μαρία ή Νίκος" data-i18n-placeholder="baby_name_ph">
       </div>
       <div class="field">
-        <label>Φύλο μωρού</label>
+        <label data-i18n="baby_sex_lbl">Φύλο μωρού</label>
         <div class="choice-grid">
-          <button type="button" class="choice-btn" data-sex="boy" onclick="selectBabySex('boy')">Αγόρι</button>
-          <button type="button" class="choice-btn" data-sex="girl" onclick="selectBabySex('girl')">Κορίτσι</button>
+          <button type="button" class="choice-btn" data-sex="boy" onclick="selectBabySex('boy')" data-i18n="sex_boy">Αγόρι</button>
+          <button type="button" class="choice-btn" data-sex="girl" onclick="selectBabySex('girl')" data-i18n="sex_girl">Κορίτσι</button>
         </div>
       </div>
       <div class="field">
-        <label for="profDob">Ημερομηνία γέννησης</label>
+        <label for="profDob" data-i18n="birth_date_lbl">Ημερομηνία γέννησης</label>
         <input id="profDob" class="input" type="date">
       </div>
       <div class="row-2">
         <div class="field">
-          <label for="profWeight">Βάρος γέννησης (kg)</label>
-          <input id="profWeight" class="input" type="text" inputmode="decimal" placeholder="π.χ. 3.35">
+          <label for="profWeight" data-i18n="birth_weight_lbl">Βάρος γέννησης (kg)</label>
+          <input id="profWeight" class="input" type="text" inputmode="decimal" placeholder="π.χ. 3.35" data-i18n-placeholder="birth_weight_ph">
         </div>
         <div class="field">
-          <label for="profHeight">Ύψος γέννησης (cm)</label>
-          <input id="profHeight" class="input" type="text" inputmode="decimal" placeholder="π.χ. 51">
+          <label for="profHeight" data-i18n="birth_height_lbl">Ύψος γέννησης (cm)</label>
+          <input id="profHeight" class="input" type="text" inputmode="decimal" placeholder="π.χ. 51" data-i18n-placeholder="birth_height_ph">
         </div>
       </div>
-      <button id="saveProfileBtn" class="btn btn-primary" type="button" style="width:100%;">Αποθήκευση στοιχείων</button>
+      <button id="saveProfileBtn" class="btn btn-primary" type="button" style="width:100%;" data-i18n="save_profile_btn">Αποθήκευση στοιχείων</button>
     </div>
 
     <div class="card">
-      <div class="card-title">Εμφάνιση</div>
+      <div class="card-title" data-i18n="lang_title">Γλώσσα</div>
+      <div class="choice-grid">
+        <button type="button" class="choice-btn" data-lang="el" onclick="setLanguage('el')">Ελληνικά</button>
+        <button type="button" class="choice-btn" data-lang="en" onclick="setLanguage('en')">English</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" data-i18n="appearance_title">Εμφάνιση</div>
       <div class="switch-row">
         <div>
-          <div style="font-weight:700;">Νυχτερινή λειτουργία</div>
-          <div class="hint" style="margin-top:2px;">Απαλά σκούρα χρώματα για τη νύχτα</div>
+          <div style="font-weight:700;" data-i18n="night_mode_title">Νυχτερινή λειτουργία</div>
+          <div class="hint" style="margin-top:2px;" data-i18n="night_mode_sub">Απαλά σκούρα χρώματα για τη νύχτα</div>
         </div>
         <label class="switch">
           <input id="nightSwitch" type="checkbox">
@@ -1012,15 +1032,15 @@
     </div>
 
     <div class="card">
-      <div class="card-title">Αντίγραφο Ασφαλείας</div>
+      <div class="card-title" data-i18n="backup_title">Αντίγραφο Ασφαλείας</div>
       <div id="backupInfo" class="hint" style="margin-bottom:12px; font-size:13px;">Αποθηκευμένες καταχωρήσεις: 0</div>
       <div class="row-2">
-        <button id="backupBtn" class="btn btn-primary" type="button">Αποθήκευση</button>
-        <button id="restoreBtn" class="btn btn-secondary" type="button">Επαναφορά</button>
+        <button id="backupBtn" class="btn btn-primary" type="button" data-i18n="btn_backup_save">Αποθήκευση</button>
+        <button id="restoreBtn" class="btn btn-secondary" type="button" data-i18n="btn_restore">Επαναφορά</button>
       </div>
       <input id="restoreFileInput" type="file" accept=".json,application/json,text/plain" class="hidden">
       <div style="margin-top:10px; text-align:center;">
-        <button id="openTextBackupBtn" class="btn btn-secondary btn-sm" type="button">Αντιγραφή / Επικόλληση κειμένου</button>
+        <button id="openTextBackupBtn" class="btn btn-secondary btn-sm" type="button" data-i18n="btn_copy_paste_text">Αντιγραφή / Επικόλληση κειμένου</button>
       </div>
     </div>
 
@@ -1035,7 +1055,7 @@
       <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
       <polyline points="9 22 9 12 15 12 15 22"></polyline>
     </svg>
-    <span>Αρχική</span>
+    <span data-i18n="nav_home">Αρχική</span>
   </button>
   <button class="nav-btn" type="button" data-tab="history" onclick="switchTab('history')">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1046,14 +1066,14 @@
       <line x1="3" y1="12" x2="3.01" y2="12"></line>
       <line x1="3" y1="18" x2="3.01" y2="18"></line>
     </svg>
-    <span>Ιστορικό</span>
+    <span data-i18n="nav_history">Ιστορικό</span>
   </button>
   <button class="nav-btn" type="button" data-tab="settings" onclick="switchTab('settings')">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <circle cx="12" cy="12" r="3"></circle>
       <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
     </svg>
-    <span>Ρυθμίσεις</span>
+    <span data-i18n="nav_settings">Ρυθμίσεις</span>
   </button>
 </nav>
 
@@ -1066,39 +1086,39 @@
     </div>
 
     <div class="field">
-      <label for="entryDateTime">Ημερομηνία &amp; Ώρα</label>
+      <label for="entryDateTime" data-i18n="datetime_lbl">Ημερομηνία &amp; Ώρα</label>
       <input id="entryDateTime" class="input" type="datetime-local">
     </div>
 
     <!-- FEED FIELDS -->
     <div id="feedFields" class="hidden">
       <div class="field">
-        <label>Τρόπος σίτισης</label>
+        <label data-i18n="feed_method_lbl">Τρόπος σίτισης</label>
         <div class="choice-grid">
-          <button type="button" class="choice-btn" data-feed="left" onclick="selectFeedType('left')">Αριστερό</button>
-          <button type="button" class="choice-btn" data-feed="right" onclick="selectFeedType('right')">Δεξί</button>
-          <button type="button" class="choice-btn" data-feed="both" onclick="selectFeedType('both')">Και τα δύο</button>
-          <button type="button" class="choice-btn" data-feed="bottle" onclick="selectFeedType('bottle')">Μπιμπερό</button>
+          <button type="button" class="choice-btn" data-feed="left" onclick="selectFeedType('left')" data-i18n="feed_btn_left">Αριστερό</button>
+          <button type="button" class="choice-btn" data-feed="right" onclick="selectFeedType('right')" data-i18n="feed_btn_right">Δεξί</button>
+          <button type="button" class="choice-btn" data-feed="both" onclick="selectFeedType('both')" data-i18n="feed_btn_both">Και τα δύο</button>
+          <button type="button" class="choice-btn" data-feed="bottle" onclick="selectFeedType('bottle')" data-i18n="feed_btn_bottle">Μπιμπερό</button>
         </div>
       </div>
 
       <div id="bottleFields" class="hidden">
         <div class="field">
-          <label for="milkType">Είδος γάλακτος</label>
+          <label for="milkType" data-i18n="milk_type_lbl">Είδος γάλακτος</label>
           <select id="milkType" onchange="onMilkTypeChange()">
-            <option value="Μητρικό (αντλημένο)">Μητρικό (αντλημένο)</option>
-            <option value="Φόρμουλα (ξένο γάλα)">Φόρμουλα (ξένο γάλα)</option>
-            <option value="Μικτό (Μητρικό + Φόρμουλα)">Μικτό (Μητρικό + Φόρμουλα)</option>
-            <option value="Άλλο">Άλλο</option>
+            <option value="Μητρικό (αντλημένο)" data-i18n="milk_breast">Μητρικό (αντλημένο)</option>
+            <option value="Φόρμουλα (ξένο γάλα)" data-i18n="milk_formula">Φόρμουλα (ξένο γάλα)</option>
+            <option value="Μικτό (Μητρικό + Φόρμουλα)" data-i18n="milk_mixed">Μικτό (Μητρικό + Φόρμουλα)</option>
+            <option value="Άλλο" data-i18n="milk_other">Άλλο</option>
           </select>
         </div>
         <div id="milkOtherField" class="field hidden">
-          <label for="milkOther">Περιγραφή γάλακτος</label>
-          <input id="milkOther" class="input" type="text" placeholder="π.χ. Αντιαναγωγικό">
+          <label for="milkOther" data-i18n="milk_other_lbl">Περιγραφή γάλακτος</label>
+          <input id="milkOther" class="input" type="text" placeholder="π.χ. Αντιαναγωγικό" data-i18n-placeholder="milk_other_ph">
         </div>
         <div class="field">
-          <label for="bottleMl">Ποσότητα (ml) — προαιρετικό</label>
-          <input id="bottleMl" class="input" type="number" inputmode="numeric" min="0" max="500" placeholder="π.χ. 120">
+          <label for="bottleMl" data-i18n="bottle_ml_lbl">Ποσότητα (ml) — προαιρετικό</label>
+          <input id="bottleMl" class="input" type="number" inputmode="numeric" min="0" max="500" placeholder="π.χ. 120" data-i18n-placeholder="bottle_ml_ph">
           <div class="chip-row">
             <button type="button" class="chip" onclick="setMl(60)">60 ml</button>
             <button type="button" class="chip" onclick="setMl(90)">90 ml</button>
@@ -1110,19 +1130,19 @@
       </div>
 
       <div class="field">
-        <label for="feedDuration">Διάρκεια (λλ:δδ ή λεπτά) — προαιρετικό</label>
-        <input id="feedDuration" class="input" type="text" placeholder="π.χ. 05:30 ή 15">
+        <label for="feedDuration" data-i18n="duration_lbl">Διάρκεια (λλ:δδ ή λεπτά) — προαιρετικό</label>
+        <input id="feedDuration" class="input" type="text" placeholder="π.χ. 05:30 ή 15" data-i18n-placeholder="duration_ph">
       </div>
     </div>
 
     <!-- DIAPER FIELDS -->
     <div id="diaperFields" class="hidden">
       <div class="field">
-        <label>Τύπος πάνας</label>
+        <label data-i18n="diaper_type_lbl">Τύπος πάνας</label>
         <div class="choice-grid cols-3">
-          <button type="button" class="choice-btn" data-diaper="pee" onclick="selectDiaperType('pee')">Ούρα</button>
-          <button type="button" class="choice-btn" data-diaper="poop" onclick="selectDiaperType('poop')">Κόπρανα</button>
-          <button type="button" class="choice-btn" data-diaper="both" onclick="selectDiaperType('both')">Και τα δύο</button>
+          <button type="button" class="choice-btn" data-diaper="pee" onclick="selectDiaperType('pee')" data-i18n="diaper_pee">Ούρα</button>
+          <button type="button" class="choice-btn" data-diaper="poop" onclick="selectDiaperType('poop')" data-i18n="diaper_poop">Κόπρανα</button>
+          <button type="button" class="choice-btn" data-diaper="both" onclick="selectDiaperType('both')" data-i18n="diaper_both_btn">Και τα δύο</button>
         </div>
       </div>
     </div>
@@ -1130,32 +1150,32 @@
     <!-- WEIGHT FIELDS -->
     <div id="weightFields" class="hidden">
       <div class="field">
-        <label for="weightKg">Βάρος (kg)</label>
-        <input id="weightKg" class="input" type="text" inputmode="decimal" placeholder="π.χ. 4.35" oninput="updateWeightHint()">
+        <label for="weightKg" data-i18n="weight_kg_lbl">Βάρος (kg)</label>
+        <input id="weightKg" class="input" type="text" inputmode="decimal" placeholder="π.χ. 4.35" data-i18n-placeholder="weight_kg_ph" oninput="updateWeightHint()">
         <div id="weightHint" class="hint"></div>
       </div>
       <div class="field">
-        <label for="heightCm">Ύψος (cm) — προαιρετικό</label>
-        <input id="heightCm" class="input" type="text" inputmode="decimal" placeholder="π.χ. 56">
+        <label for="heightCm" data-i18n="height_cm_lbl">Ύψος (cm) — προαιρετικό</label>
+        <input id="heightCm" class="input" type="text" inputmode="decimal" placeholder="π.χ. 56" data-i18n-placeholder="height_cm_ph">
       </div>
     </div>
 
     <!-- COMMENTS (ALL CATEGORIES) -->
     <div class="field">
-      <label for="entryComment">Σχόλια</label>
-      <textarea id="entryComment" placeholder="Γράψτε ό,τι θέλετε να θυμάστε..."></textarea>
+      <label for="entryComment" data-i18n="comments_lbl">Σχόλια</label>
+      <textarea id="entryComment" placeholder="Γράψτε ό,τι θέλετε να θυμάστε..." data-i18n-placeholder="comments_ph"></textarea>
     </div>
 
     <div class="modal-actions">
-      <button id="deleteToggleBtn" class="btn btn-danger hidden" type="button" style="flex:0 0 auto;" onclick="toggleDeleteConfirm(true)">Διαγραφή</button>
-      <button class="btn btn-primary" type="button" onclick="saveEntry()">Αποθήκευση</button>
+      <button id="deleteToggleBtn" class="btn btn-danger hidden" type="button" style="flex:0 0 auto;" onclick="toggleDeleteConfirm(true)" data-i18n="btn_delete">Διαγραφή</button>
+      <button class="btn btn-primary" type="button" onclick="saveEntry()" data-i18n="btn_save">Αποθήκευση</button>
     </div>
 
     <div id="deleteConfirmBox" class="delete-box">
-      <p>Να διαγραφεί οριστικά αυτή η καταχώρηση;</p>
+      <p data-i18n="delete_confirm_q">Να διαγραφεί οριστικά αυτή η καταχώρηση;</p>
       <div class="row-2">
-        <button class="btn btn-secondary btn-sm" type="button" onclick="toggleDeleteConfirm(false)">Άκυρο</button>
-        <button class="btn btn-danger btn-sm" type="button" onclick="confirmDeleteEntry()">Ναι, διαγραφή</button>
+        <button class="btn btn-secondary btn-sm" type="button" onclick="toggleDeleteConfirm(false)" data-i18n="btn_cancel">Άκυρο</button>
+        <button class="btn btn-danger btn-sm" type="button" onclick="confirmDeleteEntry()" data-i18n="btn_confirm_delete">Ναι, διαγραφή</button>
       </div>
     </div>
   </div>
@@ -1165,18 +1185,18 @@
 <div id="backupModal" class="modal-overlay">
   <div class="modal-sheet">
     <div class="modal-header">
-      <h2>Αντίγραφο σε Κείμενο</h2>
+      <h2 data-i18n="text_backup_title">Αντίγραφο σε Κείμενο</h2>
       <button class="close-btn" type="button" onclick="closeBackupModal()">×</button>
     </div>
-    <p class="hint" style="margin-top:0; font-size:13px;">
+    <p class="hint" style="margin-top:0; font-size:13px;" data-i18n="text_backup_desc">
       Αντιγράψτε το παρακάτω κείμενο για να το φυλάξετε, ή επικολλήστε ένα παλιό αντίγραφο και πατήστε «Επαναφορά».
     </p>
     <div class="field">
       <textarea id="backupTextArea" style="min-height:150px; font-family:monospace; font-size:12px;"></textarea>
     </div>
     <div class="row-2">
-      <button class="btn btn-secondary" type="button" onclick="copyBackupText()">Αντιγραφή</button>
-      <button class="btn btn-primary" type="button" onclick="restoreFromTextArea()">Επαναφορά</button>
+      <button class="btn btn-secondary" type="button" onclick="copyBackupText()" data-i18n="btn_copy">Αντιγραφή</button>
+      <button class="btn btn-primary" type="button" onclick="restoreFromTextArea()" data-i18n="btn_restore">Επαναφορά</button>
     </div>
   </div>
 </div>
@@ -1184,41 +1204,41 @@
 <!-- FIRST-LAUNCH BABY INFO MODAL -->
 <div id="onboardingModal" class="modal-overlay onboarding">
   <div class="onboarding-card">
-    <h2 class="onboarding-title">Καλώς ήρθατε!</h2>
-    <p class="onboarding-sub">Συμπληρώστε τα στοιχεία του μωρού σας.</p>
+    <h2 class="onboarding-title" data-i18n="welcome_title">Καλώς ήρθατε!</h2>
+    <p class="onboarding-sub" data-i18n="onboarding_sub">Συμπληρώστε τα στοιχεία του μωρού σας.</p>
 
     <div class="field">
-      <label for="obName">Όνομα μωρού</label>
-      <input id="obName" class="input" type="text" placeholder="π.χ. Μαρία ή Νίκος">
+      <label for="obName" data-i18n="baby_name_lbl">Όνομα μωρού</label>
+      <input id="obName" class="input" type="text" placeholder="π.χ. Μαρία ή Νίκος" data-i18n-placeholder="baby_name_ph">
     </div>
 
     <div class="field">
-      <label>Φύλο μωρού</label>
+      <label data-i18n="baby_sex_lbl">Φύλο μωρού</label>
       <div class="choice-grid">
-        <button type="button" class="choice-btn" data-ob-sex="boy" onclick="selectOnboardingSex('boy')">Αγόρι</button>
-        <button type="button" class="choice-btn" data-ob-sex="girl" onclick="selectOnboardingSex('girl')">Κορίτσι</button>
+        <button type="button" class="choice-btn" data-ob-sex="boy" onclick="selectOnboardingSex('boy')" data-i18n="sex_boy">Αγόρι</button>
+        <button type="button" class="choice-btn" data-ob-sex="girl" onclick="selectOnboardingSex('girl')" data-i18n="sex_girl">Κορίτσι</button>
       </div>
     </div>
 
     <div class="field">
-      <label for="obDob">Ημερομηνία γέννησης</label>
+      <label for="obDob" data-i18n="birth_date_lbl">Ημερομηνία γέννησης</label>
       <input id="obDob" class="input" type="date">
     </div>
 
     <div class="row-2">
       <div class="field">
-        <label for="obWeight">Βάρος γέννησης (kg)</label>
-        <input id="obWeight" class="input" type="text" inputmode="decimal" placeholder="π.χ. 3.35">
+        <label for="obWeight" data-i18n="birth_weight_lbl">Βάρος γέννησης (kg)</label>
+        <input id="obWeight" class="input" type="text" inputmode="decimal" placeholder="π.χ. 3.35" data-i18n-placeholder="birth_weight_ph">
       </div>
       <div class="field">
-        <label for="obHeight">Ύψος γέννησης (cm)</label>
-        <input id="obHeight" class="input" type="text" inputmode="decimal" placeholder="π.χ. 51">
+        <label for="obHeight" data-i18n="birth_height_lbl">Ύψος γέννησης (cm)</label>
+        <input id="obHeight" class="input" type="text" inputmode="decimal" placeholder="π.χ. 51" data-i18n-placeholder="birth_height_ph">
       </div>
     </div>
 
     <div class="modal-actions">
-      <button id="skipOnboardingBtn" class="btn btn-secondary" type="button" style="flex:0 0 auto;">Αργότερα</button>
-      <button id="saveOnboardingBtn" class="btn btn-primary" type="button">Έναρξη</button>
+      <button id="skipOnboardingBtn" class="btn btn-secondary" type="button" style="flex:0 0 auto;" data-i18n="btn_later">Αργότερα</button>
+      <button id="saveOnboardingBtn" class="btn btn-primary" type="button" data-i18n="btn_start">Έναρξη</button>
     </div>
   </div>
 </div>
@@ -1231,6 +1251,7 @@
 
   var state = {
     profile: { name: '', sex: '', dob: '', birthWeight: '', birthHeight: '' },
+    lang: 'el',
     nightMode: false,
     welcomeDismissed: false,
     onboardingDone: false,
@@ -1249,17 +1270,383 @@
   var wakeLockSentinel = null;
   var wakeLockRequesting = false;
 
-  var FEED_LABELS = {
-    left: 'Αριστερό στήθος',
-    right: 'Δεξί στήθος',
-    both: 'Και τα δύο στήθη',
-    bottle: 'Μπιμπερό'
+  var I18N = {
+    el: {
+      app_title: 'Ημερολόγιο Μωρού',
+      header_default_sub: 'Απλή καθημερινή παρακολούθηση',
+      age_prefix: 'Ηλικία: ',
+      welcome_title: 'Καλώς ήρθατε!',
+      welcome_desc: 'Προσθέστε το όνομα και τα στοιχεία του μωρού στις Ρυθμίσεις.',
+      onboarding_sub: 'Συμπληρώστε τα στοιχεία του μωρού σας.',
+      since_last_feed: 'Από το τελευταίο γεύμα',
+      no_entries_short: 'Καμία καταχώρηση',
+      tap_feed_start: 'Πατήστε «+ Γεύμα» για να ξεκινήσετε.',
+      feeds_today: 'Γεύματα σήμερα',
+      diapers_today: 'Πάνες σήμερα',
+      last_weight: 'Τελευτ. βάρος',
+      timer_title: 'Χρονόμετρο Γεύματος',
+      screen_awake: 'Οθόνη ενεργή',
+      btn_start: 'Έναρξη',
+      btn_pause: 'Παύση',
+      btn_resume: 'Συνέχεια',
+      btn_save: 'Αποθήκευση',
+      btn_clear: 'Καθαρισμός',
+      quick_feed: '+ Γεύμα',
+      quick_feed_sub: 'Θηλασμός (Αριστερό / Δεξί) ή Μπιμπερό',
+      quick_diaper: '+ Πάνα',
+      quick_diaper_sub: 'Ούρα, Κόπρανα ή Και τα δύο',
+      quick_weight: '+ Βάρος',
+      quick_weight_sub: 'Εβδομαδιαίο βάρος & σχόλια',
+      filter_all: 'Όλα',
+      filter_feeds: 'Γεύματα',
+      filter_diapers: 'Πάνες',
+      filter_weight: 'Βάρος',
+      empty_history: 'Δεν υπάρχουν καταχωρήσεις ακόμα.',
+      baby_info_title: 'Στοιχεία Μωρού',
+      baby_name_lbl: 'Όνομα μωρού',
+      baby_name_ph: 'π.χ. Μαρία ή Νίκος',
+      baby_sex_lbl: 'Φύλο μωρού',
+      sex_boy: 'Αγόρι',
+      sex_girl: 'Κορίτσι',
+      birth_date_lbl: 'Ημερομηνία γέννησης',
+      birth_weight_lbl: 'Βάρος γέννησης (kg)',
+      birth_weight_ph: 'π.χ. 3.35',
+      birth_height_lbl: 'Ύψος γέννησης (cm)',
+      birth_height_ph: 'π.χ. 51',
+      save_profile_btn: 'Αποθήκευση στοιχείων',
+      lang_title: 'Γλώσσα',
+      appearance_title: 'Εμφάνιση',
+      night_mode_title: 'Νυχτερινή λειτουργία',
+      night_mode_sub: 'Απαλά σκούρα χρώματα για τη νύχτα',
+      backup_title: 'Αντίγραφο Ασφαλείας',
+      saved_entries_prefix: 'Αποθηκευμένες καταχωρήσεις: ',
+      btn_backup_save: 'Αποθήκευση',
+      btn_restore: 'Επαναφορά',
+      btn_copy_paste_text: 'Αντιγραφή / Επικόλληση κειμένου',
+      nav_home: 'Αρχική',
+      nav_history: 'Ιστορικό',
+      nav_settings: 'Ρυθμίσεις',
+      datetime_lbl: 'Ημερομηνία & Ώρα',
+      feed_method_lbl: 'Τρόπος σίτισης',
+      feed_btn_left: 'Αριστερό',
+      feed_btn_right: 'Δεξί',
+      feed_btn_both: 'Και τα δύο',
+      feed_btn_bottle: 'Μπιμπερό',
+      feed_lbl_left: 'Αριστερό στήθος',
+      feed_lbl_right: 'Δεξί στήθος',
+      feed_lbl_both: 'Και τα δύο στήθη',
+      feed_lbl_bottle: 'Μπιμπερό',
+      feed_generic: 'Γεύμα',
+      milk_type_lbl: 'Είδος γάλακτος',
+      milk_breast: 'Μητρικό (αντλημένο)',
+      milk_formula: 'Φόρμουλα (ξένο γάλα)',
+      milk_mixed: 'Μικτό (Μητρικό + Φόρμουλα)',
+      milk_other: 'Άλλο',
+      milk_other_lbl: 'Περιγραφή γάλακτος',
+      milk_other_ph: 'π.χ. Αντιαναγωγικό',
+      bottle_ml_lbl: 'Ποσότητα (ml) — προαιρετικό',
+      bottle_ml_ph: 'π.χ. 120',
+      duration_lbl: 'Διάρκεια (λλ:δδ ή λεπτά) — προαιρετικό',
+      duration_ph: 'π.χ. 05:30 ή 15',
+      duration_prefix: 'Διάρκεια ',
+      minutes_suffix: ' λεπτά',
+      diaper_type_lbl: 'Τύπος πάνας',
+      diaper_pee: 'Ούρα',
+      diaper_poop: 'Κόπρανα',
+      diaper_both_btn: 'Και τα δύο',
+      diaper_both_lbl: 'Ούρα & Κόπρανα',
+      diaper_word: 'Πάνα',
+      weight_word: 'Βάρος',
+      weight_kg_lbl: 'Βάρος (kg)',
+      weight_kg_ph: 'π.χ. 4.35',
+      height_cm_lbl: 'Ύψος (cm) — προαιρετικό',
+      height_cm_ph: 'π.χ. 56',
+      height_prefix: 'Ύψος: ',
+      grams_short: ' γρ.',
+      grams_full: ' γραμμάρια',
+      change_prefix: 'Μεταβολή: ',
+      gap_prefix: 'Διάστημα από προηγ. γεύμα: ',
+      comments_lbl: 'Σχόλια',
+      comments_ph: 'Γράψτε ό,τι θέλετε να θυμάστε...',
+      btn_delete: 'Διαγραφή',
+      delete_confirm_q: 'Να διαγραφεί οριστικά αυτή η καταχώρηση;',
+      btn_cancel: 'Άκυρο',
+      btn_confirm_delete: 'Ναι, διαγραφή',
+      text_backup_title: 'Αντίγραφο σε Κείμενο',
+      text_backup_desc: 'Αντιγράψτε το παρακάτω κείμενο για να το φυλάξετε, ή επικολλήστε ένα παλιό αντίγραφο και πατήστε «Επαναφορά».',
+      btn_copy: 'Αντιγραφή',
+      btn_later: 'Αργότερα',
+      modal_new_feed: 'Νέο Γεύμα',
+      modal_edit_feed: 'Επεξεργασία Γεύματος',
+      modal_new_diaper: 'Νέα Πάνα',
+      modal_edit_diaper: 'Επεξεργασία Πάνας',
+      modal_new_weight: 'Νέο Βάρος',
+      modal_edit_weight: 'Επεξεργασία Βάρους',
+      modal_entry: 'Καταχώρηση',
+      today: 'Σήμερα',
+      yesterday: 'Χθες',
+      just_now: 'μόλις τώρα',
+      just_now_cap: 'Μόλις τώρα',
+      ago_suffix: ' πριν',
+      unit_h: 'ώ',
+      unit_m: 'λ',
+      days: ['Κυρ', 'Δευ', 'Τρι', 'Τετ', 'Πεμ', 'Παρ', 'Σαβ'],
+      months: ['Ιαν', 'Φεβ', 'Μαρ', 'Απρ', 'Μαΐ', 'Ιουν', 'Ιουλ', 'Αυγ', 'Σεπ', 'Οκτ', 'Νοε', 'Δεκ'],
+      age_day_1: '1 ημέρας',
+      age_days: ' ημερών',
+      age_month_1: '1 μηνός',
+      age_months: ' μηνών',
+      age_year_1: '1 έτους',
+      age_years: ' ετών',
+      toast_timer_cleared: 'Το χρονόμετρο καθαρίστηκε',
+      toast_invalid_weight: 'Συμπληρώστε έγκυρο βάρος σε kg (π.χ. 4.35)',
+      toast_entry_updated: 'Η καταχώρηση ενημερώθηκε',
+      toast_entry_saved: 'Αποθηκεύτηκε!',
+      toast_entry_deleted: 'Η καταχώρηση διαγράφηκε',
+      toast_profile_saved: 'Τα στοιχεία του μωρού αποθηκεύτηκαν',
+      toast_invalid_backup: 'Μη έγκυρο αρχείο αντιγράφου',
+      toast_empty_backup: 'Το αρχείο αντιγράφου είναι κενό',
+      toast_json_error: 'Σφάλμα ανάγνωσης αρχείου JSON',
+      toast_restore_error: 'Σφάλμα επαναφοράς αντιγράφου',
+      toast_backup_saved: 'Το αντίγραφο αποθηκεύτηκε',
+      toast_use_text_copy: 'Χρησιμοποιήστε αντιγραφή κειμένου',
+      toast_copied: 'Αντιγράφηκε στο πρόχειρο',
+      toast_select_copy: 'Επιλέξτε και αντιγράψτε το κείμενο',
+      toast_paste_first: 'Επικολλήστε πρώτα το κείμενο',
+      toast_restored_fmt: function (total, f, d, w) {
+        return 'Επαναφέρθηκαν ' + total + ' καταχωρήσεις (' + f + ' γεύμ., ' + d + ' πάν., ' + w + ' βάρ.)';
+      }
+    },
+    en: {
+      app_title: 'Baby Diary',
+      header_default_sub: 'Simple daily tracking',
+      age_prefix: 'Age: ',
+      welcome_title: 'Welcome!',
+      welcome_desc: 'Add your baby\'s name and details in Settings.',
+      onboarding_sub: 'Enter your baby\'s details to get started.',
+      since_last_feed: 'Since last feed',
+      no_entries_short: 'No entries yet',
+      tap_feed_start: 'Tap "+ Feed" to get started.',
+      feeds_today: 'Feeds today',
+      diapers_today: 'Diapers today',
+      last_weight: 'Last weight',
+      timer_title: 'Feed Timer',
+      screen_awake: 'Screen awake',
+      btn_start: 'Start',
+      btn_pause: 'Pause',
+      btn_resume: 'Resume',
+      btn_save: 'Save',
+      btn_clear: 'Clear',
+      quick_feed: '+ Feed',
+      quick_feed_sub: 'Breastfeeding (Left / Right) or Bottle',
+      quick_diaper: '+ Diaper',
+      quick_diaper_sub: 'Pee, Poop, or Both',
+      quick_weight: '+ Weight',
+      quick_weight_sub: 'Weekly weight & notes',
+      filter_all: 'All',
+      filter_feeds: 'Feeds',
+      filter_diapers: 'Diapers',
+      filter_weight: 'Weight',
+      empty_history: 'No entries yet.',
+      baby_info_title: 'Baby Info',
+      baby_name_lbl: 'Baby\'s name',
+      baby_name_ph: 'e.g. Maria or Nick',
+      baby_sex_lbl: 'Baby\'s sex',
+      sex_boy: 'Boy',
+      sex_girl: 'Girl',
+      birth_date_lbl: 'Birth date',
+      birth_weight_lbl: 'Birth weight (kg)',
+      birth_weight_ph: 'e.g. 3.35',
+      birth_height_lbl: 'Birth height (cm)',
+      birth_height_ph: 'e.g. 51',
+      save_profile_btn: 'Save details',
+      lang_title: 'Language',
+      appearance_title: 'Appearance',
+      night_mode_title: 'Night mode',
+      night_mode_sub: 'Soft dark colors for night use',
+      backup_title: 'Backup & Restore',
+      saved_entries_prefix: 'Saved entries: ',
+      btn_backup_save: 'Save Backup',
+      btn_restore: 'Restore',
+      btn_copy_paste_text: 'Copy / Paste text',
+      nav_home: 'Home',
+      nav_history: 'History',
+      nav_settings: 'Settings',
+      datetime_lbl: 'Date & Time',
+      feed_method_lbl: 'Feeding method',
+      feed_btn_left: 'Left',
+      feed_btn_right: 'Right',
+      feed_btn_both: 'Both',
+      feed_btn_bottle: 'Bottle',
+      feed_lbl_left: 'Left breast',
+      feed_lbl_right: 'Right breast',
+      feed_lbl_both: 'Both breasts',
+      feed_lbl_bottle: 'Bottle',
+      feed_generic: 'Feed',
+      milk_type_lbl: 'Milk type',
+      milk_breast: 'Breast milk (pumped)',
+      milk_formula: 'Formula',
+      milk_mixed: 'Mixed (Breast milk + Formula)',
+      milk_other: 'Other',
+      milk_other_lbl: 'Milk description',
+      milk_other_ph: 'e.g. Anti-reflux',
+      bottle_ml_lbl: 'Amount (ml) — optional',
+      bottle_ml_ph: 'e.g. 120',
+      duration_lbl: 'Duration (mm:ss or minutes) — optional',
+      duration_ph: 'e.g. 05:30 or 15',
+      duration_prefix: 'Duration ',
+      minutes_suffix: ' min',
+      diaper_type_lbl: 'Diaper type',
+      diaper_pee: 'Pee',
+      diaper_poop: 'Poop',
+      diaper_both_btn: 'Both',
+      diaper_both_lbl: 'Pee & Poop',
+      diaper_word: 'Diaper',
+      weight_word: 'Weight',
+      weight_kg_lbl: 'Weight (kg)',
+      weight_kg_ph: 'e.g. 4.35',
+      height_cm_lbl: 'Height (cm) — optional',
+      height_cm_ph: 'e.g. 56',
+      height_prefix: 'Height: ',
+      grams_short: ' g',
+      grams_full: ' grams',
+      change_prefix: 'Change: ',
+      gap_prefix: 'Since previous feed: ',
+      comments_lbl: 'Notes',
+      comments_ph: 'Write anything you want to remember...',
+      btn_delete: 'Delete',
+      delete_confirm_q: 'Permanently delete this entry?',
+      btn_cancel: 'Cancel',
+      btn_confirm_delete: 'Yes, delete',
+      text_backup_title: 'Text Backup',
+      text_backup_desc: 'Copy the text below to keep a backup, or paste an older backup and tap "Restore".',
+      btn_copy: 'Copy',
+      btn_later: 'Later',
+      modal_new_feed: 'New Feed',
+      modal_edit_feed: 'Edit Feed',
+      modal_new_diaper: 'New Diaper',
+      modal_edit_diaper: 'Edit Diaper',
+      modal_new_weight: 'New Weight',
+      modal_edit_weight: 'Edit Weight',
+      modal_entry: 'Entry',
+      today: 'Today',
+      yesterday: 'Yesterday',
+      just_now: 'just now',
+      just_now_cap: 'Just now',
+      ago_suffix: ' ago',
+      unit_h: 'h',
+      unit_m: 'm',
+      days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+      months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+      age_day_1: '1 day',
+      age_days: ' days',
+      age_month_1: '1 month',
+      age_months: ' months',
+      age_year_1: '1 year',
+      age_years: ' years',
+      toast_timer_cleared: 'Timer cleared',
+      toast_invalid_weight: 'Enter a valid weight in kg (e.g. 4.35)',
+      toast_entry_updated: 'Entry updated',
+      toast_entry_saved: 'Saved!',
+      toast_entry_deleted: 'Entry deleted',
+      toast_profile_saved: 'Baby details saved',
+      toast_invalid_backup: 'Invalid backup file',
+      toast_empty_backup: 'Backup file is empty',
+      toast_json_error: 'Error reading JSON file',
+      toast_restore_error: 'Error restoring backup',
+      toast_backup_saved: 'Backup saved',
+      toast_use_text_copy: 'Use text copy instead',
+      toast_copied: 'Copied to clipboard',
+      toast_select_copy: 'Select and copy the text',
+      toast_paste_first: 'Paste the backup text first',
+      toast_restored_fmt: function (total, f, d, w) {
+        return 'Restored ' + total + ' entries (' + f + ' feeds, ' + d + ' diapers, ' + w + ' weights)';
+      }
+    }
   };
 
-  var DIAPER_LABELS = {
-    pee: 'Ούρα',
-    poop: 'Κόπρανα',
-    both: 'Ούρα & Κόπρανα'
+  function getLang() {
+    return state.lang === 'en' ? 'en' : 'el';
+  }
+
+  function t(key) {
+    var dict = I18N[getLang()] || I18N.el;
+    return dict[key] !== undefined ? dict[key] : (I18N.el[key] || '');
+  }
+
+  function getFeedLabel(feedType) {
+    if (feedType === 'left') return t('feed_lbl_left');
+    if (feedType === 'right') return t('feed_lbl_right');
+    if (feedType === 'both') return t('feed_lbl_both');
+    if (feedType === 'bottle') return t('feed_lbl_bottle');
+    return t('feed_generic');
+  }
+
+  function getDiaperLabel(diaperType) {
+    if (diaperType === 'pee') return t('diaper_pee');
+    if (diaperType === 'poop') return t('diaper_poop');
+    if (diaperType === 'both') return t('diaper_both_lbl');
+    return '';
+  }
+
+  function translateMilkType(val) {
+    if (!val) return '';
+    if (val === 'Μητρικό (αντλημένο)' || val === 'Breast milk (pumped)') return t('milk_breast');
+    if (val === 'Φόρμουλα (ξένο γάλα)' || val === 'Formula') return t('milk_formula');
+    if (val === 'Μικτό (Μητρικό + Φόρμουλα)' || val === 'Mixed (Breast milk + Formula)') return t('milk_mixed');
+    if (val === 'Άλλο' || val === 'Other') return t('milk_other');
+    return val;
+  }
+
+  function formatWeightKg(val) {
+    var str = val.toFixed(2);
+    return getLang() === 'el' ? str.replace('.', ',') : str;
+  }
+
+  function applyLanguage() {
+    var lang = getLang();
+    document.documentElement.lang = lang;
+    document.title = t('app_title');
+
+    var titleEl = document.getElementById('appTitle');
+    if (titleEl) titleEl.textContent = t('app_title');
+
+    var nightBtn = document.getElementById('nightQuickBtn');
+    if (nightBtn) nightBtn.setAttribute('aria-label', t('night_mode_title'));
+
+    var nodes = document.querySelectorAll('[data-i18n]');
+    for (var i = 0; i < nodes.length; i++) {
+      var k = nodes[i].getAttribute('data-i18n');
+      if (k) nodes[i].textContent = t(k);
+    }
+
+    var phNodes = document.querySelectorAll('[data-i18n-placeholder]');
+    for (var j = 0; j < phNodes.length; j++) {
+      var pk = phNodes[j].getAttribute('data-i18n-placeholder');
+      if (pk) phNodes[j].setAttribute('placeholder', t(pk));
+    }
+
+    var langBtns = document.querySelectorAll('[data-lang]');
+    for (var b = 0; b < langBtns.length; b++) {
+      if (langBtns[b].getAttribute('data-lang') === lang) {
+        langBtns[b].classList.add('active');
+      } else {
+        langBtns[b].classList.remove('active');
+      }
+    }
+
+    try {
+      if (window.AndroidBridge && typeof window.AndroidBridge.setLanguage === 'function') {
+        window.AndroidBridge.setLanguage(lang);
+      }
+    } catch (e) {}
+  }
+
+  window.setLanguage = function (lang) {
+    if (lang !== 'en' && lang !== 'el') return;
+    state.lang = lang;
+    safeSave();
+    renderAll();
   };
 
   function safeLoad() {
@@ -1277,10 +1664,19 @@
               birthHeight: parsed.profile.birthHeight || ''
             };
           }
+          if (parsed.lang === 'en' || parsed.lang === 'el') state.lang = parsed.lang;
           if (typeof parsed.nightMode === 'boolean') state.nightMode = parsed.nightMode;
           if (typeof parsed.welcomeDismissed === 'boolean') state.welcomeDismissed = parsed.welcomeDismissed;
           if (typeof parsed.onboardingDone === 'boolean') state.onboardingDone = parsed.onboardingDone;
-          if (Array.isArray(parsed.entries)) state.entries = parsed.entries;
+          if (Array.isArray(parsed.entries)) {
+            var loadedIds = {};
+            var cleanLoaded = [];
+            for (var li = 0; li < parsed.entries.length; li++) {
+              var normLoaded = normalizeEntry(parsed.entries[li], '', loadedIds);
+              if (normLoaded) cleanLoaded.push(normLoaded);
+            }
+            state.entries = cleanLoaded;
+          }
           if (parsed.timer) state.timer = parsed.timer;
         }
       }
@@ -1352,25 +1748,25 @@
 
   function formatDateHeading(ts) {
     var now = Date.now();
-    if (isSameDay(ts, now)) return 'Σήμερα';
+    if (isSameDay(ts, now)) return t('today');
     var yest = new Date();
     yest.setDate(yest.getDate() - 1);
-    if (isSameDay(ts, yest.getTime())) return 'Χθες';
+    if (isSameDay(ts, yest.getTime())) return t('yesterday');
     var d = new Date(ts);
-    var days = ['Κυρ', 'Δευ', 'Τρι', 'Τετ', 'Πεμ', 'Παρ', 'Σαβ'];
-    var months = ['Ιαν', 'Φεβ', 'Μαρ', 'Απρ', 'Μαΐ', 'Ιουν', 'Ιουλ', 'Αυγ', 'Σεπ', 'Οκτ', 'Νοε', 'Δεκ'];
+    var days = t('days');
+    var months = t('months');
     return days[d.getDay()] + ' ' + d.getDate() + ' ' + months[d.getMonth()] + ' ' + d.getFullYear();
   }
 
   function formatGap(ms) {
     if (ms < 0) return '';
     var mins = Math.floor(ms / 60000);
-    if (mins < 1) return 'μόλις τώρα';
+    if (mins < 1) return t('just_now');
     var h = Math.floor(mins / 60);
     var m = mins % 60;
-    if (h === 0) return m + 'λ';
-    if (m === 0) return h + 'ώ';
-    return h + 'ώ ' + m + 'λ';
+    if (h === 0) return m + t('unit_m');
+    if (m === 0) return h + t('unit_h');
+    return h + t('unit_h') + ' ' + m + t('unit_m');
   }
 
   function formatBabyAge(dobStr) {
@@ -1382,14 +1778,14 @@
     var diffDays = Math.floor((now.getTime() - dob.getTime()) / 86400000);
     if (isNaN(diffDays) || diffDays < 0) return '';
     if (diffDays < 30) {
-      return diffDays === 1 ? '1 ημέρας' : diffDays + ' ημερών';
+      return diffDays === 1 ? t('age_day_1') : diffDays + t('age_days');
     }
     var months = Math.floor(diffDays / 30.4375);
     if (months < 24) {
-      return months === 1 ? '1 μηνός' : months + ' μηνών';
+      return months === 1 ? t('age_month_1') : months + t('age_months');
     }
     var years = Math.floor(months / 12);
-    return years === 1 ? '1 έτους' : years + ' ετών';
+    return years === 1 ? t('age_year_1') : years + t('age_years');
   }
 
   function escapeHtml(str) {
@@ -1456,11 +1852,11 @@
 
   function formatEntryDuration(entry) {
     if (!entry) return '';
-    if (entry.duration) return 'Διάρκεια ' + entry.duration;
+    if (entry.duration) return t('duration_prefix') + entry.duration;
     if (typeof entry.durationSec === 'number' && !isNaN(entry.durationSec)) {
-      return 'Διάρκεια ' + formatTimerMMSS(entry.durationSec);
+      return t('duration_prefix') + formatTimerMMSS(entry.durationSec);
     }
-    if (entry.minutes) return entry.minutes + ' λεπτά';
+    if (entry.minutes) return entry.minutes + t('minutes_suffix');
     return '';
   }
 
@@ -1503,6 +1899,9 @@
     try {
       if (window.AndroidBridge && typeof window.AndroidBridge.setThemeAppearance === 'function') {
         window.AndroidBridge.setThemeAppearance(colors.bg, !!state.nightMode);
+      }
+      if (window.AndroidBridge && typeof window.AndroidBridge.setBabyTheme === 'function') {
+        window.AndroidBridge.setBabyTheme(sex);
       }
     } catch (e) {}
   }
@@ -1576,9 +1975,9 @@
     } else if (name) {
       sub.textContent = name;
     } else if (age) {
-      sub.textContent = 'Ηλικία: ' + age;
+      sub.textContent = t('age_prefix') + age;
     } else {
-      sub.textContent = 'Απλή καθημερινή παρακολούθηση';
+      sub.textContent = t('header_default_sub');
     }
 
     var welcome = document.getElementById('welcomeCard');
@@ -1619,27 +2018,26 @@
     var detEl = document.getElementById('lastFeedDetail');
     if (lastFeed) {
       var diff = now - lastFeed.time;
-      agoEl.textContent = diff >= 60000 ? (formatGap(diff) + ' πριν') : 'Μόλις τώρα';
-      var parts = [formatTime(lastFeed.time), FEED_LABELS[lastFeed.feedType] || 'Γεύμα'];
-      if (lastFeed.feedType === 'bottle') {
-        if (lastFeed.milkType) parts.push(lastFeed.milkType);
-        if (lastFeed.ml) parts.push(lastFeed.ml + ' ml');
-      }
+      agoEl.textContent = diff >= 60000 ? (formatGap(diff) + t('ago_suffix')) : t('just_now_cap');
+      var parts = [formatTime(lastFeed.time), getFeedLabel(lastFeed.feedType)];
+      if (lastFeed.milkType) parts.push(translateMilkType(lastFeed.milkType));
+      if (lastFeed.ml) parts.push(lastFeed.ml + ' ml');
       var durLabel = formatEntryDuration(lastFeed);
       if (durLabel) parts.push(durLabel);
       detEl.textContent = parts.join(' • ');
     } else {
-      agoEl.textContent = 'Καμία καταχώρηση';
-      detEl.textContent = 'Πατήστε «+ Γεύμα» για να ξεκινήσετε.';
+      agoEl.textContent = t('no_entries_short');
+      detEl.textContent = t('tap_feed_start');
     }
 
     document.getElementById('statFeeds').textContent = feedsToday;
     document.getElementById('statDiapers').textContent = diapersToday;
-    if (lastWeight && !isNaN(lastWeight.kg)) {
-      document.getElementById('statWeight').textContent = lastWeight.kg.toFixed(2).replace('.', ',') + ' kg';
+    var lastKg = lastWeight ? parseDecimal(lastWeight.kg) : NaN;
+    if (!isNaN(lastKg) && lastKg > 0) {
+      document.getElementById('statWeight').textContent = formatWeightKg(lastKg) + ' kg';
     } else if (state.profile && state.profile.birthWeight) {
       var bw = parseDecimal(state.profile.birthWeight);
-      document.getElementById('statWeight').textContent = isNaN(bw) ? '—' : (bw.toFixed(2).replace('.', ',') + ' kg');
+      document.getElementById('statWeight').textContent = isNaN(bw) ? '—' : (formatWeightKg(bw) + ' kg');
     } else {
       document.getElementById('statWeight').textContent = '—';
     }
@@ -1653,16 +2051,19 @@
     var saveBtn = document.getElementById('timerSaveBtn');
     var resetBtn = document.getElementById('timerResetBtn');
 
+    saveBtn.textContent = t('btn_save');
+    resetBtn.textContent = t('btn_clear');
+
     if (state.timer.running) {
-      toggleBtn.textContent = 'Παύση';
+      toggleBtn.textContent = t('btn_pause');
       saveBtn.classList.remove('hidden');
       resetBtn.classList.remove('hidden');
     } else if (isTimerActive()) {
-      toggleBtn.textContent = 'Συνέχεια';
+      toggleBtn.textContent = t('btn_resume');
       saveBtn.classList.remove('hidden');
       resetBtn.classList.remove('hidden');
     } else {
-      toggleBtn.textContent = 'Έναρξη';
+      toggleBtn.textContent = t('btn_start');
       saveBtn.classList.add('hidden');
       resetBtn.classList.add('hidden');
     }
@@ -1684,9 +2085,11 @@
 
     var weightsAsc = sorted.filter(function (e) { return e.type === 'weight'; }).reverse();
     for (var w = 1; w < weightsAsc.length; w++) {
-      var diffG = Math.round((weightsAsc[w].kg - weightsAsc[w - 1].kg) * 1000);
+      var wCurr = parseDecimal(weightsAsc[w].kg);
+      var wPrev = parseDecimal(weightsAsc[w - 1].kg);
+      var diffG = Math.round((wCurr - wPrev) * 1000);
       if (!isNaN(diffG)) {
-        prevWeightDiffById[weightsAsc[w].id] = (diffG >= 0 ? '+' : '') + diffG + ' γρ.';
+        prevWeightDiffById[weightsAsc[w].id] = (diffG >= 0 ? '+' : '') + diffG + t('grams_short');
       }
     }
 
@@ -1695,7 +2098,7 @@
     });
 
     if (filtered.length === 0) {
-      listEl.innerHTML = '<div class="empty-state">Δεν υπάρχουν καταχωρήσεις ακόμα.</div>';
+      listEl.innerHTML = '<div class="empty-state">' + escapeHtml(t('empty_history')) + '</div>';
       return;
     }
 
@@ -1704,10 +2107,12 @@
 
     for (var i = 0; i < filtered.length; i++) {
       var item = filtered[i];
-      var d = new Date(item.time);
+      var itemTime = Number(item.time);
+      if (isNaN(itemTime) || itemTime <= 0) itemTime = Date.now();
+      var d = new Date(itemTime);
       var dayKey = d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate();
       if (dayKey !== lastDayKey) {
-        html += '<div class="date-header">' + escapeHtml(formatDateHeading(item.time)) + '</div>';
+        html += '<div class="date-header">' + escapeHtml(formatDateHeading(itemTime)) + '</div>';
         lastDayKey = dayKey;
       }
 
@@ -1718,35 +2123,40 @@
 
       if (item.type === 'feed') {
         iconSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>';
-        title = FEED_LABELS[item.feedType] || 'Γεύμα';
-        if (item.feedType === 'bottle') {
-          if (item.milkType) metaParts.push(item.milkType);
-          if (item.ml) metaParts.push(item.ml + ' ml');
-        }
+        title = getFeedLabel(item.feedType);
+        if (item.milkType) metaParts.push(translateMilkType(item.milkType));
+        if (item.ml) metaParts.push(item.ml + ' ml');
         var itemDur = formatEntryDuration(item);
         if (itemDur) metaParts.push(itemDur);
         if (prevFeedGapById[item.id]) {
-          badge = 'Διάστημα από προηγ. γεύμα: ' + prevFeedGapById[item.id];
+          badge = t('gap_prefix') + prevFeedGapById[item.id];
         }
       } else if (item.type === 'diaper') {
         iconSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"></circle><path d="M8 14s1.5 2 4 2 4-2 4-2"></path></svg>';
-        title = 'Πάνα • ' + (DIAPER_LABELS[item.diaperType] || '');
+        var dlbl = getDiaperLabel(item.diaperType);
+        title = t('diaper_word') + (dlbl ? (' • ' + dlbl) : '');
       } else if (item.type === 'weight') {
         iconSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 18h12a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2z"></path></svg>';
-        title = 'Βάρος • ' + item.kg.toFixed(2).replace('.', ',') + ' kg';
-        metaParts.push(Math.round(item.kg * 1000) + ' γρ.');
-        if (item.height) metaParts.push('Ύψος: ' + item.height + ' cm');
+        var kgVal = parseDecimal(item.kg);
+        if (!isNaN(kgVal) && kgVal > 0) {
+          title = t('weight_word') + ' • ' + formatWeightKg(kgVal) + ' kg';
+          metaParts.push(Math.round(kgVal * 1000) + t('grams_short'));
+        } else {
+          title = t('weight_word');
+        }
+        if (item.height) metaParts.push(t('height_prefix') + item.height + ' cm');
         if (prevWeightDiffById[item.id]) {
-          badge = 'Μεταβολή: ' + prevWeightDiffById[item.id];
+          badge = t('change_prefix') + prevWeightDiffById[item.id];
         }
       }
 
-      html += '<div class="entry-item" onclick="editEntry(\'' + item.id + '\')">';
+      var safeId = String(item.id || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+      html += '<div class="entry-item" onclick="editEntry(\'' + safeId + '\')">';
       html += '<div class="entry-dot ' + item.type + '">' + iconSvg + '</div>';
       html += '<div class="entry-body">';
       html += '<div class="entry-top">';
       html += '<div class="entry-title">' + escapeHtml(title) + '</div>';
-      html += '<div class="entry-time">' + escapeHtml(formatTime(item.time)) + '</div>';
+      html += '<div class="entry-time">' + escapeHtml(formatTime(itemTime)) + '</div>';
       html += '</div>';
       if (metaParts.length > 0) {
         html += '<div class="entry-meta">' + escapeHtml(metaParts.join(' • ')) + '</div>';
@@ -1769,11 +2179,12 @@
     document.getElementById('profWeight').value = state.profile.birthWeight || '';
     document.getElementById('profHeight').value = state.profile.birthHeight || '';
     renderSexButtons();
-    document.getElementById('backupInfo').textContent = 'Αποθηκευμένες καταχωρήσεις: ' + state.entries.length;
+    document.getElementById('backupInfo').textContent = t('saved_entries_prefix') + state.entries.length;
   }
 
   function renderAll() {
     applyTheme();
+    applyLanguage();
     renderHeader();
     renderHome();
     renderTimer();
@@ -1914,7 +2325,7 @@
     renderTimer();
     syncWakeLock();
     syncNativeTimer();
-    showToast('Το χρονόμετρο μηδενίστηκε');
+    showToast(t('toast_timer_cleared'));
   };
 
   window.saveTimerToFeed = function () {
@@ -2015,7 +2426,7 @@
     var kg = parseDecimal(document.getElementById('weightKg').value);
     var hint = document.getElementById('weightHint');
     if (!isNaN(kg) && kg > 0 && kg < 50) {
-      hint.textContent = '= ' + Math.round(kg * 1000) + ' γραμμάρια';
+      hint.textContent = '= ' + Math.round(kg * 1000) + t('grams_full');
     } else {
       hint.textContent = '';
     }
@@ -2039,11 +2450,11 @@
     }
 
     var titleMap = {
-      feed: existing ? 'Επεξεργασία Γεύματος' : 'Νέο Γεύμα',
-      diaper: existing ? 'Επεξεργασία Πάνας' : 'Νέα Πάνα',
-      weight: existing ? 'Επεξεργασία Βάρους' : 'Νέο Βάρος'
+      feed: existing ? t('modal_edit_feed') : t('modal_new_feed'),
+      diaper: existing ? t('modal_edit_diaper') : t('modal_new_diaper'),
+      weight: existing ? t('modal_edit_weight') : t('modal_new_weight')
     };
-    document.getElementById('modalTitle').textContent = titleMap[type] || 'Καταχώρηση';
+    document.getElementById('modalTitle').textContent = titleMap[type] || t('modal_entry');
     document.getElementById('entryDateTime').value = toInputDateTime(existing ? existing.time : Date.now());
     document.getElementById('entryComment').value = existing ? (existing.comment || '') : '';
 
@@ -2052,11 +2463,15 @@
       selectFeedType(existing ? (existing.feedType || 'left') : 'left');
       var milkSel = document.getElementById('milkType');
       var knownMilks = ['Μητρικό (αντλημένο)', 'Φόρμουλα (ξένο γάλα)', 'Μικτό (Μητρικό + Φόρμουλα)'];
-      if (existing && existing.milkType && knownMilks.indexOf(existing.milkType) === -1) {
+      var existingMilk = (existing && existing.milkType) ? existing.milkType : '';
+      if (existingMilk === 'Breast milk (pumped)') existingMilk = 'Μητρικό (αντλημένο)';
+      else if (existingMilk === 'Formula') existingMilk = 'Φόρμουλα (ξένο γάλα)';
+      else if (existingMilk === 'Mixed (Breast milk + Formula)') existingMilk = 'Μικτό (Μητρικό + Φόρμουλα)';
+      if (existingMilk && knownMilks.indexOf(existingMilk) === -1) {
         milkSel.value = 'Άλλο';
-        document.getElementById('milkOther').value = existing.milkType;
+        document.getElementById('milkOther').value = (existingMilk === 'Άλλο' || existingMilk === 'Other') ? '' : existingMilk;
       } else {
-        milkSel.value = (existing && existing.milkType) ? existing.milkType : 'Μητρικό (αντλημένο)';
+        milkSel.value = existingMilk || 'Μητρικό (αντλημένο)';
         document.getElementById('milkOther').value = '';
       }
       onMilkTypeChange();
@@ -2130,7 +2545,7 @@
     } else if (modalMode === 'weight') {
       var kg = parseDecimal(document.getElementById('weightKg').value);
       if (isNaN(kg) || kg <= 0 || kg > 50) {
-        showToast('Συμπληρώστε έγκυρο βάρος σε kg (π.χ. 4.35)');
+        showToast(t('toast_invalid_weight'));
         return;
       }
       entry.kg = Math.round(kg * 1000) / 1000;
@@ -2147,10 +2562,10 @@
           break;
         }
       }
-      showToast('Η καταχώρηση ενημερώθηκε');
+      showToast(t('toast_entry_updated'));
     } else {
       state.entries.push(entry);
-      showToast('Αποθηκεύτηκε!');
+      showToast(t('toast_entry_saved'));
       if (timerFromSave) {
         state.timer = { running: false, startMs: 0, elapsedMs: 0 };
         syncWakeLock();
@@ -2175,7 +2590,7 @@
     safeSave();
     closeModal();
     renderAll();
-    showToast('Η καταχώρηση διαγράφηκε');
+    showToast(t('toast_entry_deleted'));
   };
 
   // --- Night Mode ---
@@ -2214,7 +2629,7 @@
     safeSave();
     closeOnboardingModal();
     renderAll();
-    showToast('Τα στοιχεία του μωρού αποθηκεύτηκαν');
+    showToast(t('toast_profile_saved'));
   });
 
   document.getElementById('skipOnboardingBtn').addEventListener('click', function () {
@@ -2237,43 +2652,304 @@
     state.welcomeDismissed = true;
     safeSave();
     renderAll();
-    showToast('Τα στοιχεία του μωρού αποθηκεύτηκαν');
+    showToast(t('toast_profile_saved'));
   });
 
   // --- Backup & Restore ---
+  function parseEntryTimestamp(val) {
+    if (typeof val === 'number' && !isNaN(val) && val > 0) {
+      return val < 100000000000 ? Math.round(val * 1000) : Math.round(val);
+    }
+    if (typeof val === 'string') {
+      var trimmed = val.trim();
+      if (!trimmed) return Date.now();
+      if (/^\d+$/.test(trimmed)) {
+        var num = parseInt(trimmed, 10);
+        return num < 100000000000 ? num * 1000 : num;
+      }
+      var parsed = Date.parse(trimmed);
+      if (!isNaN(parsed)) return parsed;
+    }
+    return Date.now();
+  }
+
+  function normalizeFeedType(raw) {
+    var s = String(raw || '').toLowerCase().trim();
+    if (!s) return 'left';
+    if (s === 'left' || s === 'l' || s.indexOf('αριστ') !== -1 || s.indexOf('left') !== -1) return 'left';
+    if (s === 'right' || s === 'r' || s.indexOf('δεξ') !== -1 || s.indexOf('right') !== -1) return 'right';
+    if (s === 'both' || s.indexOf('δύο') !== -1 || s.indexOf('δυο') !== -1 || s.indexOf('both') !== -1) return 'both';
+    if (s === 'bottle' || s.indexOf('μπιμπερ') !== -1 || s.indexOf('bottle') !== -1 || s.indexOf('formula') !== -1) return 'bottle';
+    return 'left';
+  }
+
+  function normalizeDiaperType(raw) {
+    var s = String(raw || '').toLowerCase().trim();
+    if (!s) return 'pee';
+    if (s === 'both' || s === 'mixed' || s.indexOf('δύο') !== -1 || s.indexOf('δυο') !== -1 || (s.indexOf('pee') !== -1 && s.indexOf('poop') !== -1) || (s.indexOf('ούρ') !== -1 && s.indexOf('κόπρ') !== -1)) return 'both';
+    if (s === 'poop' || s === 'dirty' || s === 'stool' || s.indexOf('κόπρ') !== -1 || s.indexOf('κοπρ') !== -1 || s.indexOf('poop') !== -1) return 'poop';
+    return 'pee';
+  }
+
+  function normalizeEntry(raw, fallbackType, usedIds) {
+    if (!raw || typeof raw !== 'object') return null;
+
+    var rawType = String(raw.type || raw.category || fallbackType || '').toLowerCase().trim();
+    var type = '';
+    if (rawType === 'feed' || rawType === 'feeding' || rawType === 'breastfeeding' || rawType === 'bottle' || rawType === 'meal') {
+      type = 'feed';
+    } else if (rawType === 'diaper' || rawType === 'diapers' || rawType === 'nappy') {
+      type = 'diaper';
+    } else if (rawType === 'weight' || rawType === 'weights' || rawType === 'growth' || rawType === 'measurement') {
+      type = 'weight';
+    } else if (raw.feedType !== undefined || raw.side !== undefined || raw.ml !== undefined || raw.milkType !== undefined) {
+      type = 'feed';
+    } else if (raw.diaperType !== undefined) {
+      type = 'diaper';
+    } else if (raw.kg !== undefined || raw.weight !== undefined || raw.weightKg !== undefined) {
+      type = 'weight';
+    } else {
+      return null;
+    }
+
+    var id = raw.id ? String(raw.id) : makeId();
+    while (usedIds[id]) {
+      id = makeId() + '_' + Math.floor(Math.random() * 1000);
+    }
+    usedIds[id] = true;
+
+    var ts = parseEntryTimestamp(
+      raw.time !== undefined ? raw.time
+        : (raw.timestamp !== undefined ? raw.timestamp
+          : (raw.date !== undefined ? raw.date
+            : (raw.startTime !== undefined ? raw.startTime : raw.createdAt)))
+    );
+
+    var commentVal = raw.comment !== undefined ? raw.comment
+      : (raw.notes !== undefined ? raw.notes
+        : (raw.note !== undefined ? raw.note : ''));
+    var comment = String(commentVal || '').trim();
+
+    var entry = {
+      id: id,
+      type: type,
+      time: ts,
+      comment: comment
+    };
+
+    if (type === 'feed') {
+      entry.feedType = normalizeFeedType(raw.feedType || raw.side || raw.method || (rawType === 'bottle' ? 'bottle' : ''));
+
+      if (raw.milkType !== undefined && String(raw.milkType).trim()) {
+        entry.milkType = String(raw.milkType).trim();
+      } else if (raw.milk !== undefined && String(raw.milk).trim()) {
+        entry.milkType = String(raw.milk).trim();
+      } else if (raw.bottleMilkType !== undefined && String(raw.bottleMilkType).trim()) {
+        entry.milkType = String(raw.bottleMilkType).trim();
+      }
+
+      var mlRaw = raw.ml !== undefined ? raw.ml
+        : (raw.amountMl !== undefined ? raw.amountMl
+          : (raw.amount !== undefined ? raw.amount : raw.volume));
+      var mlNum = parseInt(mlRaw, 10);
+      if (!isNaN(mlNum) && mlNum > 0) entry.ml = mlNum;
+      if ((entry.milkType || entry.ml) && !raw.feedType && !raw.side) {
+        entry.feedType = 'bottle';
+      }
+
+      if (raw.duration && String(raw.duration).trim()) {
+        var parsedD = parseDurationInput(String(raw.duration).trim());
+        if (parsedD && parsedD.text) {
+          entry.duration = parsedD.text;
+          entry.durationSec = parsedD.seconds;
+        } else {
+          entry.duration = String(raw.duration).trim();
+        }
+      }
+      var durSecRaw = raw.durationSec !== undefined ? raw.durationSec
+        : (raw.durationSeconds !== undefined ? raw.durationSeconds
+          : (raw.seconds !== undefined ? raw.seconds : undefined));
+      if (durSecRaw !== undefined && durSecRaw !== null && durSecRaw !== '') {
+        var ds = parseInt(durSecRaw, 10);
+        if (!isNaN(ds) && ds >= 0) {
+          entry.durationSec = ds;
+          if (!entry.duration) entry.duration = formatTimerMMSS(ds);
+        }
+      } else if (raw.durationMs !== undefined && raw.durationMs !== null) {
+        var dms = parseInt(raw.durationMs, 10);
+        if (!isNaN(dms) && dms >= 0) {
+          var dsFromMs = Math.floor(dms / 1000);
+          entry.durationSec = dsFromMs;
+          if (!entry.duration) entry.duration = formatTimerMMSS(dsFromMs);
+        }
+      }
+      var minsRaw = raw.minutes !== undefined ? raw.minutes : raw.durationMin;
+      if (minsRaw !== undefined && minsRaw !== null && minsRaw !== '') {
+        var mNum = parseInt(minsRaw, 10);
+        if (!isNaN(mNum) && mNum > 0 && !entry.duration && entry.durationSec === undefined) {
+          entry.minutes = mNum;
+        }
+      }
+    } else if (type === 'diaper') {
+      entry.diaperType = normalizeDiaperType(raw.diaperType || raw.subtype || raw.kind || raw.state);
+    } else if (type === 'weight') {
+      var kgRaw = raw.kg !== undefined ? raw.kg
+        : (raw.weightKg !== undefined ? raw.weightKg : raw.weight);
+      var kgNum = parseDecimal(kgRaw);
+      if (!isNaN(kgNum) && kgNum > 50) {
+        kgNum = kgNum / 1000;
+      }
+      if (!isNaN(kgNum) && kgNum > 0) {
+        entry.kg = Math.round(kgNum * 1000) / 1000;
+      }
+      var hRaw = raw.height !== undefined ? raw.height : raw.heightCm;
+      var hNum = parseDecimal(hRaw);
+      if (!isNaN(hNum) && hNum > 0 && hNum < 200) {
+        entry.height = Math.round(hNum * 10) / 10;
+      }
+    }
+
+    return entry;
+  }
+
+  function extractRawEntries(obj) {
+    var collected = [];
+    var source = (obj && obj.data && typeof obj.data === 'object' && !Array.isArray(obj.data)) ? obj.data : obj;
+    if (Array.isArray(obj)) {
+      return obj.map(function (it) { return { item: it, hint: '' }; });
+    }
+    if (!source || typeof source !== 'object') return null;
+
+    var mainArr = Array.isArray(source.entries) ? source.entries
+      : (Array.isArray(source.logs) ? source.logs
+        : (Array.isArray(source.records) ? source.records : null));
+    if (mainArr) {
+      for (var i = 0; i < mainArr.length; i++) {
+        collected.push({ item: mainArr[i], hint: '' });
+      }
+      return collected;
+    }
+
+    var foundAnyBucket = false;
+    var buckets = [
+      { key: 'feeds', hint: 'feed' },
+      { key: 'diapers', hint: 'diaper' },
+      { key: 'weights', hint: 'weight' }
+    ];
+    for (var b = 0; b < buckets.length; b++) {
+      var arr = source[buckets[b].key];
+      if (Array.isArray(arr)) {
+        foundAnyBucket = true;
+        for (var j = 0; j < arr.length; j++) {
+          collected.push({ item: arr[j], hint: buckets[b].hint });
+        }
+      }
+    }
+    return foundAnyBucket ? collected : null;
+  }
+
   function buildBackupJson() {
     return JSON.stringify({
       app: 'ImerologioMorou',
-      version: 1,
+      version: 2,
       exportedAt: new Date().toISOString(),
+      lang: getLang(),
       profile: state.profile,
+      nightMode: !!state.nightMode,
       entries: state.entries
     }, null, 2);
   }
 
   function applyBackupObject(obj) {
-    if (!obj || typeof obj !== 'object' || !Array.isArray(obj.entries)) {
-      showToast('Μη έγκυρο αρχείο αντιγράφου');
+    var rawPairs = extractRawEntries(obj);
+    if (!rawPairs) {
+      showToast(t('toast_invalid_backup'));
       return false;
     }
-    if (obj.profile && typeof obj.profile === 'object') {
+
+    var source = (obj && obj.data && typeof obj.data === 'object' && !Array.isArray(obj.data)) ? obj.data : obj;
+    var prof = (source && source.profile && typeof source.profile === 'object')
+      ? source.profile
+      : ((source && source.baby && typeof source.baby === 'object') ? source.baby : null);
+
+    if (prof) {
+      var rawSex = String(prof.sex || prof.gender || '').toLowerCase().trim();
+      var normSex = (rawSex === 'boy' || rawSex === 'male' || rawSex.indexOf('αγόρ') !== -1 || rawSex.indexOf('αγορ') !== -1) ? 'boy'
+        : ((rawSex === 'girl' || rawSex === 'female' || rawSex.indexOf('κορίτσ') !== -1 || rawSex.indexOf('κοριτσ') !== -1) ? 'girl' : '');
       state.profile = {
-        name: obj.profile.name || '',
-        sex: (obj.profile.sex === 'boy' || obj.profile.sex === 'girl') ? obj.profile.sex : '',
-        dob: obj.profile.dob || '',
-        birthWeight: obj.profile.birthWeight || '',
-        birthHeight: obj.profile.birthHeight || ''
+        name: String(prof.name || ''),
+        sex: normSex,
+        dob: String(prof.dob || prof.birthDate || ''),
+        birthWeight: String(prof.birthWeight || ''),
+        birthHeight: String(prof.birthHeight || '')
       };
     }
-    state.entries = obj.entries;
+
+    if (source && typeof source.nightMode === 'boolean') {
+      state.nightMode = source.nightMode;
+    }
+    if (source && (source.lang === 'en' || source.lang === 'el')) {
+      state.lang = source.lang;
+    }
+
+    var usedIds = {};
+    var normalized = [];
+    var feedCount = 0;
+    var diaperCount = 0;
+    var weightCount = 0;
+
+    for (var i = 0; i < rawPairs.length; i++) {
+      var item = normalizeEntry(rawPairs[i].item, rawPairs[i].hint, usedIds);
+      if (item) {
+        normalized.push(item);
+        if (item.type === 'feed') feedCount++;
+        else if (item.type === 'diaper') diaperCount++;
+        else if (item.type === 'weight') weightCount++;
+      }
+    }
+
+    state.entries = normalized;
     state.onboardingDone = true;
     state.welcomeDismissed = true;
+    currentFilter = 'all';
+    var pills = document.querySelectorAll('.filter-pill');
+    for (var p = 0; p < pills.length; p++) {
+      if (pills[p].getAttribute('data-filter') === 'all') pills[p].classList.add('active');
+      else pills[p].classList.remove('active');
+    }
+
     closeOnboardingModal();
     safeSave();
     renderAll();
-    showToast('Επαναφέρθηκαν ' + state.entries.length + ' καταχωρήσεις');
+    showToast(t('toast_restored_fmt')(normalized.length, feedCount, diaperCount, weightCount));
     return true;
   }
+
+  function parseAndApplyBackupText(rawText) {
+    var clean = String(rawText || '').replace(/^\uFEFF/, '').trim();
+    if (!clean) {
+      showToast(t('toast_empty_backup'));
+      return false;
+    }
+    try {
+      var obj = JSON.parse(clean);
+      return applyBackupObject(obj);
+    } catch (err) {
+      showToast(t('toast_json_error'));
+      return false;
+    }
+  }
+
+  window.onNativeBackupReady = function () {
+    try {
+      if (window.AndroidBridge && typeof window.AndroidBridge.consumePendingRestoreJson === 'function') {
+        var rawText = window.AndroidBridge.consumePendingRestoreJson();
+        parseAndApplyBackupText(rawText);
+      }
+    } catch (e) {
+      showToast(t('toast_restore_error'));
+    }
+  };
 
   document.getElementById('backupBtn').addEventListener('click', function () {
     var json = buildBackupJson();
@@ -2293,14 +2969,20 @@
       a.click();
       document.body.removeChild(a);
       setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-      showToast('Το αντίγραφο αποθηκεύτηκε');
+      showToast(t('toast_backup_saved'));
     } catch (e) {
       openBackupModal();
-      showToast('Χρησιμοποιήστε αντιγραφή κειμένου');
+      showToast(t('toast_use_text_copy'));
     }
   });
 
   document.getElementById('restoreBtn').addEventListener('click', function () {
+    try {
+      if (window.AndroidBridge && typeof window.AndroidBridge.openBackupFile === 'function') {
+        window.AndroidBridge.openBackupFile();
+        return;
+      }
+    } catch (e) {}
     var input = document.getElementById('restoreFileInput');
     input.value = '';
     input.click();
@@ -2311,14 +2993,9 @@
     if (!file) return;
     var reader = new FileReader();
     reader.onload = function () {
-      try {
-        var obj = JSON.parse(String(reader.result || ''));
-        applyBackupObject(obj);
-      } catch (err) {
-        showToast('Σφάλμα ανάγνωσης αρχείου JSON');
-      }
+      parseAndApplyBackupText(String(reader.result || ''));
     };
-    reader.readAsText(file);
+    reader.readAsText(file, 'UTF-8');
   });
 
   function openBackupModal() {
@@ -2334,32 +3011,45 @@
 
   window.copyBackupText = function () {
     var area = document.getElementById('backupTextArea');
-    area.select();
+    var val = area.value;
     try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(area.value);
-      } else {
-        document.execCommand('copy');
+      if (window.AndroidBridge && typeof window.AndroidBridge.copyToClipboard === 'function') {
+        window.AndroidBridge.copyToClipboard(val);
+        return;
       }
-      showToast('Αντιγράφηκε στο πρόχειρο');
-    } catch (e) {
-      showToast('Επιλέξτε και αντιγράψτε το κείμενο');
+    } catch (e) {}
+
+    function fallbackCopy() {
+      try {
+        area.focus();
+        area.select();
+        area.setSelectionRange(0, val.length);
+        var ok = document.execCommand('copy');
+        showToast(ok ? t('toast_copied') : t('toast_select_copy'));
+      } catch (err) {
+        showToast(t('toast_select_copy'));
+      }
+    }
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(val).then(function () {
+        showToast(t('toast_copied'));
+      }, function () {
+        fallbackCopy();
+      });
+    } else {
+      fallbackCopy();
     }
   };
 
   window.restoreFromTextArea = function () {
     var raw = document.getElementById('backupTextArea').value.trim();
     if (!raw) {
-      showToast('Επικολλήστε πρώτα το κείμενο');
+      showToast(t('toast_paste_first'));
       return;
     }
-    try {
-      var obj = JSON.parse(raw);
-      if (applyBackupObject(obj)) {
-        closeBackupModal();
-      }
-    } catch (e) {
-      showToast('Μη έγκυρο κείμενο αντιγράφου');
+    if (parseAndApplyBackupText(raw)) {
+      closeBackupModal();
     }
   };
 

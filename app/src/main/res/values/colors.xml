@@ -1,6 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">#F9C0AC</color>
-    <color name="brand_primary">#D9777F</color>
-    <color name="brand_bg">#FDF8F5</color>
+    <color name="brand_primary">#C48B5C</color>
+    <color name="brand_bg">#FDF9F4</color>
+
+    <!-- Notification Graphic Timer Colors (Light) -->
+    <color name="notif_text_primary">#2E2723</color>
+    <color name="notif_text_muted">#7D7068</color>
+    <color name="notif_timer_box_bg">#F9F4EE</color>
+    <color name="notif_timer_box_stroke">#EAE0D7</color>
+    <color name="notif_btn_secondary_bg">#F4ECE6</color>
+    <color name="notif_btn_secondary_stroke">#E4D7CE</color>
+    <color name="notif_btn_danger_bg">#FDECEC</color>
+    <color name="notif_btn_danger_stroke">#F0BDBD</color>
+    <color name="notif_btn_danger_text">#C94A4A</color>
+    <color name="notif_pill_running_bg">#EBF5F1</color>
+    <color name="notif_pill_running_text">#3E7D6A</color>
+    <color name="notif_pill_paused_bg">#FAF1E6</color>
+    <color name="notif_pill_paused_text">#B37A39</color>
+    <color name="notif_pill_ready_bg">#F2ECE8</color>
+    <color name="notif_pill_ready_text">#7D7068</color>
 </resources>

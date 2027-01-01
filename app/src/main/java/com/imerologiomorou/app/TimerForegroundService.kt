@@ -8,10 +8,15 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.graphics.Color
 import android.os.Build
 import android.os.IBinder
+import android.os.SystemClock
+import android.view.View
+import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
+import androidx.core.content.ContextCompat
 
 class TimerForegroundService : Service() {
 
@@ -22,10 +27,19 @@ class TimerForegroundService : Service() {
         const val ACTION_SYNC = "com.imerologiomorou.app.ACTION_SYNC"
         const val ACTION_START = "com.imerologiomorou.app.ACTION_START"
         const val ACTION_PAUSE = "com.imerologiomorou.app.ACTION_PAUSE"
+        const val ACTION_TOGGLE = "com.imerologiomorou.app.ACTION_TOGGLE"
         const val ACTION_STOP = "com.imerologiomorou.app.ACTION_STOP"
+        const val ACTION_REFRESH_UI = "com.imerologiomorou.app.ACTION_REFRESH_UI"
 
         const val EXTRA_RUNNING = "extra_running"
         const val EXTRA_ELAPSED_MS = "extra_elapsed_ms"
+        const val EXTRA_OPEN_SAVE_TIMER = "extra_open_save_timer"
+
+        @Volatile
+        var currentLang: String = "el"
+
+        @Volatile
+        var currentTheme: String = ""
 
         @Volatile
         var isServiceActive: Boolean = false
@@ -52,6 +66,15 @@ class TimerForegroundService : Service() {
                 accumulatedMs.coerceAtLeast(0L)
             }
         }
+
+        fun pauseForSave(): Long {
+            if (isRunning) {
+                accumulatedMs = getCurrentElapsedMs().coerceAtLeast(1L)
+                isRunning = false
+                startedAtEpochMs = 0L
+            }
+            return accumulatedMs.coerceAtLeast(0L)
+        }
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -66,6 +89,26 @@ class TimerForegroundService : Service() {
                 accumulatedMs = elapsed
                 startedAtEpochMs = if (running) System.currentTimeMillis() else 0L
                 promoteToForeground()
+            }
+
+            ACTION_REFRESH_UI -> {
+                if (isServiceActive) {
+                    promoteToForeground()
+                }
+            }
+
+            ACTION_TOGGLE -> {
+                if (isRunning) {
+                    accumulatedMs = getCurrentElapsedMs().coerceAtLeast(1L)
+                    isRunning = false
+                    startedAtEpochMs = 0L
+                } else {
+                    isRunning = true
+                    startedAtEpochMs = System.currentTimeMillis()
+                }
+                isServiceActive = true
+                promoteToForeground()
+                notifyWebSync()
             }
 
             ACTION_START -> {
@@ -95,12 +138,10 @@ class TimerForegroundService : Service() {
                 accumulatedMs = 0L
                 startedAtEpochMs = 0L
                 if (wasActive) {
-                    // Reset back to ready 00:00 on lock screen while app stays open
                     isServiceActive = true
                     promoteToForeground()
                     notifyWebSync()
                 } else {
-                    // Second Stop tap while already at 00:00 hides the notification
                     stopAndClear()
                     notifyWebSync()
                     return START_NOT_STICKY
@@ -154,7 +195,7 @@ class TimerForegroundService : Service() {
                     "Χρονόμετρο Γεύματος (Οθόνη Κλειδώματος)",
                     NotificationManager.IMPORTANCE_DEFAULT
                 ).apply {
-                    description = "Προβολή χρονομέτρου με Έναρξη, Παύση και Διακοπή στην οθόνη κλειδώματος"
+                    description = "Γραφική προβολή χρονομέτρου στην οθόνη κλειδώματος και στη γραμμή κατάστασης"
                     lockscreenVisibility = Notification.VISIBILITY_PUBLIC
                     setSound(null, null)
                     enableVibration(false)
@@ -188,7 +229,31 @@ class TimerForegroundService : Service() {
         )
     }
 
+    private fun primaryBtnDrawable(): Int = when (currentTheme) {
+        "girl" -> R.drawable.bg_notif_btn_primary_girl
+        "boy" -> R.drawable.bg_notif_btn_primary_boy
+        else -> R.drawable.bg_notif_btn_primary_neutral
+    }
+
+    private fun iconBgDrawable(): Int = when (currentTheme) {
+        "girl" -> R.drawable.bg_notif_icon_girl
+        "boy" -> R.drawable.bg_notif_icon_boy
+        else -> R.drawable.bg_notif_icon_neutral
+    }
+
+    private fun accentColorInt(): Int = when (currentTheme) {
+        "girl" -> Color.parseColor("#D96B8A")
+        "boy" -> Color.parseColor("#4E86C6")
+        else -> Color.parseColor("#C48B5C")
+    }
+
     private fun buildNotification(): Notification {
+        val isEn = (currentLang == "en")
+        val elapsedMs = getCurrentElapsedMs()
+        val hasTime = isRunning || elapsedMs > 0L
+        val formattedTime = formatMMSS(elapsedMs)
+        val chronoBase = SystemClock.elapsedRealtime() - elapsedMs
+
         val openIntent = Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
@@ -199,51 +264,132 @@ class TimerForegroundService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val startPending = serviceActionPendingIntent(ACTION_START, 1)
-        val pausePending = serviceActionPendingIntent(ACTION_PAUSE, 2)
+        val saveIntent = Intent(this, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            putExtra(EXTRA_OPEN_SAVE_TIMER, true)
+        }
+        val savePending = PendingIntent.getActivity(
+            this,
+            4,
+            saveIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val togglePending = serviceActionPendingIntent(ACTION_TOGGLE, 1)
         val stopPending = serviceActionPendingIntent(ACTION_STOP, 3)
+
+        val headerTitle = if (isEn) "FEED TIMER" else "ΧΡΟΝΟΜΕΤΡΟ ΓΕΥΜΑΤΟΣ"
+        val compactPrefix = if (isEn) "Feed Timer" else "Χρονόμετρο"
+        val statusText = when {
+            isRunning -> if (isEn) "● Running" else "● Σε εξέλιξη"
+            hasTime -> if (isEn) "❚❚ Paused" else "❚❚ Σε παύση"
+            else -> if (isEn) "Ready" else "Έτοιμο"
+        }
+        val toggleLabel = when {
+            isRunning -> if (isEn) "❚❚ Pause" else "❚❚ Παύση"
+            hasTime -> if (isEn) "▶ Resume" else "▶ Συνέχεια"
+            else -> if (isEn) "▶ Start" else "▶ Έναρξη"
+        }
+        val saveLabel = if (isEn) "Save" else "Αποθήκευση"
+        val stopLabel = if (isEn) "■ Clear / Stop" else "■ Καθαρισμός / Διακοπή"
+
+        val primaryBg = primaryBtnDrawable()
+        val iconBg = iconBgDrawable()
+        val pillBg = when {
+            isRunning -> R.drawable.bg_notif_pill_running
+            hasTime -> R.drawable.bg_notif_pill_paused
+            else -> R.drawable.bg_notif_pill_ready
+        }
+        val pillTextColor = ContextCompat.getColor(
+            this,
+            when {
+                isRunning -> R.color.notif_pill_running_text
+                hasTime -> R.color.notif_pill_paused_text
+                else -> R.color.notif_pill_ready_text
+            }
+        )
+
+        // --- Compact (Collapsed Status Bar / Lock Screen) RemoteViews ---
+        val compactViews = RemoteViews(packageName, R.layout.notification_timer_compact).apply {
+            setInt(R.id.notif_compact_icon, "setBackgroundResource", iconBg)
+            setTextViewText(R.id.notif_compact_label, "$compactPrefix • $statusText")
+            setInt(R.id.notif_compact_toggle, "setBackgroundResource", primaryBg)
+            setTextViewText(R.id.notif_compact_toggle, toggleLabel)
+            setOnClickPendingIntent(R.id.notif_compact_toggle, togglePending)
+
+            if (isRunning) {
+                setViewVisibility(R.id.notif_compact_chronometer, View.VISIBLE)
+                setViewVisibility(R.id.notif_compact_paused_time, View.GONE)
+                setChronometer(R.id.notif_compact_chronometer, chronoBase, "%s", true)
+            } else {
+                setChronometer(R.id.notif_compact_chronometer, chronoBase, "%s", false)
+                setViewVisibility(R.id.notif_compact_chronometer, View.GONE)
+                setViewVisibility(R.id.notif_compact_paused_time, View.VISIBLE)
+                setTextViewText(R.id.notif_compact_paused_time, formattedTime)
+            }
+        }
+
+        // --- Expanded (Graphic In-App Timer Card Mirror) RemoteViews ---
+        val expandedViews = RemoteViews(packageName, R.layout.notification_timer_expanded).apply {
+            setTextViewText(R.id.notif_title, headerTitle)
+            setTextViewText(R.id.notif_status_pill, statusText)
+            setInt(R.id.notif_status_pill, "setBackgroundResource", pillBg)
+            setTextColor(R.id.notif_status_pill, pillTextColor)
+
+            if (isRunning) {
+                setViewVisibility(R.id.notif_chronometer, View.VISIBLE)
+                setViewVisibility(R.id.notif_paused_time, View.GONE)
+                setChronometer(R.id.notif_chronometer, chronoBase, "%s", true)
+            } else {
+                setChronometer(R.id.notif_chronometer, chronoBase, "%s", false)
+                setViewVisibility(R.id.notif_chronometer, View.GONE)
+                setViewVisibility(R.id.notif_paused_time, View.VISIBLE)
+                setTextViewText(R.id.notif_paused_time, formattedTime)
+            }
+
+            setInt(R.id.notif_btn_toggle, "setBackgroundResource", primaryBg)
+            setTextViewText(R.id.notif_btn_toggle, toggleLabel)
+            setOnClickPendingIntent(R.id.notif_btn_toggle, togglePending)
+
+            setTextViewText(R.id.notif_btn_save, saveLabel)
+            setOnClickPendingIntent(R.id.notif_btn_save, savePending)
+
+            setTextViewText(R.id.notif_btn_stop, stopLabel)
+            setOnClickPendingIntent(R.id.notif_btn_stop, stopPending)
+
+            if (hasTime) {
+                setViewVisibility(R.id.notif_btn_save, View.VISIBLE)
+                setViewVisibility(R.id.notif_btn_stop, View.VISIBLE)
+            } else {
+                setViewVisibility(R.id.notif_btn_save, View.GONE)
+                setViewVisibility(R.id.notif_btn_stop, View.GONE)
+            }
+        }
+
+        val fallbackTitle = if (isEn) "Feed Timer • $formattedTime" else "Χρονόμετρο Γεύματος • $formattedTime"
 
         val builder = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_timer_notif)
+            .setColor(accentColorInt())
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setSilent(true)
+            .setShowWhen(false)
             .setCategory(NotificationCompat.CATEGORY_STOPWATCH)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
+            .setContentTitle(fallbackTitle)
+            .setContentText(statusText)
             .setContentIntent(openPending)
-            .addAction(0, "Έναρξη", startPending)
-            .addAction(0, "Παύση", pausePending)
-            .addAction(0, "Διακοπή", stopPending)
-
-        if (isRunning) {
-            val baseWhen = System.currentTimeMillis() - getCurrentElapsedMs()
-            builder
-                .setContentTitle("Χρονόμετρο Γεύματος")
-                .setContentText("Σε εξέλιξη — Έναρξη / Παύση / Διακοπή")
-                .setUsesChronometer(true)
-                .setShowWhen(true)
-                .setWhen(baseWhen)
-        } else if (accumulatedMs > 0L) {
-            val formatted = formatMMSS(accumulatedMs)
-            builder
-                .setContentTitle("Χρονόμετρο Γεύματος • $formatted")
-                .setContentText("Σε παύση — πατήστε «Έναρξη» για συνέχεια ή «Διακοπή»")
-                .setUsesChronometer(false)
-                .setShowWhen(false)
-        } else {
-            builder
-                .setContentTitle("Χρονόμετρο Γεύματος • 00:00")
-                .setContentText("Έτοιμο — πατήστε «Έναρξη» από την οθόνη κλειδώματος")
-                .setUsesChronometer(false)
-                .setShowWhen(false)
-        }
+            .setStyle(NotificationCompat.DecoratedCustomViewStyle())
+            .setCustomContentView(compactViews)
+            .setCustomBigContentView(expandedViews)
+            .setCustomHeadsUpContentView(compactViews)
 
         val notification = builder.build()
 
-        // Request Android 16+ Live Update promotion while timer is active
-        if (Build.VERSION.SDK_INT >= 36 && (isRunning || accumulatedMs > 0L)) {
+        if (Build.VERSION.SDK_INT >= 36 && hasTime) {
             notification.extras.putBoolean("android.requestPromotedOngoing", true)
         }
 

@@ -2,6 +2,9 @@ package com.imerologiomorou.app
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
@@ -25,6 +28,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import java.io.OutputStream
 
 class MainActivity : AppCompatActivity() {
 
@@ -32,8 +36,12 @@ class MainActivity : AppCompatActivity() {
     private lateinit var webView: WebView
     private var fileChooserCallback: ValueCallback<Array<Uri>>? = null
     private var pendingBackupJson: String? = null
+    @Volatile
+    private var pendingRestoreJson: String? = null
     private var pendingTimerSync: Pair<Boolean, Long>? = null
     private var askedNotifPermissionThisSession = false
+    private var webPageLoaded = false
+    private var pendingOpenSaveTimer = false
 
     private val notifPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -67,13 +75,48 @@ class MainActivity : AppCompatActivity() {
         pendingBackupJson = null
         if (uri != null && json != null) {
             try {
-                contentResolver.openOutputStream(uri)?.use { out ->
-                    out.write(json.toByteArray(Charsets.UTF_8))
+                val stream: OutputStream? = try {
+                    contentResolver.openOutputStream(uri, "wt")
+                } catch (_: Exception) {
+                    contentResolver.openOutputStream(uri, "w")
                 }
-                Toast.makeText(this, "Το αντίγραφο αποθηκεύτηκε", Toast.LENGTH_SHORT).show()
+                if (stream == null) {
+                    throw IllegalStateException("Cannot open output stream")
+                }
+                stream.use { out ->
+                    out.write(json.toByteArray(Charsets.UTF_8))
+                    out.flush()
+                }
+                val msg = if (TimerForegroundService.currentLang == "en") "Backup saved" else "Το αντίγραφο αποθηκεύτηκε"
+                Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
             } catch (e: Exception) {
-                Toast.makeText(this, "Σφάλμα αποθήκευσης αντιγράφου", Toast.LENGTH_SHORT).show()
+                val msg = if (TimerForegroundService.currentLang == "en") "Error saving backup" else "Σφάλμα αποθήκευσης αντιγράφου"
+                Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
             }
+        }
+    }
+
+    private val openBackupLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri == null) return@registerForActivityResult
+        try {
+            val text = contentResolver.openInputStream(uri)?.use { input ->
+                input.bufferedReader(Charsets.UTF_8).readText()
+            }
+            if (text.isNullOrBlank()) {
+                val msg = if (TimerForegroundService.currentLang == "en") "Backup file is empty" else "Το αρχείο αντιγράφου είναι κενό"
+                Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+                return@registerForActivityResult
+            }
+            pendingRestoreJson = text
+            webView.evaluateJavascript(
+                "if(window.onNativeBackupReady){window.onNativeBackupReady();}",
+                null
+            )
+        } catch (e: Exception) {
+            val msg = if (TimerForegroundService.currentLang == "en") "Error reading backup file" else "Σφάλμα ανάγνωσης αρχείου αντιγράφου"
+            Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -104,10 +147,20 @@ class MainActivity : AppCompatActivity() {
             domStorageEnabled = true
             databaseEnabled = true
             allowFileAccess = true
+            allowContentAccess = true
             cacheMode = WebSettings.LOAD_DEFAULT
         }
 
-        webView.webViewClient = WebViewClient()
+        webView.webViewClient = object : WebViewClient() {
+            override fun onPageFinished(view: WebView?, url: String?) {
+                super.onPageFinished(view, url)
+                webPageLoaded = true
+                if (pendingOpenSaveTimer) {
+                    pendingOpenSaveTimer = false
+                    triggerSaveTimerFromNotification()
+                }
+            }
+        }
         webView.webChromeClient = object : WebChromeClient() {
             override fun onShowFileChooser(
                 webView: WebView?,
@@ -132,6 +185,7 @@ class MainActivity : AppCompatActivity() {
 
         webView.addJavascriptInterface(AndroidBridge(), "AndroidBridge")
         webView.loadUrl("file:///android_asset/index.html")
+        handleLaunchIntent(intent)
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
@@ -143,6 +197,52 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         })
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleLaunchIntent(intent)
+    }
+
+    private fun handleLaunchIntent(intent: Intent?) {
+        if (intent?.getBooleanExtra(TimerForegroundService.EXTRA_OPEN_SAVE_TIMER, false) == true) {
+            intent.removeExtra(TimerForegroundService.EXTRA_OPEN_SAVE_TIMER)
+            TimerForegroundService.pauseForSave()
+            refreshNotificationUi()
+            if (webPageLoaded) {
+                triggerSaveTimerFromNotification()
+            } else {
+                pendingOpenSaveTimer = true
+            }
+        }
+    }
+
+    private fun triggerSaveTimerFromNotification() {
+        val elapsedMs = TimerForegroundService.getCurrentElapsedMs()
+        runOnUiThread {
+            if (elapsedMs > 0L) {
+                window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            }
+            webView.evaluateJavascript(
+                "if(window.onNativeTimerSync){window.onNativeTimerSync(false, $elapsedMs);}if(window.saveTimerToFeed){window.saveTimerToFeed();}",
+                null
+            )
+        }
+    }
+
+    private fun refreshNotificationUi() {
+        if (TimerForegroundService.isServiceActive) {
+            runOnUiThread {
+                try {
+                    val intent = Intent(this, TimerForegroundService::class.java).apply {
+                        action = TimerForegroundService.ACTION_REFRESH_UI
+                    }
+                    startService(intent)
+                } catch (_: Exception) {
+                }
+            }
+        }
     }
 
     override fun onResume() {
@@ -259,6 +359,57 @@ class MainActivity : AppCompatActivity() {
                 } catch (e: Exception) {
                     pendingBackupJson = null
                     Toast.makeText(this@MainActivity, "Δεν ήταν δυνατή η αποθήκευση αρχείου", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun openBackupFile() {
+            runOnUiThread {
+                try {
+                    openBackupLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
+                } catch (e: Exception) {
+                    Toast.makeText(this@MainActivity, "Δεν ήταν δυνατό το άνοιγμα αρχείου", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun consumePendingRestoreJson(): String {
+            val text = pendingRestoreJson ?: ""
+            pendingRestoreJson = null
+            return text
+        }
+
+        @JavascriptInterface
+        fun setLanguage(lang: String) {
+            val normalized = if (lang == "en") "en" else "el"
+            TimerForegroundService.currentLang = normalized
+            refreshNotificationUi()
+        }
+
+        @JavascriptInterface
+        fun setBabyTheme(theme: String) {
+            val normalized = when (theme) {
+                "girl" -> "girl"
+                "boy" -> "boy"
+                else -> ""
+            }
+            TimerForegroundService.currentTheme = normalized
+            refreshNotificationUi()
+        }
+
+        @JavascriptInterface
+        fun copyToClipboard(text: String) {
+            runOnUiThread {
+                try {
+                    val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                    cm.setPrimaryClip(ClipData.newPlainText("ImerologioMorouBackup", text))
+                    val msg = if (TimerForegroundService.currentLang == "en") "Copied to clipboard" else "Αντιγράφηκε στο πρόχειρο"
+                    Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show()
+                } catch (e: Exception) {
+                    val msg = if (TimerForegroundService.currentLang == "en") "Copy failed" else "Σφάλμα αντιγραφής"
+                    Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show()
                 }
             }
         }

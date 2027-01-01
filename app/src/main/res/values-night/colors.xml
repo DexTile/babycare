@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Notification Graphic Timer Colors (Dark) -->
+    <color name="notif_text_primary">#F0EAE6</color>
+    <color name="notif_text_muted">#A89D96</color>
+    <color name="notif_timer_box_bg">#262225</color>
+    <color name="notif_timer_box_stroke">#3A3337</color>
+    <color name="notif_btn_secondary_bg">#2E292D</color>
+    <color name="notif_btn_secondary_stroke">#433C40</color>
+    <color name="notif_btn_danger_bg">#3B2022</color>
+    <color name="notif_btn_danger_stroke">#6D3538</color>
+    <color name="notif_btn_danger_text">#F08A8A</color>
+    <color name="notif_pill_running_bg">#1C2F29</color>
+    <color name="notif_pill_running_text">#7EC7B0</color>
+    <color name="notif_pill_paused_bg">#33271B</color>
+    <color name="notif_pill_paused_text">#E3AE6E</color>
+    <color name="notif_pill_ready_bg">#2D282A</color>
+    <color name="notif_pill_ready_text">#A89D96</color>
+</resources>

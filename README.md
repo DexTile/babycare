@@ -9,12 +9,12 @@ Complete native Android project wrapping your Greek **Ημερολόγιο Μω�
 - **Native JSON Backup & Restore + Custom App Icons** across all Android densities (`mdpi`–`xxxhdpi`) and Adaptive Icons.
 
 ## Option 1: Compile via GitHub Actions (No Android Studio Needed)
-1. Unzip `ImerologioMorou_Android_Final.zip`.
+1. Unzip `ImerologioMorou_Android_v14.zip`.
 2. Upload all files and folders (including `.github/workflows/build-apk.yml`) to the **root** of your GitHub repository.
 3. Open the **Actions** tab -> **Build Android APK** -> wait ~2–3 minutes -> download **ImerologioMorou-APK** under **Artifacts**.
 4. Unzip the downloaded artifact and install `app-debug.apk` on your Android phone.
 
 ## Option 2: Compile in Android Studio (PC)
-1. Unzip `ImerologioMorou_Android_Final.zip` and open the folder in Android Studio.
+1. Unzip `ImerologioMorou_Android_v14.zip` and open the folder in Android Studio.
 2. Wait for Gradle sync (JDK 17, Android SDK 36).
 3. Click **Build -> Build Bundle(s) / APK(s) -> Build APK(s)**.
