@@ -6,7 +6,7 @@ plugins {
 }
 
 val ghRunNumber = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 0
-val computedVersionCode = 33 + ghRunNumber
+val computedVersionCode = 34 + ghRunNumber
 val computedVersionName = "1.$computedVersionCode"
 val ghRepoSlug = (System.getenv("GITHUB_REPOSITORY") ?: "").trim()
 
@@ -29,9 +29,9 @@ android {
             val ksFile = if (!envPath.isNullOrBlank()) file(envPath) else file("signing/app-release.jks")
             storeFile = ksFile
             storeType = "PKCS12"
-            storePassword = System.getenv("SIGNING_STORE_PASSWORD") ?: "ImerologioMorou2027"
-            keyAlias = System.getenv("SIGNING_KEY_ALIAS") ?: "imerologio"
-            keyPassword = System.getenv("SIGNING_KEY_PASSWORD") ?: "ImerologioMorou2027"
+            storePassword = System.getenv("SIGNING_STORE_PASSWORD").takeUnless { it.isNullOrBlank() } ?: "ImerologioMorou2027"
+            keyAlias = System.getenv("SIGNING_KEY_ALIAS").takeUnless { it.isNullOrBlank() } ?: "imerologio"
+            keyPassword = System.getenv("SIGNING_KEY_PASSWORD").takeUnless { it.isNullOrBlank() } ?: "ImerologioMorou2027"
         }
     }
 

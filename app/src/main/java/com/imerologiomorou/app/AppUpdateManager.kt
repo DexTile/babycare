@@ -22,13 +22,14 @@ object AppUpdateManager {
             val code = PackageInfoCompat.getLongVersionCode(pInfo)
             val name = pInfo.versionName ?: "1.$code"
             val repo = try {
-                context.getString(R.string.github_repo).trim()
+                val resId = context.resources.getIdentifier("github_repo", "string", context.packageName)
+                if (resId != 0) context.getString(resId).trim() else ""
             } catch (_: Exception) {
                 ""
             }
             VersionInfo(code, name, repo)
         } catch (_: Exception) {
-            VersionInfo(33L, "1.33", "")
+            VersionInfo(34L, "1.34", "")
         }
     }
 
@@ -46,20 +47,20 @@ object AppUpdateManager {
     }
 
     fun parseVersionCode(tagName: String, releaseBody: String): Long {
-        val bodyMatch = Regex("versionCode\s+(\d+)", RegexOption.IGNORE_CASE).find(releaseBody)
+        val bodyMatch = Regex("versionCode\\s+(\\d+)", RegexOption.IGNORE_CASE).find(releaseBody)
         if (bodyMatch != null) {
             bodyMatch.groupValues[1].toLongOrNull()?.let { if (it > 0L) return it }
         }
         val cleanTag = tagName.trim()
-        val m1 = Regex("^v?1\.(\d+)", RegexOption.IGNORE_CASE).find(cleanTag)
+        val m1 = Regex("^v?1\\.(\\d+)", RegexOption.IGNORE_CASE).find(cleanTag)
         if (m1 != null) {
             m1.groupValues[1].toLongOrNull()?.let { if (it > 0L) return it }
         }
-        val m2 = Regex("^v?(\d+)$", RegexOption.IGNORE_CASE).find(cleanTag)
+        val m2 = Regex("^v?(\\d+)\$", RegexOption.IGNORE_CASE).find(cleanTag)
         if (m2 != null) {
             m2.groupValues[1].toLongOrNull()?.let { if (it > 0L) return it }
         }
-        val nums = Regex("(\d+)").findAll(cleanTag).mapNotNull { it.groupValues[1].toLongOrNull() }.toList()
+        val nums = Regex("(\\d+)").findAll(cleanTag).mapNotNull { it.groupValues[1].toLongOrNull() }.toList()
         if (nums.isNotEmpty()) {
             return nums.last()
         }

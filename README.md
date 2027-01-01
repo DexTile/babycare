@@ -7,7 +7,7 @@ Complete native Android project for **Ημερολόγιο Μωρού / Baby Dia
 - **Local Home Wi-Fi Sync (2 Phones — Zero Cloud), Lock-Screen Feed Timer, Health Booklet & Doctor Report PDF.**
 
 ## How to Build & Update via GitHub Actions
-1. Unzip `ImerologioMorou_Android_v33.zip` and upload all files to your GitHub repository (including `.github/workflows/build-apk.yml`, `app/build.gradle.kts`, `app/signing/app-release.jks`, and `app/src/main/java/com/imerologiomorou/app/AppUpdateManager.kt`).
+1. Unzip `ImerologioMorou_Android_v34.zip` and upload all files to your GitHub repository (including `.github/workflows/build-apk.yml`, `app/build.gradle.kts`, `app/signing/app-release.jks`, and `app/src/main/java/com/imerologiomorou/app/AppUpdateManager.kt`).
 2. Wait for **Actions -> Build Android APK** to finish — it creates a signed APK both in **Artifacts** and under **Releases**.
-3. **One-time switch from old debug builds:** Back up your data in **Settings -> Backup**, uninstall the old debug APK, install this signed `v33` APK, and restore your backup.
-4. **All future updates (`v34+`):** Just commit your changes to GitHub — tap **Settings -> App Updates -> Check for updates** inside the app (or install the new APK directly) to update in place without uninstalling or losing data.
+3. **One-time switch from old debug builds:** Back up your data in **Settings -> Backup**, uninstall the old debug APK, install this signed `v34` APK, and restore your backup.
+4. **All future updates (`v35+`):** Just commit your changes to GitHub — tap **Settings -> App Updates -> Check for updates** inside the app (or install the new APK directly) to update in place without uninstalling or losing data.

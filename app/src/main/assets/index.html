@@ -1600,7 +1600,7 @@
     <div class="card">
       <div class="health-card-head" style="margin-bottom:6px;">
         <div class="card-title" style="margin:0;" data-i18n="upd_title">Ενημερώσεις Εφαρμογής</div>
-        <span id="appVersionBadge" class="wifi-addr-pill" style="margin:0;">v1.33</span>
+        <span id="appVersionBadge" class="wifi-addr-pill" style="margin:0;">v1.34</span>
       </div>
       <div id="updateStatusText" class="sync-status" data-i18n="upd_status_idle">Ελέγξτε αν υπάρχει νεότερη έκδοση χωρίς απώλεια δεδομένων.</div>
       <div id="updateProgressWrap" class="update-progress-wrap hidden">
@@ -9958,7 +9958,7 @@
   });
 
   // --- In-App Updates ---
-  var nativeVersionInfo = { versionName: '1.33', versionCode: 33, hasUpdateSource: false };
+  var nativeVersionInfo = { versionName: '1.34', versionCode: 34, hasUpdateSource: false };
   var updateState = {
     status: 'idle', // 'idle' | 'checking' | 'up_to_date' | 'available' | 'downloading' | 'installing' | 'need_permission' | 'error'
     latestVersion: '',
@@ -9974,8 +9974,8 @@
         var parsed = JSON.parse(raw);
         if (parsed && typeof parsed === 'object') {
           nativeVersionInfo = {
-            versionName: String(parsed.versionName || '1.33'),
-            versionCode: Number(parsed.versionCode) || 33,
+            versionName: String(parsed.versionName || '1.34'),
+            versionCode: Number(parsed.versionCode) || 34,
             hasUpdateSource: !!(parsed.githubRepo && String(parsed.githubRepo).trim())
           };
         }
