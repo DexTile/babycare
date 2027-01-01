@@ -7,5 +7,5 @@ Complete native Android project wrapping your Greek/English **Ημερολόγι
 - **First-Launch Baby Info Setup, Bilingual Support (Ελληνικά / English), Full JSON Backup & Restore, and **Backup for Doctor (PDF)** (pediatrician summary report with Save PDF, Share PDF, and Text Summary).**
 
 ## Compile via GitHub Actions
-1. Unzip `ImerologioMorou_Android_v18.zip` and upload the files to the root of your GitHub repository (including `app/src/main/java/com/imerologiomorou/app/LocalSyncManager.kt`).
+1. Unzip `ImerologioMorou_Android_v24.zip` and upload the files to the root of your GitHub repository (including `app/src/main/java/com/imerologiomorou/app/LocalSyncManager.kt`).
 2. Open **Actions -> Build Android APK** -> download **ImerologioMorou-APK** and install `app-debug.apk` on both phones.

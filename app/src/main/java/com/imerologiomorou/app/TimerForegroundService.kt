@@ -29,6 +29,7 @@ class TimerForegroundService : Service() {
         const val ACTION_PAUSE = "com.imerologiomorou.app.ACTION_PAUSE"
         const val ACTION_TOGGLE = "com.imerologiomorou.app.ACTION_TOGGLE"
         const val ACTION_STOP = "com.imerologiomorou.app.ACTION_STOP"
+        const val ACTION_HIDE = "com.imerologiomorou.app.ACTION_HIDE"
         const val ACTION_REFRESH_UI = "com.imerologiomorou.app.ACTION_REFRESH_UI"
 
         const val EXTRA_RUNNING = "extra_running"
@@ -89,6 +90,11 @@ class TimerForegroundService : Service() {
                 accumulatedMs = elapsed
                 startedAtEpochMs = if (running) System.currentTimeMillis() else 0L
                 promoteToForeground()
+            }
+
+            ACTION_HIDE -> {
+                stopAndClear()
+                return START_NOT_STICKY
             }
 
             ACTION_REFRESH_UI -> {

@@ -694,17 +694,190 @@
 
   .nav-btn {
     flex: 1;
+    min-width: 0;
     border: none;
     background: transparent;
     color: var(--muted);
-    padding: 10px 4px 8px;
+    padding: 9px 2px 8px;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 3px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Health Booklet */
+  .health-quick-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+    margin-bottom: 14px;
+  }
+
+  .health-q-btn {
+    min-height: 52px;
+    border-radius: 14px;
+    border: 1.5px solid transparent;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .health-q-btn .hq-dot {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: #fff;
+  }
+
+  .hq-vaccine { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+  .hq-vaccine .hq-dot { background: var(--primary); }
+
+  .hq-visit { background: var(--diaper-soft); border-color: var(--diaper); color: var(--diaper); }
+  .hq-visit .hq-dot { background: var(--diaper); }
+
+  .hq-med { background: var(--weight-soft); border-color: var(--weight); color: var(--weight); }
+  .hq-med .hq-dot { background: var(--weight); }
+
+  .hq-fever { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+  .hq-fever .hq-dot { background: var(--danger); }
+
+  .hq-reminder {
+    grid-column: 1 / -1;
+    background: var(--card);
+    border-color: var(--primary);
+    color: var(--primary);
+    justify-content: flex-start;
+  }
+  .hq-reminder .hq-dot { background: var(--primary); }
+
+  .entry-dot.vaccine { background: var(--primary-soft); color: var(--primary); }
+  .entry-dot.visit { background: var(--diaper-soft); color: var(--diaper); }
+  .entry-dot.med { background: var(--weight-soft); color: var(--weight); }
+  .entry-dot.fever { background: var(--danger-soft); color: var(--danger); }
+  .entry-dot.reminder { background: var(--primary-soft); color: var(--primary); }
+
+  .upcoming-visit-card {
+    background: var(--primary-soft);
+    border: 1.5px solid var(--primary);
+  }
+
+  .upcoming-visit-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .upcoming-visit-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 12px;
+    background: var(--primary);
+    color: #FFFFFF;
+    white-space: nowrap;
+  }
+
+  .upcoming-visit-title {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .upcoming-visit-meta {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  .upcoming-visit-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .entry-inline-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 7px;
+  }
+
+  .mini-cal-btn {
+    border: 1px solid var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary);
+    border-radius: 10px;
+    padding: 5px 10px;
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .entry-badge.alert {
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+
+  .health-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .health-summary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .health-summary-item {
+    background: var(--input-bg);
+    border-radius: 10px;
+    padding: 8px 10px;
+  }
+
+  .health-summary-item .hs-lbl {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .health-summary-item .hs-val {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    margin-top: 2px;
+    word-break: break-word;
+  }
+
+  .call-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 13px;
+    margin-top: 4px;
   }
 
   .nav-btn.active {
@@ -1044,10 +1217,7 @@
       </button>
     </div>
 
-  </section>
-
-  <!-- VIEW 2: HISTORY -->
-  <section id="view-history" class="view">
+    <!-- Inline History (merged below Home quick actions, same style as Health Booklet) -->
     <div class="filter-row">
       <button class="filter-pill active" type="button" data-filter="all" onclick="setFilter('all')" data-i18n="filter_all">Όλα</button>
       <button class="filter-pill" type="button" data-filter="feed" onclick="setFilter('feed')" data-i18n="filter_feeds">Γεύματα</button>
@@ -1055,6 +1225,169 @@
       <button class="filter-pill" type="button" data-filter="weight" onclick="setFilter('weight')" data-i18n="filter_weight">Βάρος</button>
     </div>
     <div id="historyList"></div>
+
+  </section>
+
+  <!-- VIEW 3: HEALTH BOOKLET -->
+  <section id="view-health" class="view">
+
+    <!-- Medical ID & Pediatrician Card -->
+    <div class="card">
+      <div class="health-card-head">
+        <div class="card-title" style="margin:0;" data-i18n="hb_med_id_title">Ιατρική Ταυτότητα &amp; Παιδίατρος</div>
+        <button id="toggleHealthInfoBtn" class="btn btn-secondary btn-sm" type="button" onclick="toggleHealthInfoEdit()" data-i18n="hb_edit_btn">Επεξεργασία</button>
+      </div>
+
+      <div id="healthInfoSummary"></div>
+
+      <div id="healthInfoForm" class="hidden">
+        <div class="row-2">
+          <div class="field">
+            <label for="hbBloodType" data-i18n="hb_blood_lbl">Ομάδα αίματος</label>
+            <select id="hbBloodType">
+              <option value="">—</option>
+              <option value="A+">A+</option>
+              <option value="A-">A-</option>
+              <option value="B+">B+</option>
+              <option value="B-">B-</option>
+              <option value="AB+">AB+</option>
+              <option value="AB-">AB-</option>
+              <option value="0+">0+</option>
+              <option value="0-">0-</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="hbAmka" data-i18n="hb_amka_lbl">ΑΜΚΑ</label>
+            <input id="hbAmka" class="input" type="text" inputmode="numeric" placeholder="π.χ. 010126..." data-i18n-placeholder="hb_amka_ph">
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="hbDoctorName" data-i18n="hb_doc_name_lbl">Παιδίατρος</label>
+            <input id="hbDoctorName" class="input" type="text" placeholder="π.χ. Δρ. Παπαδόπουλος" data-i18n-placeholder="hb_doc_name_ph">
+          </div>
+          <div class="field">
+            <label for="hbDoctorPhone" data-i18n="hb_doc_phone_lbl">Τηλ. παιδιάτρου</label>
+            <input id="hbDoctorPhone" class="input" type="tel" inputmode="tel" placeholder="π.χ. 210..." data-i18n-placeholder="hb_doc_phone_ph">
+          </div>
+        </div>
+        <div class="field">
+          <label for="hbAllergies" data-i18n="hb_allergies_lbl">Αλλεργίες</label>
+          <input id="hbAllergies" class="input" type="text" placeholder="π.χ. Καμία γνωστή" data-i18n-placeholder="hb_allergies_ph">
+        </div>
+        <div class="field">
+          <label for="hbMedNotes" data-i18n="hb_med_notes_lbl">Ιατρικές σημειώσεις</label>
+          <textarea id="hbMedNotes" placeholder="Ιστορικό, οδηγίες παιδιάτρου..." data-i18n-placeholder="hb_med_notes_ph"></textarea>
+        </div>
+        <button id="saveHealthInfoBtn" class="btn btn-primary" type="button" style="width:100%;" onclick="saveHealthInfo()" data-i18n="btn_save">Αποθήκευση</button>
+      </div>
+    </div>
+
+    <!-- Compact Health Summary Card (shown in Health Booklet Only mode) -->
+    <div id="healthOnlyStatsCard" class="card hidden">
+      <div class="card-title" style="margin-bottom:8px;" data-i18n="hb_overview_title">Σύνοψη Βιβλιαρίου</div>
+      <div class="today-grid" style="margin-top:0; padding-top:0; border-top:none;">
+        <div class="today-stat">
+          <div id="statHbVaccines" class="val">0</div>
+          <div class="lbl" data-i18n="hb_filter_vaccines">Εμβόλια</div>
+        </div>
+        <div class="today-stat">
+          <div id="statHbVisits" class="val">0</div>
+          <div class="lbl" data-i18n="hb_filter_visits">Επισκέψεις</div>
+        </div>
+        <div class="today-stat">
+          <div id="statHbWeight" class="val">—</div>
+          <div class="lbl" data-i18n="last_weight">Τελευτ. βάρος</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Upcoming Next Doctor Visit Banner (auto-shown when a future reminder exists) -->
+    <div id="upcomingVisitCard" class="card upcoming-visit-card hidden"></div>
+
+    <!-- 5 Quick-Add Health Booklet Buttons -->
+    <div class="health-quick-grid">
+      <button class="health-q-btn hq-vaccine" type="button" onclick="openHealthModal('vaccine')">
+        <span class="hq-dot">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 2l4 4"></path>
+            <path d="M17 7l3-3"></path>
+            <path d="M19 9L8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5"></path>
+            <path d="M9 11l4 4"></path>
+            <path d="M5 19l-3 3"></path>
+          </svg>
+        </span>
+        <span data-i18n="hb_add_vaccine">+ Εμβόλιο</span>
+      </button>
+
+      <button class="health-q-btn hq-visit" type="button" onclick="openHealthModal('visit')">
+        <span class="hq-dot">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"></path>
+            <path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"></path>
+            <circle cx="20" cy="10" r="2"></circle>
+          </svg>
+        </span>
+        <span data-i18n="hb_add_visit">+ Επίσκεψη</span>
+      </button>
+
+      <button class="health-q-btn hq-med" type="button" onclick="openHealthModal('med')">
+        <span class="hq-dot">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10.5 20.5L3.5 13.5a4.95 4.95 0 1 1 7-7l7 7a4.95 4.95 0 1 1-7 7z"></path>
+            <line x1="8.5" y1="8.5" x2="15.5" y2="15.5"></line>
+          </svg>
+        </span>
+        <span data-i18n="hb_add_med">+ Φάρμακο</span>
+      </button>
+
+      <button class="health-q-btn hq-fever" type="button" onclick="openHealthModal('fever')">
+        <span class="hq-dot">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"></path>
+          </svg>
+        </span>
+        <span data-i18n="hb_add_fever">+ Πυρετός</span>
+      </button>
+
+      <button class="health-q-btn hq-reminder" type="button" onclick="openHealthModal('reminder')">
+        <span class="hq-dot">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+        </span>
+        <span><span data-i18n="hb_add_reminder">+ Επόμενη Επίσκεψη / Υπενθύμιση</span></span>
+      </button>
+    </div>
+
+    <!-- Inline Health History (shown in Full Mode; moved to dedicated tab in Health-Only Mode) -->
+    <div id="healthInlineHistorySection">
+      <div class="filter-row">
+        <button class="filter-pill active" type="button" data-hfilter="all" onclick="setHealthFilter('all')" data-i18n="filter_all">Όλα</button>
+        <button class="filter-pill" type="button" data-hfilter="reminder" onclick="setHealthFilter('reminder')" data-i18n="hb_filter_reminders">Ραντεβού</button>
+        <button class="filter-pill" type="button" data-hfilter="vaccine" onclick="setHealthFilter('vaccine')" data-i18n="hb_filter_vaccines">Εμβόλια</button>
+        <button class="filter-pill" type="button" data-hfilter="visit" onclick="setHealthFilter('visit')" data-i18n="hb_filter_visits">Επισκέψεις</button>
+        <button class="filter-pill" type="button" data-hfilter="med" onclick="setHealthFilter('med')" data-i18n="hb_filter_meds">Φάρμακα</button>
+        <button class="filter-pill" type="button" data-hfilter="fever" onclick="setHealthFilter('fever')" data-i18n="hb_filter_fever">Πυρετός</button>
+      </div>
+      <div id="healthList"></div>
+    </div>
+  </section>
+
+  <!-- VIEW 3B: HEALTH BOOKLET HISTORY (shown when Health Booklet Only mode is enabled) -->
+  <section id="view-health-history" class="view">
+    <div class="filter-row">
+      <button class="filter-pill active" type="button" data-hfilter="all" onclick="setHealthFilter('all')" data-i18n="filter_all">Όλα</button>
+      <button class="filter-pill" type="button" data-hfilter="reminder" onclick="setHealthFilter('reminder')" data-i18n="hb_filter_reminders">Ραντεβού</button>
+      <button class="filter-pill" type="button" data-hfilter="vaccine" onclick="setHealthFilter('vaccine')" data-i18n="hb_filter_vaccines">Εμβόλια</button>
+      <button class="filter-pill" type="button" data-hfilter="visit" onclick="setHealthFilter('visit')" data-i18n="hb_filter_visits">Επισκέψεις</button>
+      <button class="filter-pill" type="button" data-hfilter="med" onclick="setHealthFilter('med')" data-i18n="hb_filter_meds">Φάρμακα</button>
+      <button class="filter-pill" type="button" data-hfilter="fever" onclick="setHealthFilter('fever')" data-i18n="hb_filter_fever">Πυρετός</button>
+    </div>
+    <div id="healthHistoryList"></div>
   </section>
 
   <!-- VIEW 3: SETTINGS -->
@@ -1088,6 +1421,20 @@
         </div>
       </div>
       <button id="saveProfileBtn" class="btn btn-primary" type="button" style="width:100%;" data-i18n="save_profile_btn">Αποθήκευση στοιχείων</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title" data-i18n="app_mode_title">Λειτουργία Εφαρμογής</div>
+      <div class="switch-row">
+        <div>
+          <div style="font-weight:700;" data-i18n="health_only_title">Μόνο Βιβλιάριο Υγείας</div>
+          <div class="hint" style="margin-top:2px;" data-i18n="health_only_sub">Απενεργοποιεί την Αρχική, το Χρονόμετρο και το Ιστορικό (τα δεδομένα σας διατηρούνται)</div>
+        </div>
+        <label class="switch">
+          <input id="healthOnlySwitch" type="checkbox">
+          <span class="slider"></span>
+        </label>
+      </div>
     </div>
 
     <div class="card">
@@ -1164,9 +1511,18 @@
       <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
       <polyline points="9 22 9 12 15 12 15 22"></polyline>
     </svg>
-    <span data-i18n="nav_home">Αρχική</span>
+    <span data-i18n="nav_home">Φροντίδα</span>
   </button>
-  <button class="nav-btn" type="button" data-tab="history" onclick="switchTab('history')">
+  <button class="nav-btn" type="button" data-tab="health" onclick="switchTab('health')">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+      <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+      <line x1="12" y1="7" x2="12" y2="13"></line>
+      <line x1="9" y1="10" x2="15" y2="10"></line>
+    </svg>
+    <span data-i18n="nav_health">Βιβλιάριο</span>
+  </button>
+  <button class="nav-btn hidden" type="button" data-tab="health-history" onclick="switchTab('health-history')">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <line x1="8" y1="6" x2="21" y2="6"></line>
       <line x1="8" y1="12" x2="21" y2="12"></line>
@@ -1339,6 +1695,137 @@
   </div>
 </div>
 
+<!-- HEALTH BOOKLET RECORD MODAL -->
+<div id="healthModal" class="modal-overlay">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h2 id="healthModalTitle">Βιβλιάριο Υγείας</h2>
+      <button class="close-btn" type="button" onclick="closeHealthModal()">×</button>
+    </div>
+
+    <div id="healthDateOnlyField" class="field hidden">
+      <label for="healthDate" data-i18n="hb_date_lbl">Ημερομηνία</label>
+      <input id="healthDate" class="input" type="date">
+    </div>
+
+    <div id="healthDateTimeField" class="field hidden">
+      <label for="healthDateTime" data-i18n="datetime_lbl">Ημερομηνία &amp; Ώρα</label>
+      <input id="healthDateTime" class="input" type="datetime-local">
+    </div>
+
+    <!-- VACCINE FIELDS -->
+    <div id="hbVaccineFields" class="hidden">
+      <div class="field">
+        <label for="hbVaccineName" data-i18n="hb_vac_name_lbl">Όνομα εμβολίου</label>
+        <input id="hbVaccineName" class="input" type="text" placeholder="π.χ. 6-σε-1, Πνευμονιόκοκκος" data-i18n-placeholder="hb_vac_name_ph">
+        <div id="hbVaccineChips" class="chip-row"></div>
+      </div>
+      <div class="field">
+        <label data-i18n="hb_dose_lbl">Δόση</label>
+        <div class="choice-grid">
+          <button type="button" class="choice-btn" data-hdose="1" onclick="selectHealthDose('1')" data-i18n="hb_dose_1">1η δόση</button>
+          <button type="button" class="choice-btn" data-hdose="2" onclick="selectHealthDose('2')" data-i18n="hb_dose_2">2η δόση</button>
+          <button type="button" class="choice-btn" data-hdose="3" onclick="selectHealthDose('3')" data-i18n="hb_dose_3">3η δόση</button>
+          <button type="button" class="choice-btn" data-hdose="booster" onclick="selectHealthDose('booster')" data-i18n="hb_dose_booster">Αναμνηστική</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="hbNextDoseDate" data-i18n="hb_next_dose_lbl">Επόμενη δόση — προαιρετικό</label>
+        <input id="hbNextDoseDate" class="input" type="date">
+      </div>
+    </div>
+
+    <!-- DOCTOR VISIT FIELDS -->
+    <div id="hbVisitFields" class="hidden">
+      <div class="field">
+        <label for="hbVisitTitle" data-i18n="hb_visit_reason_lbl">Λόγος επίσκεψης</label>
+        <input id="hbVisitTitle" class="input" type="text" placeholder="π.χ. Μηνιαίος έλεγχος" data-i18n-placeholder="hb_visit_reason_ph">
+        <div id="hbVisitChips" class="chip-row"></div>
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label for="hbVisitWeight" data-i18n="hb_visit_weight_lbl">Βάρος (kg)</label>
+          <input id="hbVisitWeight" class="input" type="text" inputmode="decimal" placeholder="π.χ. 5.20" data-i18n-placeholder="weight_kg_ph">
+        </div>
+        <div class="field">
+          <label for="hbVisitHeight" data-i18n="hb_visit_height_lbl">Ύψος (cm)</label>
+          <input id="hbVisitHeight" class="input" type="text" inputmode="decimal" placeholder="π.χ. 58" data-i18n-placeholder="height_cm_ph">
+        </div>
+      </div>
+      <div class="field">
+        <label for="hbVisitHead" data-i18n="hb_visit_head_lbl">Περίμετρος κεφαλής (cm) — προαιρετικό</label>
+        <input id="hbVisitHead" class="input" type="text" inputmode="decimal" placeholder="π.χ. 39.5" data-i18n-placeholder="hb_visit_head_ph">
+      </div>
+    </div>
+
+    <!-- MEDICINE / VITAMIN FIELDS -->
+    <div id="hbMedFields" class="hidden">
+      <div class="field">
+        <label for="hbMedName" data-i18n="hb_med_name_lbl">Φάρμακο / Βιταμίνη</label>
+        <input id="hbMedName" class="input" type="text" placeholder="π.χ. Βιταμίνη D3, Depon" data-i18n-placeholder="hb_med_name_ph">
+        <div id="hbMedChips" class="chip-row"></div>
+      </div>
+      <div class="field">
+        <label for="hbMedDose" data-i18n="hb_med_dose_lbl">Δοσολογία — προαιρετικό</label>
+        <input id="hbMedDose" class="input" type="text" placeholder="π.χ. 4 σταγόνες ή 2,5 ml" data-i18n-placeholder="hb_med_dose_ph">
+      </div>
+    </div>
+
+    <!-- FEVER / TEMPERATURE FIELDS -->
+    <div id="hbFeverFields" class="hidden">
+      <div class="field">
+        <label for="hbTempC" data-i18n="hb_temp_lbl">Θερμοκρασία (°C)</label>
+        <input id="hbTempC" class="input" type="text" inputmode="decimal" placeholder="π.χ. 37.8" data-i18n-placeholder="hb_temp_ph">
+      </div>
+    </div>
+
+    <!-- NEXT DOCTOR VISIT REMINDER FIELDS -->
+    <div id="hbReminderFields" class="hidden">
+      <div class="field">
+        <label for="hbReminderTitle" data-i18n="hb_rem_title_lbl">Τύπος / Λόγος επίσκεψης</label>
+        <input id="hbReminderTitle" class="input" type="text" placeholder="π.χ. Μηνιαίος έλεγχος παιδιάτρου" data-i18n-placeholder="hb_rem_title_ph">
+        <div id="hbReminderChips" class="chip-row"></div>
+      </div>
+      <div class="field">
+        <label for="hbReminderLocation" data-i18n="hb_rem_loc_lbl">Παιδίατρος / Τοποθεσία — προαιρετικό</label>
+        <input id="hbReminderLocation" class="input" type="text" placeholder="π.χ. Ιατρείο Δρ. Παπαδόπουλου" data-i18n-placeholder="hb_rem_loc_ph">
+      </div>
+      <div class="field">
+        <label for="hbReminderLead" data-i18n="hb_rem_notify_lbl">Ειδοποίηση πριν την επίσκεψη</label>
+        <select id="hbReminderLead">
+          <option value="1440" data-i18n="hb_lead_1d">1 ημέρα πριν</option>
+          <option value="2880" data-i18n="hb_lead_2d">2 ημέρες πριν</option>
+          <option value="120" data-i18n="hb_lead_2h">2 ώρες πριν</option>
+          <option value="60" data-i18n="hb_lead_1h">1 ώρα πριν</option>
+          <option value="0" data-i18n="hb_lead_none">Χωρίς ειδοποίηση</option>
+        </select>
+      </div>
+      <div class="field">
+        <button id="hbAddCalModalBtn" class="btn btn-secondary" type="button" style="width:100%;" onclick="addCurrentModalReminderToCalendar()" data-i18n="hb_btn_add_calendar">Προσθήκη στο Ημερολόγιο</button>
+      </div>
+    </div>
+
+    <!-- NOTES -->
+    <div class="field">
+      <label for="hbRecordNotes" data-i18n="comments_lbl">Σχόλια</label>
+      <textarea id="hbRecordNotes" placeholder="Γράψτε ό,τι θέλετε να θυμάστε..." data-i18n-placeholder="comments_ph"></textarea>
+    </div>
+
+    <div class="modal-actions">
+      <button id="hbDeleteToggleBtn" class="btn btn-danger hidden" type="button" style="flex:0 0 auto;" onclick="toggleHealthDeleteConfirm(true)" data-i18n="btn_delete">Διαγραφή</button>
+      <button class="btn btn-primary" type="button" onclick="saveHealthRecord()" data-i18n="btn_save">Αποθήκευση</button>
+    </div>
+
+    <div id="hbDeleteConfirmBox" class="delete-box">
+      <p data-i18n="delete_confirm_q">Να διαγραφεί οριστικά αυτή η καταχώρηση;</p>
+      <div class="row-2">
+        <button class="btn btn-secondary btn-sm" type="button" onclick="toggleHealthDeleteConfirm(false)" data-i18n="btn_cancel">Άκυρο</button>
+        <button class="btn btn-danger btn-sm" type="button" onclick="confirmDeleteHealthRecord()" data-i18n="btn_confirm_delete">Ναι, διαγραφή</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- FIRST-LAUNCH BABY INFO MODAL -->
 <div id="onboardingModal" class="modal-overlay onboarding">
   <div class="onboarding-card">
@@ -1392,16 +1879,28 @@
     profileUpdatedAt: 0,
     lang: 'el',
     nightMode: false,
+    healthOnlyMode: false,
     welcomeDismissed: false,
     onboardingDone: false,
     entries: [],
     deletedIds: {},
+    health: {
+      info: { bloodType: '', amka: '', doctorName: '', doctorPhone: '', allergies: '', notes: '' },
+      infoUpdatedAt: 0,
+      records: [],
+      deletedIds: {}
+    },
     wifiSync: { enabled: false, manualIp: '', lastSyncMs: 0 },
     timer: { running: false, startMs: 0, elapsedMs: 0 }
   };
 
   var currentTab = 'home';
   var currentFilter = 'all';
+  var currentHealthFilter = 'all';
+  var healthInfoEditing = false;
+  var healthModalType = 'vaccine';
+  var editingHealthId = null;
+  var selectedHealthDose = '1';
   var modalMode = 'feed';
   var editingId = null;
   var selectedFeedType = 'left';
@@ -1464,7 +1963,7 @@
       btn_backup_save: 'Αποθήκευση',
       btn_restore: 'Επαναφορά',
       btn_copy_paste_text: 'Αντιγραφή / Επικόλληση κειμένου',
-      nav_home: 'Αρχική',
+      nav_home: 'Φροντίδα',
       nav_history: 'Ιστορικό',
       nav_settings: 'Ρυθμίσεις',
       datetime_lbl: 'Ημερομηνία & Ώρα',
@@ -1630,6 +2129,117 @@
       doc_log_limit_fmt: function (shown, total) { return 'Εμφανίζονται οι ' + shown + ' πιο πρόσφατες από ' + total + ' καταχωρήσεις.'; },
       doc_preview_entries_fmt: function (n) { return 'Καταχωρήσεις στην αναφορά: ' + n; },
       doc_toast_web_saved: 'Η αναφορά για τον γιατρό αποθηκεύτηκε (ανοίξτε & πατήστε Εκτύπωση -> PDF)',
+      nav_health: 'Βιβλιάριο',
+      hb_med_id_title: 'Ιατρική Ταυτότητα & Παιδίατρος',
+      hb_edit_btn: 'Επεξεργασία',
+      hb_close_edit_btn: 'Κλείσιμο',
+      hb_blood_lbl: 'Ομάδα αίματος',
+      hb_amka_lbl: 'ΑΜΚΑ',
+      hb_amka_ph: 'π.χ. 010126...',
+      hb_doc_name_lbl: 'Παιδίατρος',
+      hb_doc_name_ph: 'π.χ. Δρ. Παπαδόπουλος',
+      hb_doc_phone_lbl: 'Τηλ. παιδιάτρου',
+      hb_doc_phone_ph: 'π.χ. 210...',
+      hb_allergies_lbl: 'Αλλεργίες',
+      hb_allergies_ph: 'π.χ. Καμία γνωστή',
+      hb_med_notes_lbl: 'Ιατρικές σημειώσεις',
+      hb_med_notes_ph: 'Ιστορικό, οδηγίες παιδιάτρου...',
+      hb_summary_empty: 'Πατήστε «Επεξεργασία» για να συμπληρώσετε ομάδα αίματος, ΑΜΚΑ, παιδίατρο και αλλεργίες.',
+      hb_call_doctor: 'Κλήση',
+      hb_add_vaccine: '+ Εμβόλιο',
+      hb_add_visit: '+ Επίσκεψη',
+      hb_add_med: '+ Φάρμακο',
+      hb_add_fever: '+ Πυρετός',
+      hb_filter_vaccines: 'Εμβόλια',
+      hb_filter_visits: 'Επισκέψεις',
+      hb_filter_meds: 'Φάρμακα',
+      hb_filter_fever: 'Πυρετός',
+      hb_empty_list: 'Δεν υπάρχουν εγγραφές στο βιβλιάριο υγείας ακόμα.',
+      hb_date_lbl: 'Ημερομηνία',
+      hb_vac_name_lbl: 'Όνομα εμβολίου',
+      hb_vac_name_ph: 'π.χ. 6-σε-1, Πνευμονιόκοκκος',
+      hb_vac_chips: ['6-σε-1', 'Πνευμονιόκοκκος', 'Ροταϊός', 'Μηνιγγιτιδόκοκκος B', 'MMR', 'Ανεμοβλογιά'],
+      hb_dose_lbl: 'Δόση',
+      hb_dose_1: '1η δόση',
+      hb_dose_2: '2η δόση',
+      hb_dose_3: '3η δόση',
+      hb_dose_booster: 'Αναμνηστική',
+      hb_next_dose_lbl: 'Επόμενη δόση — προαιρετικό',
+      hb_next_dose_badge: 'Επόμενη δόση: ',
+      hb_visit_reason_lbl: 'Λόγος επίσκεψης',
+      hb_visit_reason_ph: 'π.χ. Μηνιαίος έλεγχος',
+      hb_visit_chips: ['Μηνιαίος έλεγχος', 'Εμβολιασμός', 'Έκτακτη επίσκεψη'],
+      hb_visit_weight_lbl: 'Βάρος (kg)',
+      hb_visit_height_lbl: 'Ύψος (cm)',
+      hb_visit_head_lbl: 'Περίμετρος κεφαλής (cm) — προαιρετικό',
+      hb_visit_head_ph: 'π.χ. 39.5',
+      hb_head_short: 'Κεφάλι: ',
+      hb_med_name_lbl: 'Φάρμακο / Βιταμίνη',
+      hb_med_name_ph: 'π.χ. Βιταμίνη D3, Depon',
+      hb_med_chips: ['Βιταμίνη D3', 'Depon', 'Σίδηρος', 'Φυσιολογικός ορός'],
+      hb_med_dose_lbl: 'Δοσολογία — προαιρετικό',
+      hb_med_dose_ph: 'π.χ. 4 σταγόνες ή 2,5 ml',
+      hb_temp_lbl: 'Θερμοκρασία (°C)',
+      hb_temp_ph: 'π.χ. 37.8',
+      hb_high_fever: 'Υψηλός πυρετός',
+      hb_cat_vaccine: 'Εμβόλιο',
+      hb_cat_visit: 'Επίσκεψη',
+      hb_cat_med: 'Φάρμακο',
+      hb_cat_fever: 'Πυρετός',
+      hb_modal_new_vaccine: 'Νέο Εμβόλιο',
+      hb_modal_edit_vaccine: 'Επεξεργασία Εμβολίου',
+      hb_modal_new_visit: 'Νέα Επίσκεψη Παιδιάτρου',
+      hb_modal_edit_visit: 'Επεξεργασία Επίσκεψης',
+      hb_modal_new_med: 'Νέο Φάρμακο / Βιταμίνη',
+      hb_modal_edit_med: 'Επεξεργασία Φαρμάκου',
+      hb_modal_new_fever: 'Νέα Μέτρηση Πυρετού',
+      hb_modal_edit_fever: 'Επεξεργασία Πυρετού',
+      hb_toast_info_saved: 'Η ιατρική ταυτότητα αποθηκεύτηκε',
+      hb_toast_need_vac: 'Συμπληρώστε το όνομα του εμβολίου',
+      hb_toast_need_med: 'Συμπληρώστε το όνομα του φαρμάκου',
+      hb_toast_need_temp: 'Συμπληρώστε έγκυρη θερμοκρασία (π.χ. 37.8)',
+      doc_sec_health: 'ΒΙΒΛΙΑΡΙΟ ΥΓΕΙΑΣ',
+      hb_add_reminder: '+ Επόμενη Επίσκεψη / Υπενθύμιση',
+      hb_filter_reminders: 'Ραντεβού',
+      hb_cat_reminder: 'Ραντεβού',
+      hb_modal_new_reminder: 'Υπενθύμιση Επόμενης Επίσκεψης',
+      hb_modal_edit_reminder: 'Επεξεργασία Ραντεβού',
+      hb_rem_title_lbl: 'Τύπος / Λόγος επίσκεψης',
+      hb_rem_title_ph: 'π.χ. Μηνιαίος έλεγχος παιδιάτρου',
+      hb_rem_chips: ['Μηνιαίος έλεγχος', 'Εμβολιασμός', 'Επανεξέταση', 'Επίσκεψη παιδιάτρου'],
+      hb_rem_loc_lbl: 'Παιδίατρος / Τοποθεσία — προαιρετικό',
+      hb_rem_loc_ph: 'π.χ. Ιατρείο Δρ. Παπαδόπουλου',
+      hb_rem_notify_lbl: 'Ειδοποίηση πριν την επίσκεψη',
+      hb_lead_none: 'Χωρίς ειδοποίηση',
+      hb_lead_1h: '1 ώρα πριν',
+      hb_lead_2h: '2 ώρες πριν',
+      hb_lead_1d: '1 ημέρα πριν',
+      hb_lead_2d: '2 ημέρες πριν',
+      hb_btn_add_calendar: 'Προσθήκη στο Ημερολόγιο',
+      hb_btn_calendar_short: 'Ημερολόγιο',
+      hb_upcoming_title: 'ΕΠΟΜΕΝΗ ΕΠΙΣΚΕΨΗ ΓΙΑΤΡΟΥ',
+      hb_in_today: 'Σήμερα',
+      hb_in_tomorrow: 'Αύριο',
+      hb_in_days_fmt: function (d) { return 'Σε ' + d + ' ημέρες'; },
+      hb_in_hours_fmt: function (h) { return h <= 1 ? 'Σε 1 ώρα' : ('Σε ' + h + ' ώρες'); },
+      hb_notify_badge_prefix: 'Ειδοποίηση: ',
+      hb_past_visit_badge: 'Ολοκληρώθηκε',
+      hb_notif_title_prefix: 'Υπενθύμιση Γιατρού: ',
+      hb_toast_rem_saved_notif: 'Το ραντεβού αποθηκεύτηκε & η ειδοποίηση προγραμματίστηκε!',
+      hb_toast_rem_saved: 'Το ραντεβού αποθηκεύτηκε!',
+      hb_toast_cal_ics: 'Κατέβηκε αρχείο ημερολογίου (.ics) — ανοίξτε το για προσθήκη',
+      app_mode_title: 'Λειτουργία Εφαρμογής',
+      health_only_title: 'Μόνο Βιβλιάριο Υγείας',
+      health_only_sub: 'Απενεργοποιεί την Αρχική & το Χρονόμετρο και προσθέτει Ιστορικό για το Βιβλιάριο Υγείας (τα δεδομένα σας διατηρούνται)',
+      hb_overview_title: 'Σύνοψη Βιβλιαρίου',
+      header_health_only_sub: 'Βιβλιάριο Υγείας',
+      toast_health_only_on: 'Ενεργοποιήθηκε: Μόνο Βιβλιάριο Υγείας',
+      toast_health_only_off: 'Ενεργοποιήθηκε η πλήρης λειτουργία (Αρχική & Ιστορικό)',
+      doc_card_vaccines: 'Εμβόλια',
+      doc_card_visits: 'Επισκέψεις',
+      doc_card_next_visit: 'Επόμενη επίσκεψη',
+      doc_no_upcoming: 'Καμία προγραμματισμένη',
+      doc_meds_fever_fmt: function (m, f) { return 'Φάρμακα: ' + m + ' • Πυρετός: ' + f; },
       toast_restored_fmt: function (total, f, d, w) {
         return 'Επαναφέρθηκαν ' + total + ' καταχωρήσεις (' + f + ' γεύμ., ' + d + ' πάν., ' + w + ' βάρ.)';
       }
@@ -1686,7 +2296,7 @@
       btn_backup_save: 'Save Backup',
       btn_restore: 'Restore',
       btn_copy_paste_text: 'Copy / Paste text',
-      nav_home: 'Home',
+      nav_home: 'Care',
       nav_history: 'History',
       nav_settings: 'Settings',
       datetime_lbl: 'Date & Time',
@@ -1852,6 +2462,117 @@
       doc_log_limit_fmt: function (shown, total) { return 'Showing latest ' + shown + ' of ' + total + ' entries.'; },
       doc_preview_entries_fmt: function (n) { return 'Entries included in report: ' + n; },
       doc_toast_web_saved: 'Doctor report saved (open & Print -> Save as PDF)',
+      nav_health: 'Health',
+      hb_med_id_title: 'Medical ID & Pediatrician',
+      hb_edit_btn: 'Edit',
+      hb_close_edit_btn: 'Close',
+      hb_blood_lbl: 'Blood type',
+      hb_amka_lbl: 'Health ID / AMKA',
+      hb_amka_ph: 'e.g. 010126...',
+      hb_doc_name_lbl: 'Pediatrician',
+      hb_doc_name_ph: 'e.g. Dr. Smith',
+      hb_doc_phone_lbl: 'Doctor phone',
+      hb_doc_phone_ph: 'e.g. +30 210...',
+      hb_allergies_lbl: 'Allergies',
+      hb_allergies_ph: 'e.g. None known',
+      hb_med_notes_lbl: 'Medical notes',
+      hb_med_notes_ph: 'History, doctor instructions...',
+      hb_summary_empty: 'Tap "Edit" to save blood type, health ID, pediatrician contact, and allergies.',
+      hb_call_doctor: 'Call',
+      hb_add_vaccine: '+ Vaccine',
+      hb_add_visit: '+ Doctor Visit',
+      hb_add_med: '+ Medicine',
+      hb_add_fever: '+ Fever',
+      hb_filter_vaccines: 'Vaccines',
+      hb_filter_visits: 'Visits',
+      hb_filter_meds: 'Meds',
+      hb_filter_fever: 'Fever',
+      hb_empty_list: 'No health booklet records yet.',
+      hb_date_lbl: 'Date',
+      hb_vac_name_lbl: 'Vaccine name',
+      hb_vac_name_ph: 'e.g. 6-in-1, Pneumococcal',
+      hb_vac_chips: ['6-in-1', 'Pneumococcal', 'Rotavirus', 'MenB', 'MMR', 'Varicella'],
+      hb_dose_lbl: 'Dose',
+      hb_dose_1: '1st dose',
+      hb_dose_2: '2nd dose',
+      hb_dose_3: '3rd dose',
+      hb_dose_booster: 'Booster',
+      hb_next_dose_lbl: 'Next dose — optional',
+      hb_next_dose_badge: 'Next dose: ',
+      hb_visit_reason_lbl: 'Visit reason',
+      hb_visit_reason_ph: 'e.g. Monthly check-up',
+      hb_visit_chips: ['Monthly check-up', 'Vaccination', 'Sick visit'],
+      hb_visit_weight_lbl: 'Weight (kg)',
+      hb_visit_height_lbl: 'Height (cm)',
+      hb_visit_head_lbl: 'Head circumference (cm) — optional',
+      hb_visit_head_ph: 'e.g. 39.5',
+      hb_head_short: 'Head: ',
+      hb_med_name_lbl: 'Medicine / Vitamin',
+      hb_med_name_ph: 'e.g. Vitamin D3, Paracetamol',
+      hb_med_chips: ['Vitamin D3', 'Paracetamol', 'Iron', 'Saline drops'],
+      hb_med_dose_lbl: 'Dosage — optional',
+      hb_med_dose_ph: 'e.g. 4 drops or 2.5 ml',
+      hb_temp_lbl: 'Temperature (°C)',
+      hb_temp_ph: 'e.g. 37.8',
+      hb_high_fever: 'High fever',
+      hb_cat_vaccine: 'Vaccine',
+      hb_cat_visit: 'Visit',
+      hb_cat_med: 'Medicine',
+      hb_cat_fever: 'Fever',
+      hb_modal_new_vaccine: 'New Vaccine',
+      hb_modal_edit_vaccine: 'Edit Vaccine',
+      hb_modal_new_visit: 'New Pediatrician Visit',
+      hb_modal_edit_visit: 'Edit Visit',
+      hb_modal_new_med: 'New Medicine / Vitamin',
+      hb_modal_edit_med: 'Edit Medicine',
+      hb_modal_new_fever: 'New Fever Reading',
+      hb_modal_edit_fever: 'Edit Fever Reading',
+      hb_toast_info_saved: 'Medical ID saved',
+      hb_toast_need_vac: 'Enter the vaccine name',
+      hb_toast_need_med: 'Enter the medicine name',
+      hb_toast_need_temp: 'Enter a valid temperature (e.g. 37.8)',
+      doc_sec_health: 'HEALTH BOOKLET',
+      hb_add_reminder: '+ Next Doctor Visit / Reminder',
+      hb_filter_reminders: 'Reminders',
+      hb_cat_reminder: 'Next Visit',
+      hb_modal_new_reminder: 'Next Doctor Visit Reminder',
+      hb_modal_edit_reminder: 'Edit Visit Reminder',
+      hb_rem_title_lbl: 'Visit reason',
+      hb_rem_title_ph: 'e.g. Monthly pediatrician check-up',
+      hb_rem_chips: ['Monthly check-up', 'Vaccination', 'Follow-up', 'Pediatrician visit'],
+      hb_rem_loc_lbl: 'Doctor / Location — optional',
+      hb_rem_loc_ph: 'e.g. Dr. Smith Clinic',
+      hb_rem_notify_lbl: 'Notification before visit',
+      hb_lead_none: 'No notification',
+      hb_lead_1h: '1 hour before',
+      hb_lead_2h: '2 hours before',
+      hb_lead_1d: '1 day before',
+      hb_lead_2d: '2 days before',
+      hb_btn_add_calendar: 'Add to Calendar',
+      hb_btn_calendar_short: 'Calendar',
+      hb_upcoming_title: 'NEXT DOCTOR VISIT',
+      hb_in_today: 'Today',
+      hb_in_tomorrow: 'Tomorrow',
+      hb_in_days_fmt: function (d) { return 'In ' + d + ' days'; },
+      hb_in_hours_fmt: function (h) { return h <= 1 ? 'In 1 hour' : ('In ' + h + ' hours'); },
+      hb_notify_badge_prefix: 'Alert: ',
+      hb_past_visit_badge: 'Past',
+      hb_notif_title_prefix: 'Doctor Reminder: ',
+      hb_toast_rem_saved_notif: 'Visit saved & reminder notification scheduled!',
+      hb_toast_rem_saved: 'Visit reminder saved!',
+      hb_toast_cal_ics: 'Calendar file (.ics) downloaded — open it to add',
+      app_mode_title: 'App Mode',
+      health_only_title: 'Health Booklet only',
+      health_only_sub: 'Disables Home & Feed Timer and adds a dedicated History tab for the Health Booklet (your saved data is kept)',
+      hb_overview_title: 'Health Booklet Summary',
+      header_health_only_sub: 'Health Booklet',
+      toast_health_only_on: 'Health Booklet only mode enabled',
+      toast_health_only_off: 'Full mode enabled (Home & History)',
+      doc_card_vaccines: 'Vaccines',
+      doc_card_visits: 'Doctor visits',
+      doc_card_next_visit: 'Next visit',
+      doc_no_upcoming: 'None scheduled',
+      doc_meds_fever_fmt: function (m, f) { return 'Meds: ' + m + ' • Fever: ' + f; },
       toast_restored_fmt: function (total, f, d, w) {
         return 'Restored ' + total + ' entries (' + f + ' feeds, ' + d + ' diapers, ' + w + ' weights)';
       }
@@ -1940,6 +2661,7 @@
     state.lang = lang;
     safeSave();
     renderAll();
+    syncNativeVisitReminders(false);
   };
 
   function safeLoad() {
@@ -1959,6 +2681,7 @@
           }
           if (parsed.lang === 'en' || parsed.lang === 'el') state.lang = parsed.lang;
           if (typeof parsed.nightMode === 'boolean') state.nightMode = parsed.nightMode;
+          if (typeof parsed.healthOnlyMode === 'boolean') state.healthOnlyMode = parsed.healthOnlyMode;
           if (typeof parsed.welcomeDismissed === 'boolean') state.welcomeDismissed = parsed.welcomeDismissed;
           if (typeof parsed.onboardingDone === 'boolean') state.onboardingDone = parsed.onboardingDone;
           if (Array.isArray(parsed.entries)) {
@@ -1972,6 +2695,28 @@
           }
           if (typeof parsed.profileUpdatedAt === 'number') state.profileUpdatedAt = parsed.profileUpdatedAt;
           if (parsed.deletedIds && typeof parsed.deletedIds === 'object') state.deletedIds = parsed.deletedIds;
+          if (parsed.health && typeof parsed.health === 'object') {
+            var hi = (parsed.health.info && typeof parsed.health.info === 'object') ? parsed.health.info : {};
+            state.health.info = {
+              bloodType: String(hi.bloodType || ''),
+              amka: String(hi.amka || ''),
+              doctorName: String(hi.doctorName || ''),
+              doctorPhone: String(hi.doctorPhone || ''),
+              allergies: String(hi.allergies || ''),
+              notes: String(hi.notes || '')
+            };
+            state.health.infoUpdatedAt = Number(parsed.health.infoUpdatedAt) || 0;
+            state.health.deletedIds = (parsed.health.deletedIds && typeof parsed.health.deletedIds === 'object') ? parsed.health.deletedIds : {};
+            if (Array.isArray(parsed.health.records)) {
+              var hIds = {};
+              var cleanH = [];
+              for (var hiIdx = 0; hiIdx < parsed.health.records.length; hiIdx++) {
+                var normH = normalizeHealthRecord(parsed.health.records[hiIdx], hIds);
+                if (normH) cleanH.push(normH);
+              }
+              state.health.records = cleanH;
+            }
+          }
           if (parsed.wifiSync && typeof parsed.wifiSync === 'object') {
             state.wifiSync = {
               enabled: !!parsed.wifiSync.enabled,
@@ -2282,7 +3027,7 @@
     } else if (age) {
       sub.textContent = t('age_prefix') + age;
     } else {
-      sub.textContent = t('header_default_sub');
+      sub.textContent = state.healthOnlyMode ? t('header_health_only_sub') : t('header_default_sub');
     }
 
     var welcome = document.getElementById('welcomeCard');
@@ -2485,16 +3230,72 @@
     document.getElementById('profHeight').value = state.profile.birthHeight || '';
     renderSexButtons();
     renderWifiSyncSettings();
-    document.getElementById('backupInfo').textContent = t('saved_entries_prefix') + state.entries.length;
+    document.getElementById('backupInfo').textContent = t('saved_entries_prefix') + (state.entries.length + ((state.health && state.health.records) ? state.health.records.length : 0));
+  }
+
+  function applyAppMode() {
+    var healthOnly = !!state.healthOnlyMode;
+    var sw = document.getElementById('healthOnlySwitch');
+    if (sw) sw.checked = healthOnly;
+
+    var homeNav = document.querySelector('.nav-btn[data-tab="home"]');
+    var healthHistNav = document.querySelector('.nav-btn[data-tab="health-history"]');
+    var inlineSection = document.getElementById('healthInlineHistorySection');
+    var statsCard = document.getElementById('healthOnlyStatsCard');
+
+    if (homeNav) {
+      if (healthOnly) homeNav.classList.add('hidden');
+      else homeNav.classList.remove('hidden');
+    }
+    if (healthHistNav) {
+      if (healthOnly) healthHistNav.classList.remove('hidden');
+      else healthHistNav.classList.add('hidden');
+    }
+    if (inlineSection) {
+      if (healthOnly) inlineSection.classList.add('hidden');
+      else inlineSection.classList.remove('hidden');
+    }
+    if (statsCard) {
+      if (healthOnly) statsCard.classList.remove('hidden');
+      else statsCard.classList.add('hidden');
+    }
+
+    if (healthOnly && (currentTab === 'home' || currentTab === 'history')) {
+      currentTab = 'health';
+    } else if (!healthOnly && currentTab === 'history') {
+      currentTab = 'home';
+    } else if (!healthOnly && currentTab === 'health-history') {
+      currentTab = 'health';
+    }
+
+    var views = document.querySelectorAll('.view');
+    for (var i = 0; i < views.length; i++) {
+      views[i].classList.remove('active');
+    }
+    var activeView = document.getElementById('view-' + currentTab);
+    if (activeView) activeView.classList.add('active');
+
+    var navs = document.querySelectorAll('.nav-btn');
+    for (var j = 0; j < navs.length; j++) {
+      if (navs[j].getAttribute('data-tab') === currentTab) {
+        navs[j].classList.add('active');
+      } else {
+        navs[j].classList.remove('active');
+      }
+    }
   }
 
   function renderAll() {
     applyTheme();
     applyLanguage();
+    applyAppMode();
     renderHeader();
-    renderHome();
-    renderTimer();
-    renderHistory();
+    if (!state.healthOnlyMode) {
+      renderHome();
+      renderTimer();
+      renderHistory();
+    }
+    renderHealth();
     renderSettings();
   }
 
@@ -2517,6 +3318,12 @@
   // --- Sync Timer with Native Android Lock Screen & Status Bar ---
   function syncNativeTimer() {
     try {
+      if (state.healthOnlyMode) {
+        if (window.AndroidBridge && typeof window.AndroidBridge.hideTimerNotification === 'function') {
+          window.AndroidBridge.hideTimerNotification();
+        }
+        return;
+      }
       if (window.AndroidBridge && typeof window.AndroidBridge.syncTimer === 'function') {
         var totalMs = state.timer.elapsedMs || 0;
         if (state.timer.running && state.timer.startMs) {
@@ -2583,7 +3390,7 @@
   }
 
   function syncWakeLock() {
-    var active = isTimerActive();
+    var active = !state.healthOnlyMode && isTimerActive();
     try {
       if (window.AndroidBridge && typeof window.AndroidBridge.setKeepScreenOn === 'function') {
         window.AndroidBridge.setKeepScreenOn(active);
@@ -2652,6 +3459,13 @@
 
   // --- Navigation ---
   window.switchTab = function (tab) {
+    if (state.healthOnlyMode && (tab === 'home' || tab === 'history')) {
+      tab = 'health';
+    } else if (!state.healthOnlyMode && tab === 'history') {
+      tab = 'home';
+    } else if (!state.healthOnlyMode && tab === 'health-history') {
+      tab = 'health';
+    }
     currentTab = tab;
     var views = document.querySelectorAll('.view');
     for (var i = 0; i < views.length; i++) {
@@ -2920,6 +3734,21 @@
     applyTheme();
   });
 
+  document.getElementById('healthOnlySwitch').addEventListener('change', function (e) {
+    var enabled = !!e.target.checked;
+    state.healthOnlyMode = enabled;
+    if (enabled && state.timer.running) {
+      state.timer.elapsedMs += Math.max(1, Date.now() - state.timer.startMs);
+      state.timer.running = false;
+      state.timer.startMs = 0;
+    }
+    safeSave();
+    syncWakeLock();
+    syncNativeTimer();
+    renderAll();
+    showToast(enabled ? t('toast_health_only_on') : t('toast_health_only_off'));
+  });
+
   // --- Welcome & Profile ---
   document.getElementById('goSettingsBtn').addEventListener('click', function () {
     switchTab('settings');
@@ -3177,7 +4006,9 @@
       lang: getLang(),
       profile: state.profile,
       nightMode: !!state.nightMode,
-      entries: state.entries
+      healthOnlyMode: !!state.healthOnlyMode,
+      entries: state.entries,
+      health: state.health
     }, null, 2);
   }
 
@@ -3209,6 +4040,9 @@
     if (source && typeof source.nightMode === 'boolean') {
       state.nightMode = source.nightMode;
     }
+    if (source && typeof source.healthOnlyMode === 'boolean') {
+      state.healthOnlyMode = source.healthOnlyMode;
+    }
     if (source && (source.lang === 'en' || source.lang === 'el')) {
       state.lang = source.lang;
     }
@@ -3230,6 +4064,27 @@
     }
 
     state.entries = normalized;
+    if (source && source.health && typeof source.health === 'object') {
+      var rhInfo = (source.health.info && typeof source.health.info === 'object') ? source.health.info : {};
+      state.health.info = {
+        bloodType: String(rhInfo.bloodType || ''),
+        amka: String(rhInfo.amka || ''),
+        doctorName: String(rhInfo.doctorName || ''),
+        doctorPhone: String(rhInfo.doctorPhone || ''),
+        allergies: String(rhInfo.allergies || ''),
+        notes: String(rhInfo.notes || '')
+      };
+      state.health.infoUpdatedAt = Date.now();
+      if (Array.isArray(source.health.records)) {
+        var rhIds = {};
+        var rhNorm = [];
+        for (var rhi = 0; rhi < source.health.records.length; rhi++) {
+          var rhr = normalizeHealthRecord(source.health.records[rhi], rhIds);
+          if (rhr) rhNorm.push(rhr);
+        }
+        state.health.records = rhNorm;
+      }
+    }
     state.onboardingDone = true;
     state.welcomeDismissed = true;
     currentFilter = 'all';
@@ -3243,6 +4098,7 @@
     state.profileUpdatedAt = Date.now();
     safeSave();
     renderAll();
+    syncNativeVisitReminders(false);
     showToast(t('toast_restored_fmt')(normalized.length, feedCount, diaperCount, weightCount));
     scheduleWifiAutoSync();
     return true;
@@ -3568,11 +4424,71 @@
     var sexTheme = (state.profile && (state.profile.sex === 'boy' || state.profile.sex === 'girl')) ? state.profile.sex : '';
     var accentHex = getThemeColors(sexTheme, false).primary;
 
+    var healthOnly = !!state.healthOnlyMode;
+    var hFields = buildDoctorHealthFields();
+    var hRows = buildDoctorHealthRows(cutoff);
+
+    var summaryCards = [
+      { label: t('doc_card_feeds_day'), value: feedsPerDay, sub: t('doc_total_prefix') + feeds.length },
+      { label: t('doc_card_diapers_day'), value: diapersPerDay, sub: t('doc_diaper_break_fmt')(totalPee, totalPoop, totalBoth) },
+      { label: t('doc_card_latest_weight'), value: latestWeightVal, sub: latestWeightSub },
+      { label: t('doc_card_bottle_day'), value: bottleDays > 0 ? (Math.round(totalBottleMl / bottleDays) + ' ml') : '—', sub: bottleDays > 0 ? t('doc_bottle_days_sub') : t('doc_no_bottle') }
+    ];
+    var totalEntriesCount = inRange.length;
+
+    if (healthOnly) {
+      ensureHealthState();
+      var vacCount = 0;
+      var visitCount = 0;
+      var medCount = 0;
+      var feverCount = 0;
+      var nextRem = null;
+      var latestVisitWeight = null;
+      for (var hi = 0; hi < state.health.records.length; hi++) {
+        var hr = state.health.records[hi];
+        if (!hr) continue;
+        if (hr.type === 'vaccine') {
+          vacCount++;
+        } else if (hr.type === 'visit') {
+          if (cutoff === 0 || Number(hr.time) >= cutoff) visitCount++;
+          if (hr.weightKg && (!latestVisitWeight || hr.time > latestVisitWeight.time)) {
+            latestVisitWeight = hr;
+          }
+        } else if (hr.type === 'med') {
+          if (cutoff === 0 || Number(hr.time) >= cutoff) medCount++;
+        } else if (hr.type === 'fever') {
+          if (cutoff === 0 || Number(hr.time) >= cutoff) feverCount++;
+        } else if (hr.type === 'reminder' && Number(hr.time) > now) {
+          if (!nextRem || hr.time < nextRem.time) nextRem = hr;
+        }
+      }
+      if (latestVisitWeight && (!latestW || latestVisitWeight.time > latestW.time)) {
+        var vwKg = parseDecimal(latestVisitWeight.weightKg);
+        if (!isNaN(vwKg) && vwKg > 0) {
+          latestWeightVal = formatWeightKg(vwKg) + ' kg';
+          if (!isNaN(birthKg) && birthKg > 0) {
+            var vGainG = Math.round((vwKg - birthKg) * 1000);
+            latestWeightSub = (vGainG >= 0 ? '+' : '') + vGainG + t('grams_short') + t('doc_from_birth');
+          } else {
+            latestWeightSub = formatShortDate(latestVisitWeight.time);
+          }
+        }
+      }
+      summaryCards = [
+        { label: t('doc_card_vaccines'), value: String(vacCount), sub: t('doc_total_prefix') + vacCount },
+        { label: t('doc_card_visits'), value: String(visitCount), sub: t('doc_meds_fever_fmt')(medCount, feverCount) },
+        { label: t('doc_card_latest_weight'), value: latestWeightVal, sub: latestWeightSub },
+        { label: t('doc_card_next_visit'), value: nextRem ? formatShortDate(nextRem.time) : '—', sub: nextRem ? (nextRem.title || formatTime(nextRem.time)) : t('doc_no_upcoming') }
+      ];
+      totalEntriesCount = hRows.length;
+    }
+
     return {
       title: t('doc_pdf_title'),
       subtitle: t('doc_period_prefix') + rangeLabel + '  •  ' + t('doc_generated_prefix') + formatShortDate(now),
       accentHex: accentHex,
-      totalEntriesCount: inRange.length,
+      healthOnly: healthOnly,
+      totalEntriesCount: totalEntriesCount,
       babySectionTitle: t('doc_sec_baby'),
       babyFields: [
         { label: t('doc_lbl_name'), value: (state.profile.name && state.profile.name.trim()) ? state.profile.name.trim() : '—' },
@@ -3583,12 +4499,7 @@
         { label: t('doc_lbl_bheight'), value: bhDisplay }
       ],
       summarySectionTitle: t('doc_sec_summary'),
-      summaryCards: [
-        { label: t('doc_card_feeds_day'), value: feedsPerDay, sub: t('doc_total_prefix') + feeds.length },
-        { label: t('doc_card_diapers_day'), value: diapersPerDay, sub: t('doc_diaper_break_fmt')(totalPee, totalPoop, totalBoth) },
-        { label: t('doc_card_latest_weight'), value: latestWeightVal, sub: latestWeightSub },
-        { label: t('doc_card_bottle_day'), value: bottleDays > 0 ? (Math.round(totalBottleMl / bottleDays) + ' ml') : '—', sub: bottleDays > 0 ? t('doc_bottle_days_sub') : t('doc_no_bottle') }
-      ],
+      summaryCards: summaryCards,
       weightSectionTitle: t('doc_sec_weight'),
       weightHeaders: [t('doc_col_date'), t('doc_col_weight'), t('doc_col_change'), t('doc_col_height'), t('doc_col_notes')],
       weightRows: weightRows,
@@ -3599,6 +4510,10 @@
       logNote: inRange.length > maxLogRows ? t('doc_log_limit_fmt')(maxLogRows, inRange.length) : '',
       logHeaders: [t('doc_col_datetime'), t('doc_col_cat'), t('doc_col_details'), t('doc_col_notes')],
       logRows: logRows,
+      healthSectionTitle: t('doc_sec_health'),
+      healthFields: hFields,
+      healthHeaders: [t('doc_col_date'), t('doc_col_cat'), t('doc_col_details'), t('doc_col_notes')],
+      healthRows: hRows,
       emptyText: t('doc_empty_period'),
       pageWord: t('doc_page_word')
     };
@@ -3627,7 +4542,22 @@
         lines.push(wr[0] + ' • ' + wr[1] + (wr[2] !== '—' ? (' (' + wr[2] + ')') : '') + (wr[3] !== '—' ? (' • ' + wr[3]) : '') + (wr[4] ? (' — ' + wr[4]) : ''));
       }
     }
-    if (rep.dailyRows.length > 0) {
+    if ((rep.healthFields && rep.healthFields.length > 0) || (rep.healthRows && rep.healthRows.length > 0)) {
+      lines.push('');
+      lines.push('=== ' + rep.healthSectionTitle + ' ===');
+      if (rep.healthFields) {
+        for (var hf = 0; hf < rep.healthFields.length; hf++) {
+          lines.push(rep.healthFields[hf].label + ': ' + rep.healthFields[hf].value);
+        }
+      }
+      if (rep.healthRows) {
+        for (var hr = 0; hr < rep.healthRows.length; hr++) {
+          var r = rep.healthRows[hr];
+          lines.push(r[0] + ' • ' + r[1] + ' • ' + r[2] + (r[3] ? (' — ' + r[3]) : ''));
+        }
+      }
+    }
+    if (!rep.healthOnly && rep.dailyRows.length > 0) {
       lines.push('');
       lines.push('=== ' + rep.dailySectionTitle + ' ===');
       for (var d = 0; d < rep.dailyRows.length; d++) {
@@ -3683,11 +4613,26 @@
       '<div class="banner"><h1>' + escapeHtml(rep.title) + '</h1><div>' + escapeHtml(rep.subtitle) + '</div></div>' +
       '<h2>' + escapeHtml(rep.babySectionTitle) + '</h2>' + babyHtml +
       '<h2>' + escapeHtml(rep.summarySectionTitle) + '</h2>' + cardsHtml +
-      '<h2>' + escapeHtml(rep.weightSectionTitle) + '</h2>' + renderTbl(rep.weightHeaders, rep.weightRows) +
-      '<h2>' + escapeHtml(rep.dailySectionTitle) + '</h2>' + renderTbl(rep.dailyHeaders, rep.dailyRows) +
-      '<h2>' + escapeHtml(rep.logSectionTitle) + '</h2>' +
-      (rep.logNote ? ('<p class="empty">' + escapeHtml(rep.logNote) + '</p>') : '') +
-      renderTbl(rep.logHeaders, rep.logRows) +
+      ((rep.healthFields && rep.healthFields.length > 0) || (rep.healthRows && rep.healthRows.length > 0)
+        ? ('<h2>' + escapeHtml(rep.healthSectionTitle) + '</h2>' +
+          (rep.healthFields && rep.healthFields.length > 0 ? (function () {
+            var hOut = '<div class="grid-3" style="margin-bottom:10px;">';
+            for (var hi = 0; hi < rep.healthFields.length; hi++) {
+              hOut += '<div><div class="lbl">' + escapeHtml(rep.healthFields[hi].label) + '</div><div class="val">' + escapeHtml(rep.healthFields[hi].value) + '</div></div>';
+            }
+            return hOut + '</div>';
+          })() : '') +
+          (rep.healthRows && rep.healthRows.length > 0 ? renderTbl(rep.healthHeaders, rep.healthRows) : ''))
+        : '') +
+      ((!rep.healthOnly || (rep.weightRows && rep.weightRows.length > 0))
+        ? ('<h2>' + escapeHtml(rep.weightSectionTitle) + '</h2>' + renderTbl(rep.weightHeaders, rep.weightRows))
+        : '') +
+      (!rep.healthOnly
+        ? ('<h2>' + escapeHtml(rep.dailySectionTitle) + '</h2>' + renderTbl(rep.dailyHeaders, rep.dailyRows) +
+          '<h2>' + escapeHtml(rep.logSectionTitle) + '</h2>' +
+          (rep.logNote ? ('<p class="empty">' + escapeHtml(rep.logNote) + '</p>') : '') +
+          renderTbl(rep.logHeaders, rep.logRows))
+        : '') +
       '</body></html>';
   }
 
@@ -3828,6 +4773,921 @@
   document.getElementById('doctorModal').addEventListener('click', function (e) {
     if (e.target === this) closeDoctorModal();
   });
+  document.getElementById('healthModal').addEventListener('click', function (e) {
+    if (e.target === this) closeHealthModal();
+  });
+
+  // --- Health Booklet Logic ---
+  function ensureHealthState() {
+    if (!state.health || typeof state.health !== 'object') {
+      state.health = {
+        info: { bloodType: '', amka: '', doctorName: '', doctorPhone: '', allergies: '', notes: '' },
+        infoUpdatedAt: 0,
+        records: [],
+        deletedIds: {}
+      };
+    }
+    if (!state.health.info || typeof state.health.info !== 'object') {
+      state.health.info = { bloodType: '', amka: '', doctorName: '', doctorPhone: '', allergies: '', notes: '' };
+    }
+    if (!Array.isArray(state.health.records)) state.health.records = [];
+    if (!state.health.deletedIds || typeof state.health.deletedIds !== 'object') state.health.deletedIds = {};
+  }
+
+  function hasHealthInfoContent(info) {
+    if (!info || typeof info !== 'object') return false;
+    return !!(
+      (info.bloodType && String(info.bloodType).trim()) ||
+      (info.amka && String(info.amka).trim()) ||
+      (info.doctorName && String(info.doctorName).trim()) ||
+      (info.doctorPhone && String(info.doctorPhone).trim()) ||
+      (info.allergies && String(info.allergies).trim()) ||
+      (info.notes && String(info.notes).trim())
+    );
+  }
+
+  function toInputDate(ts) {
+    var d = new Date(ts);
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+
+  function parseInputDate(val) {
+    if (!val) return Date.now();
+    var parts = String(val).split('-');
+    if (parts.length !== 3) return Date.now();
+    var dt = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10), 12, 0, 0, 0);
+    var ms = dt.getTime();
+    return isNaN(ms) ? Date.now() : ms;
+  }
+
+  function normalizeHealthRecord(raw, usedIds) {
+    if (!raw || typeof raw !== 'object') return null;
+    var rtype = String(raw.type || '').toLowerCase().trim();
+    if (rtype !== 'vaccine' && rtype !== 'visit' && rtype !== 'med' && rtype !== 'fever' && rtype !== 'reminder') return null;
+
+    var id = raw.id ? String(raw.id) : makeId();
+    if (usedIds) {
+      while (usedIds[id]) id = makeId() + '_' + Math.floor(Math.random() * 1000);
+      usedIds[id] = true;
+    }
+
+    var ts = parseEntryTimestamp(raw.time);
+    var upd = Number(raw.updatedAt);
+    if (isNaN(upd) || upd <= 0) upd = ts;
+
+    var rec = {
+      id: id,
+      type: rtype,
+      time: ts,
+      updatedAt: Math.round(upd),
+      notes: String(raw.notes || '').trim()
+    };
+
+    if (rtype === 'vaccine') {
+      rec.name = String(raw.name || '').trim();
+      rec.dose = String(raw.dose || '1');
+      if (raw.nextDate) rec.nextDate = String(raw.nextDate).trim();
+    } else if (rtype === 'visit') {
+      rec.title = String(raw.title || '').trim();
+      var vw = parseDecimal(raw.weightKg);
+      if (!isNaN(vw) && vw > 0 && vw < 50) rec.weightKg = Math.round(vw * 1000) / 1000;
+      var vh = parseDecimal(raw.heightCm);
+      if (!isNaN(vh) && vh > 0 && vh < 180) rec.heightCm = Math.round(vh * 10) / 10;
+      var vhd = parseDecimal(raw.headCm);
+      if (!isNaN(vhd) && vhd > 10 && vhd < 80) rec.headCm = Math.round(vhd * 10) / 10;
+    } else if (rtype === 'med') {
+      rec.name = String(raw.name || '').trim();
+      rec.dose = String(raw.dose || '').trim();
+    } else if (rtype === 'fever') {
+      var tc = parseDecimal(raw.tempC);
+      if (!isNaN(tc) && tc >= 34 && tc <= 43) rec.tempC = Math.round(tc * 10) / 10;
+    } else if (rtype === 'reminder') {
+      rec.title = String(raw.title || '').trim();
+      rec.location = String(raw.location || '').trim();
+      var leadMin = parseInt(raw.remindBeforeMin, 10);
+      rec.remindBeforeMin = (!isNaN(leadMin) && leadMin >= 0) ? leadMin : 1440;
+    }
+
+    return rec;
+  }
+
+  function mergeRemoteHealth(remoteHealth) {
+    if (!remoteHealth || typeof remoteHealth !== 'object') return false;
+    ensureHealthState();
+    var changed = false;
+
+    // 1. Merge medical ID info
+    var rInfo = (remoteHealth.info && typeof remoteHealth.info === 'object') ? remoteHealth.info : null;
+    var locHas = hasHealthInfoContent(state.health.info);
+    var remHas = hasHealthInfoContent(rInfo);
+    var locUpd = Number(state.health.infoUpdatedAt) || (locHas ? 1 : 0);
+    var remUpd = Number(remoteHealth.infoUpdatedAt) || (remHas ? 1 : 0);
+    if (remHas && (remUpd > locUpd || !locHas)) {
+      state.health.info = {
+        bloodType: String(rInfo.bloodType || ''),
+        amka: String(rInfo.amka || ''),
+        doctorName: String(rInfo.doctorName || ''),
+        doctorPhone: String(rInfo.doctorPhone || ''),
+        allergies: String(rInfo.allergies || ''),
+        notes: String(rInfo.notes || '')
+      };
+      state.health.infoUpdatedAt = remUpd;
+      changed = true;
+    }
+
+    // 2. Merge deletedIds
+    var rDelMap = (remoteHealth.deletedIds && typeof remoteHealth.deletedIds === 'object') ? remoteHealth.deletedIds : {};
+    var mergedDel = {};
+    var k;
+    for (k in state.health.deletedIds) {
+      if (Object.prototype.hasOwnProperty.call(state.health.deletedIds, k)) {
+        mergedDel[k] = Number(state.health.deletedIds[k]) || 0;
+      }
+    }
+    for (k in rDelMap) {
+      if (Object.prototype.hasOwnProperty.call(rDelMap, k)) {
+        var rv = Number(rDelMap[k]) || 0;
+        if (rv > (mergedDel[k] || 0)) {
+          mergedDel[k] = rv;
+          changed = true;
+        }
+      }
+    }
+
+    // 3. Merge records by id
+    var locMap = {};
+    for (var i = 0; i < state.health.records.length; i++) {
+      var lr = state.health.records[i];
+      if (lr && lr.id) locMap[lr.id] = lr;
+    }
+    var remMap = {};
+    var rArr = Array.isArray(remoteHealth.records) ? remoteHealth.records : [];
+    var rUsed = {};
+    for (var j = 0; j < rArr.length; j++) {
+      var nr = normalizeHealthRecord(rArr[j], rUsed);
+      if (nr && nr.id) remMap[nr.id] = nr;
+    }
+
+    var allKeys = {};
+    for (k in locMap) { if (Object.prototype.hasOwnProperty.call(locMap, k)) allKeys[k] = true; }
+    for (k in remMap) { if (Object.prototype.hasOwnProperty.call(remMap, k)) allKeys[k] = true; }
+
+    var merged = [];
+    for (k in allKeys) {
+      var lItem = locMap[k] || null;
+      var rItem = remMap[k] || null;
+      var lU = lItem ? (Number(lItem.updatedAt) || Number(lItem.time) || 1) : 0;
+      var rU = rItem ? (Number(rItem.updatedAt) || Number(rItem.time) || 1) : 0;
+      var dTs = mergedDel[k] || 0;
+      var win = null;
+      var wU = 0;
+      if (lItem && rItem) {
+        if (rU > lU) { win = rItem; wU = rU; changed = true; }
+        else { win = lItem; wU = lU; }
+      } else if (rItem) { win = rItem; wU = rU; changed = true; }
+      else if (lItem) { win = lItem; wU = lU; }
+      if (!win) continue;
+      if (dTs >= wU) {
+        if (lItem) changed = true;
+        continue;
+      }
+      merged.push(win);
+    }
+
+    state.health.deletedIds = mergedDel;
+    if (changed) state.health.records = merged;
+    return changed;
+  }
+
+  function getHealthDoseLabel(code) {
+    if (code === '1') return t('hb_dose_1');
+    if (code === '2') return t('hb_dose_2');
+    if (code === '3') return t('hb_dose_3');
+    if (code === 'booster') return t('hb_dose_booster');
+    return code || '';
+  }
+
+  function buildDoctorHealthFields() {
+    ensureHealthState();
+    var inf = state.health.info;
+    var out = [];
+    if (inf.bloodType) out.push({ label: t('hb_blood_lbl'), value: inf.bloodType });
+    if (inf.amka) out.push({ label: t('hb_amka_lbl'), value: inf.amka });
+    if (inf.doctorName) out.push({ label: t('hb_doc_name_lbl'), value: inf.doctorName });
+    if (inf.doctorPhone) out.push({ label: t('hb_doc_phone_lbl'), value: inf.doctorPhone });
+    if (inf.allergies) out.push({ label: t('hb_allergies_lbl'), value: inf.allergies });
+    if (inf.notes) out.push({ label: t('hb_med_notes_lbl'), value: inf.notes });
+    return out;
+  }
+
+  function buildDoctorHealthRows(cutoff) {
+    ensureHealthState();
+    var sorted = state.health.records.slice().sort(function (a, b) { return b.time - a.time; });
+    var rows = [];
+    for (var i = 0; i < sorted.length; i++) {
+      var r = sorted[i];
+      // Always include all vaccines in doctor reports; filter visits/meds/fever by period
+      if (r.type !== 'vaccine' && cutoff > 0 && Number(r.time) < cutoff) continue;
+      var dateStr = (r.type === 'med' || r.type === 'fever' || r.type === 'reminder')
+        ? (formatShortDate(r.time) + ' ' + formatTime(r.time))
+        : formatShortDate(r.time);
+      var cat = '';
+      var det = [];
+      if (r.type === 'vaccine') {
+        cat = t('hb_cat_vaccine');
+        if (r.name) det.push(r.name);
+        if (r.dose) det.push(getHealthDoseLabel(r.dose));
+        if (r.nextDate) det.push(t('hb_next_dose_badge') + formatDobDisplay(r.nextDate));
+      } else if (r.type === 'visit') {
+        cat = t('hb_cat_visit');
+        if (r.title) det.push(r.title);
+        if (r.weightKg) det.push(formatWeightKg(r.weightKg) + ' kg');
+        if (r.heightCm) det.push(r.heightCm + ' cm');
+        if (r.headCm) det.push(t('hb_head_short') + r.headCm + ' cm');
+      } else if (r.type === 'med') {
+        cat = t('hb_cat_med');
+        if (r.name) det.push(r.name);
+        if (r.dose) det.push(r.dose);
+      } else if (r.type === 'fever') {
+        cat = t('hb_cat_fever');
+        if (typeof r.tempC === 'number') det.push(formatDecimalLocale(r.tempC, 1) + ' °C');
+      } else if (r.type === 'reminder') {
+        cat = t('hb_cat_reminder');
+        if (r.title) det.push(r.title);
+        if (r.location) det.push(r.location);
+      }
+      rows.push([dateStr, cat, det.join(' • '), r.notes || '']);
+    }
+    return rows;
+  }
+
+  function renderHealthInfoCard() {
+    ensureHealthState();
+    var inf = state.health.info;
+    var summaryEl = document.getElementById('healthInfoSummary');
+    var formEl = document.getElementById('healthInfoForm');
+    var toggleBtn = document.getElementById('toggleHealthInfoBtn');
+    if (!summaryEl || !formEl) return;
+
+    if (toggleBtn) {
+      toggleBtn.textContent = healthInfoEditing ? t('hb_close_edit_btn') : t('hb_edit_btn');
+    }
+
+    if (healthInfoEditing) {
+      summaryEl.classList.add('hidden');
+      formEl.classList.remove('hidden');
+      document.getElementById('hbBloodType').value = inf.bloodType || '';
+      document.getElementById('hbAmka').value = inf.amka || '';
+      document.getElementById('hbDoctorName').value = inf.doctorName || '';
+      document.getElementById('hbDoctorPhone').value = inf.doctorPhone || '';
+      document.getElementById('hbAllergies').value = inf.allergies || '';
+      document.getElementById('hbMedNotes').value = inf.notes || '';
+      return;
+    }
+
+    formEl.classList.add('hidden');
+    summaryEl.classList.remove('hidden');
+
+    if (!hasHealthInfoContent(inf)) {
+      summaryEl.innerHTML = '<div class="hint" style="margin:0; font-size:13px;">' + escapeHtml(t('hb_summary_empty')) + '</div>';
+      return;
+    }
+
+    var html = '<div class="health-summary-grid">';
+    if (inf.bloodType) {
+      html += '<div class="health-summary-item"><div class="hs-lbl">' + escapeHtml(t('hb_blood_lbl')) + '</div><div class="hs-val">' + escapeHtml(inf.bloodType) + '</div></div>';
+    }
+    if (inf.amka) {
+      html += '<div class="health-summary-item"><div class="hs-lbl">' + escapeHtml(t('hb_amka_lbl')) + '</div><div class="hs-val">' + escapeHtml(inf.amka) + '</div></div>';
+    }
+    if (inf.doctorName || inf.doctorPhone) {
+      html += '<div class="health-summary-item"><div class="hs-lbl">' + escapeHtml(t('hb_doc_name_lbl')) + '</div><div class="hs-val">' + escapeHtml(inf.doctorName || '—') + '</div>';
+      if (inf.doctorPhone) {
+        var cleanTel = String(inf.doctorPhone).replace(/[^0-9+*#]/g, '');
+        html += '<a class="call-link" href="tel:' + escapeHtml(cleanTel) + '">' + escapeHtml(t('hb_call_doctor')) + ': ' + escapeHtml(inf.doctorPhone) + '</a>';
+      }
+      html += '</div>';
+    }
+    if (inf.allergies) {
+      html += '<div class="health-summary-item"><div class="hs-lbl">' + escapeHtml(t('hb_allergies_lbl')) + '</div><div class="hs-val">' + escapeHtml(inf.allergies) + '</div></div>';
+    }
+    html += '</div>';
+    if (inf.notes) {
+      html += '<div class="entry-comment" style="margin-top:8px;">' + escapeHtml(inf.notes) + '</div>';
+    }
+    summaryEl.innerHTML = html;
+  }
+
+  window.toggleHealthInfoEdit = function () {
+    healthInfoEditing = !healthInfoEditing;
+    renderHealthInfoCard();
+  };
+
+  window.saveHealthInfo = function () {
+    ensureHealthState();
+    state.health.info = {
+      bloodType: document.getElementById('hbBloodType').value.trim(),
+      amka: document.getElementById('hbAmka').value.trim(),
+      doctorName: document.getElementById('hbDoctorName').value.trim(),
+      doctorPhone: document.getElementById('hbDoctorPhone').value.trim(),
+      allergies: document.getElementById('hbAllergies').value.trim(),
+      notes: document.getElementById('hbMedNotes').value.trim()
+    };
+    state.health.infoUpdatedAt = Date.now();
+    healthInfoEditing = false;
+    safeSave();
+    renderHealthInfoCard();
+    showToast(t('hb_toast_info_saved'));
+    scheduleWifiAutoSync();
+  };
+
+  window.setHealthFilter = function (filter) {
+    currentHealthFilter = filter;
+    var pills = document.querySelectorAll('[data-hfilter]');
+    for (var i = 0; i < pills.length; i++) {
+      if (pills[i].getAttribute('data-hfilter') === filter) pills[i].classList.add('active');
+      else pills[i].classList.remove('active');
+    }
+    renderHealthList();
+  };
+
+  function renderHealthList() {
+    ensureHealthState();
+    var inlineListEl = document.getElementById('healthList');
+    var tabListEl = document.getElementById('healthHistoryList');
+    if (!inlineListEl && !tabListEl) return;
+
+    var sorted = state.health.records.slice().sort(function (a, b) {
+      return b.time - a.time;
+    });
+
+    var filtered = sorted.filter(function (r) {
+      return currentHealthFilter === 'all' || r.type === currentHealthFilter;
+    });
+
+    if (filtered.length === 0) {
+      var emptyHtml = '<div class="empty-state">' + escapeHtml(t('hb_empty_list')) + '</div>';
+      if (inlineListEl) inlineListEl.innerHTML = emptyHtml;
+      if (tabListEl) tabListEl.innerHTML = emptyHtml;
+      return;
+    }
+
+    var htmlInline = '';
+    var htmlGrouped = '';
+    var lastDayKey = '';
+    for (var i = 0; i < filtered.length; i++) {
+      var item = filtered[i];
+      var itemTime = Number(item.time);
+      if (isNaN(itemTime) || itemTime <= 0) itemTime = Date.now();
+      var dObj = new Date(itemTime);
+      var dayKey = dObj.getFullYear() + '-' + dObj.getMonth() + '-' + dObj.getDate();
+      if (dayKey !== lastDayKey) {
+        htmlGrouped += '<div class="date-header">' + escapeHtml(formatDateHeading(itemTime)) + '</div>';
+        lastDayKey = dayKey;
+      }
+      var iconSvg = '';
+      var title = '';
+      var metaParts = [];
+      var badge = '';
+      var badgeAlert = false;
+      var timeLabel = (item.type === 'med' || item.type === 'fever' || item.type === 'reminder')
+        ? (formatShortDate(item.time) + ' • ' + formatTime(item.time))
+        : formatShortDate(item.time);
+
+      if (item.type === 'vaccine') {
+        iconSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 2l4 4"></path><path d="M19 9L8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5"></path><path d="M5 19l-3 3"></path></svg>';
+        title = item.name || t('hb_cat_vaccine');
+        if (item.dose) metaParts.push(getHealthDoseLabel(item.dose));
+        if (item.nextDate) badge = t('hb_next_dose_badge') + formatDobDisplay(item.nextDate);
+      } else if (item.type === 'visit') {
+        iconSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"></path><path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"></path><circle cx="20" cy="10" r="2"></circle></svg>';
+        title = item.title || t('hb_cat_visit');
+        if (item.weightKg) metaParts.push(formatWeightKg(item.weightKg) + ' kg');
+        if (item.heightCm) metaParts.push(item.heightCm + ' cm');
+        if (item.headCm) metaParts.push(t('hb_head_short') + item.headCm + ' cm');
+      } else if (item.type === 'med') {
+        iconSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.5 20.5L3.5 13.5a4.95 4.95 0 1 1 7-7l7 7a4.95 4.95 0 1 1-7 7z"></path><line x1="8.5" y1="8.5" x2="15.5" y2="15.5"></line></svg>';
+        title = item.name || t('hb_cat_med');
+        if (item.dose) metaParts.push(item.dose);
+      } else if (item.type === 'fever') {
+        iconSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"></path></svg>';
+        var tc = parseDecimal(item.tempC);
+        title = t('hb_cat_fever') + (!isNaN(tc) ? (' • ' + formatDecimalLocale(tc, 1) + ' °C') : '');
+        if (!isNaN(tc) && tc >= 38.0) {
+          badge = t('hb_high_fever');
+          badgeAlert = true;
+        }
+      } else if (item.type === 'reminder') {
+        iconSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>';
+        title = item.title || t('hb_cat_reminder');
+        if (item.location) metaParts.push(item.location);
+        if (Number(item.time) > Date.now()) {
+          var leadLbl = getReminderLeadLabel(item.remindBeforeMin);
+          badge = (Number(item.remindBeforeMin) > 0)
+            ? (t('hb_notify_badge_prefix') + leadLbl)
+            : leadLbl;
+        } else {
+          badge = t('hb_past_visit_badge');
+        }
+      }
+
+      var safeId = String(item.id || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+      var cardHtml = '<div class="entry-item" onclick="editHealthRecord(\'' + safeId + '\')">';
+      cardHtml += '<div class="entry-dot ' + item.type + '">' + iconSvg + '</div>';
+      cardHtml += '<div class="entry-body">';
+      cardHtml += '<div class="entry-top">';
+      cardHtml += '<div class="entry-title">' + escapeHtml(title) + '</div>';
+      cardHtml += '<div class="entry-time">' + escapeHtml(timeLabel) + '</div>';
+      cardHtml += '</div>';
+      if (metaParts.length > 0) {
+        cardHtml += '<div class="entry-meta">' + escapeHtml(metaParts.join(' • ')) + '</div>';
+      }
+      if (badge) {
+        cardHtml += '<div class="entry-badge' + (badgeAlert ? ' alert' : '') + '">' + escapeHtml(badge) + '</div>';
+      }
+      if (item.notes) {
+        cardHtml += '<div class="entry-comment">' + escapeHtml(item.notes) + '</div>';
+      }
+      if (item.type === 'reminder') {
+        cardHtml += '<div class="entry-inline-actions">';
+        cardHtml += '<button type="button" class="mini-cal-btn" onclick="event.stopPropagation(); addReminderToCalendarById(\'' + safeId + '\')">' + escapeHtml(t('hb_btn_add_calendar')) + '</button>';
+        cardHtml += '</div>';
+      }
+      cardHtml += '</div></div>';
+      htmlInline += cardHtml;
+      htmlGrouped += cardHtml;
+    }
+
+    if (inlineListEl) inlineListEl.innerHTML = htmlInline;
+    if (tabListEl) tabListEl.innerHTML = htmlGrouped;
+  }
+
+  function renderHealthOnlyStats() {
+    ensureHealthState();
+    var vacEl = document.getElementById('statHbVaccines');
+    var visEl = document.getElementById('statHbVisits');
+    var wEl = document.getElementById('statHbWeight');
+    if (!vacEl || !visEl || !wEl) return;
+
+    var vacCount = 0;
+    var visCount = 0;
+    var latestKg = NaN;
+    var latestWeightTime = -1;
+
+    for (var i = 0; i < state.health.records.length; i++) {
+      var r = state.health.records[i];
+      if (!r) continue;
+      if (r.type === 'vaccine') vacCount++;
+      else if (r.type === 'visit') {
+        visCount++;
+        var vw = parseDecimal(r.weightKg);
+        if (!isNaN(vw) && vw > 0 && Number(r.time) >= latestWeightTime) {
+          latestKg = vw;
+          latestWeightTime = Number(r.time) || 0;
+        }
+      }
+    }
+    for (var j = 0; j < state.entries.length; j++) {
+      var e = state.entries[j];
+      if (e && e.type === 'weight') {
+        var ew = parseDecimal(e.kg);
+        if (!isNaN(ew) && ew > 0 && Number(e.time) >= latestWeightTime) {
+          latestKg = ew;
+          latestWeightTime = Number(e.time) || 0;
+        }
+      }
+    }
+
+    vacEl.textContent = vacCount;
+    visEl.textContent = visCount;
+    if (!isNaN(latestKg) && latestKg > 0) {
+      wEl.textContent = formatWeightKg(latestKg) + ' kg';
+    } else if (state.profile && state.profile.birthWeight) {
+      var bw = parseDecimal(state.profile.birthWeight);
+      wEl.textContent = (!isNaN(bw) && bw > 0) ? (formatWeightKg(bw) + ' kg') : '—';
+    } else {
+      wEl.textContent = '—';
+    }
+  }
+
+  function getReminderLeadLabel(mins) {
+    var m = parseInt(mins, 10);
+    if (m === 60) return t('hb_lead_1h');
+    if (m === 120) return t('hb_lead_2h');
+    if (m === 1440) return t('hb_lead_1d');
+    if (m === 2880) return t('hb_lead_2d');
+    return t('hb_lead_none');
+  }
+
+  function formatCountdownBadge(targetMs) {
+    var now = Date.now();
+    var diffMs = targetMs - now;
+    if (diffMs <= 0) return t('hb_in_today');
+    var today = new Date(now);
+    var target = new Date(targetMs);
+    var startToday = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+    var startTarget = new Date(target.getFullYear(), target.getMonth(), target.getDate()).getTime();
+    var dayDiff = Math.round((startTarget - startToday) / 86400000);
+    if (dayDiff === 0) {
+      var hrs = Math.max(1, Math.round(diffMs / 3600000));
+      return hrs < 12 ? t('hb_in_hours_fmt')(hrs) : t('hb_in_today');
+    }
+    if (dayDiff === 1) return t('hb_in_tomorrow');
+    return t('hb_in_days_fmt')(dayDiff);
+  }
+
+  function renderUpcomingVisitCard() {
+    ensureHealthState();
+    var card = document.getElementById('upcomingVisitCard');
+    if (!card) return;
+    var now = Date.now();
+    var upcoming = state.health.records
+      .filter(function (r) { return r.type === 'reminder' && Number(r.time) > now; })
+      .sort(function (a, b) { return a.time - b.time; });
+
+    if (upcoming.length === 0) {
+      card.classList.add('hidden');
+      card.innerHTML = '';
+      return;
+    }
+
+    var next = upcoming[0];
+    var safeId = String(next.id || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    var meta = [formatShortDate(next.time) + ' • ' + formatTime(next.time)];
+    if (next.location) meta.push(next.location);
+    if (Number(next.remindBeforeMin) > 0) {
+      meta.push(t('hb_notify_badge_prefix') + getReminderLeadLabel(next.remindBeforeMin));
+    }
+
+    var html = '<div class="upcoming-visit-top">';
+    html += '<div class="card-title" style="margin:0; color:var(--primary);">' + escapeHtml(t('hb_upcoming_title')) + '</div>';
+    html += '<span class="upcoming-visit-pill">' + escapeHtml(formatCountdownBadge(next.time)) + '</span>';
+    html += '</div>';
+    html += '<div class="upcoming-visit-title">' + escapeHtml(next.title || t('hb_cat_reminder')) + '</div>';
+    html += '<div class="upcoming-visit-meta">' + escapeHtml(meta.join(' • ')) + '</div>';
+    if (next.notes) {
+      html += '<div class="entry-comment" style="margin-top:8px; background:var(--card);">' + escapeHtml(next.notes) + '</div>';
+    }
+    html += '<div class="upcoming-visit-actions">';
+    html += '<button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="addReminderToCalendarById(\'' + safeId + '\')">' + escapeHtml(t('hb_btn_add_calendar')) + '</button>';
+    html += '<button type="button" class="btn btn-secondary btn-sm" onclick="editHealthRecord(\'' + safeId + '\')">' + escapeHtml(t('hb_edit_btn')) + '</button>';
+    html += '</div>';
+
+    card.innerHTML = html;
+    card.classList.remove('hidden');
+  }
+
+  function renderHealth() {
+    renderHealthInfoCard();
+    renderHealthOnlyStats();
+    renderUpcomingVisitCard();
+    renderHealthList();
+  }
+
+  function formatIcsUtc(ts) {
+    var d = new Date(ts);
+    return d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate()) +
+      'T' + pad(d.getUTCHours()) + pad(d.getUTCMinutes()) + pad(d.getUTCSeconds()) + 'Z';
+  }
+
+  function escapeIcsText(str) {
+    return String(str || '')
+      .replace(/\\/g, '\\\\')
+      .replace(/\n/g, '\\n')
+      .replace(/,/g, '\\,')
+      .replace(/;/g, '\\;');
+  }
+
+  function exportToCalendar(title, notes, location, startMs, remindBeforeMin) {
+    var babyName = (state.profile && state.profile.name) ? state.profile.name.trim() : '';
+    var fullTitle = babyName ? (title + ' (' + babyName + ')') : title;
+    var endMs = startMs + 30 * 60000;
+
+    try {
+      if (window.AndroidBridge && typeof window.AndroidBridge.addCalendarEvent === 'function') {
+        window.AndroidBridge.addCalendarEvent(fullTitle, notes || '', location || '', Math.floor(startMs), Math.floor(endMs));
+        return;
+      }
+    } catch (e) {}
+
+    // Browser fallback: download a standard .ics calendar file
+    try {
+      var icsLines = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//ImerologioMorou//BabyDiary//EN',
+        'BEGIN:VEVENT',
+        'UID:' + makeId() + '@imerologiomorou',
+        'DTSTAMP:' + formatIcsUtc(Date.now()),
+        'DTSTART:' + formatIcsUtc(startMs),
+        'DTEND:' + formatIcsUtc(endMs),
+        'SUMMARY:' + escapeIcsText(fullTitle)
+      ];
+      if (location) icsLines.push('LOCATION:' + escapeIcsText(location));
+      if (notes) icsLines.push('DESCRIPTION:' + escapeIcsText(notes));
+      var lead = parseInt(remindBeforeMin, 10);
+      if (!isNaN(lead) && lead > 0) {
+        icsLines.push('BEGIN:VALARM');
+        icsLines.push('ACTION:DISPLAY');
+        icsLines.push('TRIGGER:-PT' + lead + 'M');
+        icsLines.push('DESCRIPTION:' + escapeIcsText(fullTitle));
+        icsLines.push('END:VALARM');
+      }
+      icsLines.push('END:VEVENT');
+      icsLines.push('END:VCALENDAR');
+
+      var blob = new Blob([icsLines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'doctor_visit_' + toInputDate(startMs) + '.ics';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      showToast(t('hb_toast_cal_ics'));
+    } catch (e) {}
+  }
+
+  window.addReminderToCalendarById = function (id) {
+    ensureHealthState();
+    for (var i = 0; i < state.health.records.length; i++) {
+      var r = state.health.records[i];
+      if (r && r.id === id && r.type === 'reminder') {
+        exportToCalendar(r.title || t('hb_cat_reminder'), r.notes || '', r.location || '', Number(r.time) || Date.now(), r.remindBeforeMin);
+        return;
+      }
+    }
+  };
+
+  window.addCurrentModalReminderToCalendar = function () {
+    var ts = parseInputDateTime(document.getElementById('healthDateTime').value);
+    var title = document.getElementById('hbReminderTitle').value.trim() || t('hb_cat_reminder');
+    var loc = document.getElementById('hbReminderLocation').value.trim();
+    var notes = document.getElementById('hbRecordNotes').value.trim();
+    var lead = parseInt(document.getElementById('hbReminderLead').value, 10);
+    exportToCalendar(title, notes, loc, ts, isNaN(lead) ? 1440 : lead);
+  };
+
+  function syncNativeVisitReminders(requestPermission) {
+    ensureHealthState();
+    if (!window.AndroidBridge || typeof window.AndroidBridge.syncVisitReminders !== 'function') return;
+    var now = Date.now();
+    var payload = [];
+    var babyName = (state.profile && state.profile.name) ? state.profile.name.trim() : '';
+
+    for (var i = 0; i < state.health.records.length; i++) {
+      var r = state.health.records[i];
+      if (!r || r.type !== 'reminder') continue;
+      var leadMin = parseInt(r.remindBeforeMin, 10);
+      if (isNaN(leadMin) || leadMin <= 0) continue;
+      var visitMs = Number(r.time) || 0;
+      var triggerAtMs = visitMs - (leadMin * 60000);
+      if (triggerAtMs <= now) continue;
+
+      var notifTitle = t('hb_notif_title_prefix') + (r.title || t('hb_cat_reminder'));
+      var bodyParts = [];
+      if (babyName) bodyParts.push(babyName);
+      bodyParts.push(formatShortDate(visitMs) + ' ' + formatTime(visitMs));
+      if (r.location) bodyParts.push(r.location);
+      if (r.notes) bodyParts.push(r.notes);
+
+      payload.push({
+        id: r.id,
+        triggerAtMs: Math.floor(triggerAtMs),
+        title: notifTitle,
+        body: bodyParts.join(' • ')
+      });
+    }
+
+    try {
+      window.AndroidBridge.syncVisitReminders(JSON.stringify(payload), !!requestPermission);
+    } catch (e) {}
+  }
+
+  function populateHealthChips(containerId, chipsArr, inputId) {
+    var box = document.getElementById(containerId);
+    if (!box || !Array.isArray(chipsArr)) return;
+    var html = '';
+    for (var i = 0; i < chipsArr.length; i++) {
+      var safeVal = String(chipsArr[i]).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+      html += '<button type="button" class="chip" onclick="setHealthInputVal(\'' + inputId + '\', \'' + safeVal + '\')">' + escapeHtml(chipsArr[i]) + '</button>';
+    }
+    box.innerHTML = html;
+  }
+
+  window.setHealthInputVal = function (inputId, val) {
+    var el = document.getElementById(inputId);
+    if (el) el.value = val;
+  };
+
+  window.selectHealthDose = function (dose) {
+    selectedHealthDose = dose;
+    var btns = document.querySelectorAll('[data-hdose]');
+    for (var i = 0; i < btns.length; i++) {
+      if (btns[i].getAttribute('data-hdose') === dose) btns[i].classList.add('active');
+      else btns[i].classList.remove('active');
+    }
+  };
+
+  window.openHealthModal = function (type, existing) {
+    healthModalType = type;
+    editingHealthId = existing ? existing.id : null;
+
+    document.getElementById('healthDateOnlyField').classList.add('hidden');
+    document.getElementById('healthDateTimeField').classList.add('hidden');
+    document.getElementById('hbVaccineFields').classList.add('hidden');
+    document.getElementById('hbVisitFields').classList.add('hidden');
+    document.getElementById('hbMedFields').classList.add('hidden');
+    document.getElementById('hbFeverFields').classList.add('hidden');
+    document.getElementById('hbReminderFields').classList.add('hidden');
+    document.getElementById('hbDeleteConfirmBox').classList.remove('open');
+
+    var delBtn = document.getElementById('hbDeleteToggleBtn');
+    if (existing) delBtn.classList.remove('hidden');
+    else delBtn.classList.add('hidden');
+
+    var titleMap = {
+      vaccine: existing ? t('hb_modal_edit_vaccine') : t('hb_modal_new_vaccine'),
+      visit: existing ? t('hb_modal_edit_visit') : t('hb_modal_new_visit'),
+      med: existing ? t('hb_modal_edit_med') : t('hb_modal_new_med'),
+      fever: existing ? t('hb_modal_edit_fever') : t('hb_modal_new_fever'),
+      reminder: existing ? t('hb_modal_edit_reminder') : t('hb_modal_new_reminder')
+    };
+    document.getElementById('healthModalTitle').textContent = titleMap[type] || t('nav_health');
+
+    var ts = existing ? existing.time : Date.now();
+    document.getElementById('hbRecordNotes').value = existing ? (existing.notes || '') : '';
+
+    if (type === 'vaccine') {
+      document.getElementById('healthDateOnlyField').classList.remove('hidden');
+      document.getElementById('hbVaccineFields').classList.remove('hidden');
+      document.getElementById('healthDate').value = toInputDate(ts);
+      document.getElementById('hbVaccineName').value = existing ? (existing.name || '') : '';
+      document.getElementById('hbNextDoseDate').value = (existing && existing.nextDate) ? existing.nextDate : '';
+      selectHealthDose(existing ? (existing.dose || '1') : '1');
+      populateHealthChips('hbVaccineChips', t('hb_vac_chips'), 'hbVaccineName');
+    } else if (type === 'visit') {
+      document.getElementById('healthDateOnlyField').classList.remove('hidden');
+      document.getElementById('hbVisitFields').classList.remove('hidden');
+      document.getElementById('healthDate').value = toInputDate(ts);
+      document.getElementById('hbVisitTitle').value = existing ? (existing.title || '') : '';
+      document.getElementById('hbVisitWeight').value = (existing && existing.weightKg) ? existing.weightKg : '';
+      document.getElementById('hbVisitHeight').value = (existing && existing.heightCm) ? existing.heightCm : '';
+      document.getElementById('hbVisitHead').value = (existing && existing.headCm) ? existing.headCm : '';
+      populateHealthChips('hbVisitChips', t('hb_visit_chips'), 'hbVisitTitle');
+    } else if (type === 'med') {
+      document.getElementById('healthDateTimeField').classList.remove('hidden');
+      document.getElementById('hbMedFields').classList.remove('hidden');
+      document.getElementById('healthDateTime').value = toInputDateTime(ts);
+      document.getElementById('hbMedName').value = existing ? (existing.name || '') : '';
+      document.getElementById('hbMedDose').value = existing ? (existing.dose || '') : '';
+      populateHealthChips('hbMedChips', t('hb_med_chips'), 'hbMedName');
+    } else if (type === 'fever') {
+      document.getElementById('healthDateTimeField').classList.remove('hidden');
+      document.getElementById('hbFeverFields').classList.remove('hidden');
+      document.getElementById('healthDateTime').value = toInputDateTime(ts);
+      document.getElementById('hbTempC').value = (existing && typeof existing.tempC === 'number') ? existing.tempC : '';
+    } else if (type === 'reminder') {
+      document.getElementById('healthDateTimeField').classList.remove('hidden');
+      document.getElementById('hbReminderFields').classList.remove('hidden');
+      var defaultTs = ts;
+      if (!existing) {
+        var tmrw = new Date();
+        tmrw.setDate(tmrw.getDate() + 1);
+        tmrw.setHours(10, 0, 0, 0);
+        defaultTs = tmrw.getTime();
+      }
+      document.getElementById('healthDateTime').value = toInputDateTime(defaultTs);
+      document.getElementById('hbReminderTitle').value = existing ? (existing.title || '') : '';
+      var defaultDoc = (state.health && state.health.info && state.health.info.doctorName) ? state.health.info.doctorName : '';
+      document.getElementById('hbReminderLocation').value = existing ? (existing.location || '') : defaultDoc;
+      var leadVal = (existing && existing.remindBeforeMin !== undefined) ? String(existing.remindBeforeMin) : '1440';
+      document.getElementById('hbReminderLead').value = leadVal;
+      populateHealthChips('hbReminderChips', t('hb_rem_chips'), 'hbReminderTitle');
+    }
+
+    document.getElementById('healthModal').classList.add('open');
+  };
+
+  window.closeHealthModal = function () {
+    document.getElementById('healthModal').classList.remove('open');
+    editingHealthId = null;
+  };
+
+  window.editHealthRecord = function (id) {
+    ensureHealthState();
+    for (var i = 0; i < state.health.records.length; i++) {
+      if (state.health.records[i].id === id) {
+        openHealthModal(state.health.records[i].type, state.health.records[i]);
+        return;
+      }
+    }
+  };
+
+  window.saveHealthRecord = function () {
+    ensureHealthState();
+    var isDateOnly = (healthModalType === 'vaccine' || healthModalType === 'visit');
+    var ts = isDateOnly
+      ? parseInputDate(document.getElementById('healthDate').value)
+      : parseInputDateTime(document.getElementById('healthDateTime').value);
+
+    var rec = {
+      id: editingHealthId || makeId(),
+      type: healthModalType,
+      time: ts,
+      updatedAt: Date.now(),
+      notes: document.getElementById('hbRecordNotes').value.trim()
+    };
+
+    if (healthModalType === 'vaccine') {
+      var vName = document.getElementById('hbVaccineName').value.trim();
+      if (!vName) {
+        showToast(t('hb_toast_need_vac'));
+        return;
+      }
+      rec.name = vName;
+      rec.dose = selectedHealthDose || '1';
+      var nd = document.getElementById('hbNextDoseDate').value;
+      if (nd) rec.nextDate = nd;
+    } else if (healthModalType === 'visit') {
+      rec.title = document.getElementById('hbVisitTitle').value.trim() || t('hb_cat_visit');
+      var vw = parseDecimal(document.getElementById('hbVisitWeight').value);
+      if (!isNaN(vw) && vw > 0 && vw < 50) rec.weightKg = Math.round(vw * 1000) / 1000;
+      var vh = parseDecimal(document.getElementById('hbVisitHeight').value);
+      if (!isNaN(vh) && vh > 0 && vh < 180) rec.heightCm = Math.round(vh * 10) / 10;
+      var vhd = parseDecimal(document.getElementById('hbVisitHead').value);
+      if (!isNaN(vhd) && vhd > 10 && vhd < 80) rec.headCm = Math.round(vhd * 10) / 10;
+    } else if (healthModalType === 'med') {
+      var mName = document.getElementById('hbMedName').value.trim();
+      if (!mName) {
+        showToast(t('hb_toast_need_med'));
+        return;
+      }
+      rec.name = mName;
+      rec.dose = document.getElementById('hbMedDose').value.trim();
+    } else if (healthModalType === 'fever') {
+      var tc = parseDecimal(document.getElementById('hbTempC').value);
+      if (isNaN(tc) || tc < 34 || tc > 43) {
+        showToast(t('hb_toast_need_temp'));
+        return;
+      }
+      rec.tempC = Math.round(tc * 10) / 10;
+    } else if (healthModalType === 'reminder') {
+      rec.title = document.getElementById('hbReminderTitle').value.trim() || t('hb_cat_reminder');
+      rec.location = document.getElementById('hbReminderLocation').value.trim();
+      var leadMin = parseInt(document.getElementById('hbReminderLead').value, 10);
+      rec.remindBeforeMin = (!isNaN(leadMin) && leadMin >= 0) ? leadMin : 1440;
+    }
+
+    var savedToast = editingHealthId ? t('toast_entry_updated') : t('toast_entry_saved');
+    if (healthModalType === 'reminder') {
+      var willNotify = rec.remindBeforeMin > 0 && (rec.time - rec.remindBeforeMin * 60000) > Date.now();
+      savedToast = willNotify ? t('hb_toast_rem_saved_notif') : t('hb_toast_rem_saved');
+    }
+
+    if (editingHealthId) {
+      for (var i = 0; i < state.health.records.length; i++) {
+        if (state.health.records[i].id === editingHealthId) {
+          state.health.records[i] = rec;
+          break;
+        }
+      }
+    } else {
+      state.health.records.push(rec);
+    }
+
+    if (state.health.deletedIds[rec.id]) {
+      delete state.health.deletedIds[rec.id];
+    }
+    safeSave();
+    closeHealthModal();
+    renderAll();
+    if (healthModalType === 'reminder') {
+      syncNativeVisitReminders(true);
+    }
+    showToast(savedToast);
+    scheduleWifiAutoSync();
+  };
+
+  window.toggleHealthDeleteConfirm = function (show) {
+    var box = document.getElementById('hbDeleteConfirmBox');
+    if (show) box.classList.add('open');
+    else box.classList.remove('open');
+  };
+
+  window.confirmDeleteHealthRecord = function () {
+    if (!editingHealthId) return;
+    ensureHealthState();
+    state.health.deletedIds[editingHealthId] = Date.now();
+    state.health.records = state.health.records.filter(function (r) { return r.id !== editingHealthId; });
+    safeSave();
+    closeHealthModal();
+    renderAll();
+    syncNativeVisitReminders(false);
+    showToast(t('toast_entry_deleted'));
+    scheduleWifiAutoSync();
+  };
 
   // --- Local Home Wi-Fi Sync (2 Phones, Zero Cloud) ---
   var wifiStatusCache = { running: false, localIp: '', localAddress: '', deviceName: '', peers: [] };
@@ -3856,7 +5716,8 @@
       profile: state.profile,
       profileUpdatedAt: Number(state.profileUpdatedAt) || (hasProfileContent(state.profile) ? 1 : 0),
       entries: state.entries,
-      deletedIds: state.deletedIds || {}
+      deletedIds: state.deletedIds || {},
+      health: state.health
     });
   }
 
@@ -3974,6 +5835,11 @@
       state.onboardingDone = true;
       state.welcomeDismissed = true;
       closeOnboardingModal();
+      changed = true;
+    }
+
+    // 4. Merge Health Booklet (Medical ID + records + tombstones)
+    if (mergeRemoteHealth(remoteObj.health)) {
       changed = true;
     }
 
@@ -4166,6 +6032,7 @@
       safeSave();
       if (changed) {
         renderAll();
+        syncNativeVisitReminders(false);
         if (!payload.initiatedByUs) {
           showToast(t('toast_wifi_received'));
         }
@@ -4214,16 +6081,22 @@
 
   // Init & live tick
   safeLoad();
+  if (state.healthOnlyMode) {
+    currentTab = 'health';
+  }
   renderAll();
   if (shouldShowOnboarding()) {
     openOnboardingModal();
   }
   syncWakeLock();
   syncNativeTimer();
+  syncNativeVisitReminders(false);
   startOrStopNativeWifiSync();
   setInterval(function () {
-    if (state.timer.running) renderTimer();
-    if (currentTab === 'home') renderHome();
+    if (!state.healthOnlyMode) {
+      if (state.timer.running) renderTimer();
+      if (currentTab === 'home') renderHome();
+    }
   }, 1000);
 })();
 </script>

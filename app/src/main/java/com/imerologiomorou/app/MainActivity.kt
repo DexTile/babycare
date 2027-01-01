@@ -11,6 +11,7 @@ import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.CalendarContract
 import android.view.WindowManager
 import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
@@ -47,6 +48,8 @@ class MainActivity : AppCompatActivity() {
     private var askedNotifPermissionThisSession = false
     private var webPageLoaded = false
     private var pendingOpenSaveTimer = false
+    private var pendingOpenTab: String? = null
+    private var pendingRemindersJson: String? = null
     private lateinit var localSyncManager: LocalSyncManager
     @Volatile
     private var wifiSyncEnabled = false
@@ -54,11 +57,17 @@ class MainActivity : AppCompatActivity() {
     private val notifPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
-        val pending = pendingTimerSync
+        val pendingTimer = pendingTimerSync
         pendingTimerSync = null
+        val pendingRem = pendingRemindersJson
+        pendingRemindersJson = null
         if (granted) {
-            val state = pending ?: Pair(false, 0L)
-            sendSyncToService(state.first, state.second)
+            if (pendingTimer != null) {
+                sendSyncToService(pendingTimer.first, pendingTimer.second)
+            }
+            if (pendingRem != null) {
+                VisitReminderReceiver.syncAllReminders(this, pendingRem)
+            }
         }
     }
 
@@ -195,6 +204,11 @@ class MainActivity : AppCompatActivity() {
                     pendingOpenSaveTimer = false
                     triggerSaveTimerFromNotification()
                 }
+                val tabToOpen = pendingOpenTab
+                if (tabToOpen != null) {
+                    pendingOpenTab = null
+                    openWebTab(tabToOpen)
+                }
                 if (wifiSyncEnabled && ::localSyncManager.isInitialized) {
                     val literal = JSONObject.quote(localSyncManager.getStatusJson().toString())
                     webView.evaluateJavascript(
@@ -297,7 +311,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun handleLaunchIntent(intent: Intent?) {
-        if (intent?.getBooleanExtra(TimerForegroundService.EXTRA_OPEN_SAVE_TIMER, false) == true) {
+        if (intent == null) return
+        if (intent.getBooleanExtra(TimerForegroundService.EXTRA_OPEN_SAVE_TIMER, false)) {
             intent.removeExtra(TimerForegroundService.EXTRA_OPEN_SAVE_TIMER)
             TimerForegroundService.pauseForSave()
             refreshNotificationUi()
@@ -306,6 +321,25 @@ class MainActivity : AppCompatActivity() {
             } else {
                 pendingOpenSaveTimer = true
             }
+        }
+        val tab = intent.getStringExtra(VisitReminderReceiver.EXTRA_OPEN_TAB)
+        if (!tab.isNullOrBlank()) {
+            intent.removeExtra(VisitReminderReceiver.EXTRA_OPEN_TAB)
+            if (webPageLoaded) {
+                openWebTab(tab)
+            } else {
+                pendingOpenTab = tab
+            }
+        }
+    }
+
+    private fun openWebTab(tab: String) {
+        val safeTab = JSONObject.quote(tab)
+        runOnUiThread {
+            webView.evaluateJavascript(
+                "if(window.switchTab){window.switchTab($safeTab);}",
+                null
+            )
         }
     }
 
@@ -424,6 +458,25 @@ class MainActivity : AppCompatActivity() {
                     window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                 } else {
                     window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun hideTimerNotification() {
+            runOnUiThread {
+                pendingTimerSync = null
+                window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                try {
+                    if (TimerForegroundService.isServiceActive) {
+                        val intent = Intent(this@MainActivity, TimerForegroundService::class.java).apply {
+                            action = TimerForegroundService.ACTION_HIDE
+                        }
+                        startService(intent)
+                    } else {
+                        stopService(Intent(this@MainActivity, TimerForegroundService::class.java))
+                    }
+                } catch (_: Exception) {
                 }
             }
         }
@@ -621,6 +674,60 @@ class MainActivity : AppCompatActivity() {
                 localSyncManager.getStatusJson().toString()
             } else {
                 "{}"
+            }
+        }
+
+        @JavascriptInterface
+        fun addCalendarEvent(
+            title: String,
+            description: String,
+            location: String,
+            startMs: Long,
+            endMs: Long
+        ) {
+            runOnUiThread {
+                try {
+                    val safeEnd = if (endMs > startMs) endMs else (startMs + 30L * 60L * 1000L)
+                    val calIntent = Intent(Intent.ACTION_INSERT).apply {
+                        data = CalendarContract.Events.CONTENT_URI
+                        putExtra(CalendarContract.Events.TITLE, title)
+                        if (description.isNotBlank()) {
+                            putExtra(CalendarContract.Events.DESCRIPTION, description)
+                        }
+                        if (location.isNotBlank()) {
+                            putExtra(CalendarContract.Events.EVENT_LOCATION, location)
+                        }
+                        putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, startMs)
+                        putExtra(CalendarContract.EXTRA_EVENT_END_TIME, safeEnd)
+                    }
+                    startActivity(calIntent)
+                } catch (e: Exception) {
+                    val msg = if (TimerForegroundService.currentLang == "en") {
+                        "No calendar app found on this device"
+                    } else {
+                        "Δεν βρέθηκε εφαρμογή ημερολογίου στη συσκευή"
+                    }
+                    Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun syncVisitReminders(remindersJson: String, requestPermissionIfNeeded: Boolean) {
+            runOnUiThread {
+                val hasItems = remindersJson.trim().length > 2
+                if (hasItems && requestPermissionIfNeeded && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    val granted = ContextCompat.checkSelfPermission(
+                        this@MainActivity,
+                        Manifest.permission.POST_NOTIFICATIONS
+                    ) == PackageManager.PERMISSION_GRANTED
+                    if (!granted) {
+                        pendingRemindersJson = remindersJson
+                        notifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        return@runOnUiThread
+                    }
+                }
+                VisitReminderReceiver.syncAllReminders(this@MainActivity, remindersJson)
             }
         }
 

@@ -300,39 +300,84 @@ object DoctorReportPdfGenerator {
 
             val emptyText = data.optString("emptyText", "No entries.")
 
-            // --- Weight & Growth History ---
-            drawSectionHeader(data.optString("weightSectionTitle", "WEIGHT & GROWTH"))
-            drawTable(
-                data.optJSONArray("weightHeaders"),
-                data.optJSONArray("weightRows"),
-                floatArrayOf(0.20f, 0.17f, 0.16f, 0.13f, 0.34f),
-                emptyText
-            )
-
-            // --- Daily Summary Table ---
-            drawSectionHeader(data.optString("dailySectionTitle", "DAILY SUMMARY"))
-            drawTable(
-                data.optJSONArray("dailyHeaders"),
-                data.optJSONArray("dailyRows"),
-                floatArrayOf(0.24f, 0.24f, 0.22f, 0.30f),
-                emptyText
-            )
-
-            // --- Detailed Chronological Log ---
-            drawSectionHeader(data.optString("logSectionTitle", "DETAILED LOG"))
-            val logNote = data.optString("logNote", "").trim()
-            if (logNote.isNotEmpty()) {
-                ensureSpace(16f)
-                val noteL = buildLayout(logNote, mutedPaint, CONTENT_WIDTH)
-                drawLayout(canvas!!, noteL, MARGIN_X, y)
-                y += noteL.height + 6f
+            // --- Health Booklet (Medical ID & Records) ---
+            val healthFields = data.optJSONArray("healthFields")
+            val healthRows = data.optJSONArray("healthRows")
+            if ((healthFields != null && healthFields.length() > 0) || (healthRows != null && healthRows.length() > 0)) {
+                drawSectionHeader(data.optString("healthSectionTitle", "HEALTH BOOKLET"))
+                if (healthFields != null && healthFields.length() > 0) {
+                    val hCols = 3
+                    val hCellW = CONTENT_WIDTH / hCols
+                    val hRowsCount = (healthFields.length() + hCols - 1) / hCols
+                    val hBoxH = hRowsCount * 32f + 12f
+                    ensureSpace(hBoxH)
+                    val hc = canvas!!
+                    fillPaint.color = Color.parseColor("#FAF7F5")
+                    hc.drawRoundRect(RectF(MARGIN_X, y, PAGE_WIDTH - MARGIN_X, y + hBoxH), 8f, 8f, fillPaint)
+                    hc.drawRoundRect(RectF(MARGIN_X, y, PAGE_WIDTH - MARGIN_X, y + hBoxH), 8f, 8f, strokePaint)
+                    for (hi in 0 until healthFields.length()) {
+                        val hf = healthFields.optJSONObject(hi) ?: continue
+                        val col = hi % hCols
+                        val row = hi / hCols
+                        val hx = MARGIN_X + col * hCellW + 10f
+                        val htop = y + 8f + row * 32f
+                        val lblL = buildLayout(hf.optString("label", ""), labelPaint, hCellW - 16f)
+                        val valL = buildLayout(hf.optString("value", "—"), valuePaint, hCellW - 16f)
+                        drawLayout(hc, lblL, hx, htop)
+                        drawLayout(hc, valL, hx, htop + 12f)
+                    }
+                    y += hBoxH + 8f
+                }
+                if (healthRows != null && healthRows.length() > 0) {
+                    drawTable(
+                        data.optJSONArray("healthHeaders"),
+                        healthRows,
+                        floatArrayOf(0.18f, 0.16f, 0.38f, 0.28f),
+                        emptyText
+                    )
+                }
             }
-            drawTable(
-                data.optJSONArray("logHeaders"),
-                data.optJSONArray("logRows"),
-                floatArrayOf(0.20f, 0.16f, 0.36f, 0.28f),
-                emptyText
-            )
+
+            val healthOnly = data.optBoolean("healthOnly", false)
+            val weightRows = data.optJSONArray("weightRows")
+
+            // --- Weight & Growth History ---
+            if (!healthOnly || (weightRows != null && weightRows.length() > 0)) {
+                drawSectionHeader(data.optString("weightSectionTitle", "WEIGHT & GROWTH"))
+                drawTable(
+                    data.optJSONArray("weightHeaders"),
+                    weightRows,
+                    floatArrayOf(0.20f, 0.17f, 0.16f, 0.13f, 0.34f),
+                    emptyText
+                )
+            }
+
+            if (!healthOnly) {
+                // --- Daily Summary Table ---
+                drawSectionHeader(data.optString("dailySectionTitle", "DAILY SUMMARY"))
+                drawTable(
+                    data.optJSONArray("dailyHeaders"),
+                    data.optJSONArray("dailyRows"),
+                    floatArrayOf(0.24f, 0.24f, 0.22f, 0.30f),
+                    emptyText
+                )
+
+                // --- Detailed Chronological Log ---
+                drawSectionHeader(data.optString("logSectionTitle", "DETAILED LOG"))
+                val logNote = data.optString("logNote", "").trim()
+                if (logNote.isNotEmpty()) {
+                    ensureSpace(16f)
+                    val noteL = buildLayout(logNote, mutedPaint, CONTENT_WIDTH)
+                    drawLayout(canvas!!, noteL, MARGIN_X, y)
+                    y += noteL.height + 6f
+                }
+                drawTable(
+                    data.optJSONArray("logHeaders"),
+                    data.optJSONArray("logRows"),
+                    floatArrayOf(0.20f, 0.16f, 0.36f, 0.28f),
+                    emptyText
+                )
+            }
 
             finishCurrentPage()
 
