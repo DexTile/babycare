@@ -16,11 +16,12 @@ import androidx.core.app.ServiceCompat
 class TimerForegroundService : Service() {
 
     companion object {
-        const val CHANNEL_ID = "feed_timer_lockscreen_channel"
+        const val CHANNEL_ID = "feed_timer_lockscreen_v2"
         const val NOTIFICATION_ID = 1001
 
         const val ACTION_SYNC = "com.imerologiomorou.app.ACTION_SYNC"
-        const val ACTION_TOGGLE = "com.imerologiomorou.app.ACTION_TOGGLE"
+        const val ACTION_START = "com.imerologiomorou.app.ACTION_START"
+        const val ACTION_PAUSE = "com.imerologiomorou.app.ACTION_PAUSE"
         const val ACTION_STOP = "com.imerologiomorou.app.ACTION_STOP"
 
         const val EXTRA_RUNNING = "extra_running"
@@ -37,6 +38,9 @@ class TimerForegroundService : Service() {
 
         @Volatile
         var startedAtEpochMs: Long = 0L
+
+        @Volatile
+        var pendingWebSync: Boolean = false
 
         @Volatile
         var onTimerStateChanged: ((running: Boolean, elapsedMs: Long) -> Unit)? = null
@@ -57,10 +61,6 @@ class TimerForegroundService : Service() {
             ACTION_SYNC -> {
                 val running = intent.getBooleanExtra(EXTRA_RUNNING, false)
                 val elapsed = intent.getLongExtra(EXTRA_ELAPSED_MS, 0L).coerceAtLeast(0L)
-                if (!running && elapsed == 0L) {
-                    stopAndClear()
-                    return START_NOT_STICKY
-                }
                 isServiceActive = true
                 isRunning = running
                 accumulatedMs = elapsed
@@ -68,24 +68,43 @@ class TimerForegroundService : Service() {
                 promoteToForeground()
             }
 
-            ACTION_TOGGLE -> {
-                if (isRunning) {
-                    accumulatedMs = getCurrentElapsedMs()
-                    isRunning = false
-                    startedAtEpochMs = 0L
-                } else {
+            ACTION_START -> {
+                if (!isRunning) {
                     isRunning = true
                     startedAtEpochMs = System.currentTimeMillis()
                 }
                 isServiceActive = true
                 promoteToForeground()
-                onTimerStateChanged?.invoke(isRunning, getCurrentElapsedMs())
+                notifyWebSync()
+            }
+
+            ACTION_PAUSE -> {
+                if (isRunning) {
+                    accumulatedMs = getCurrentElapsedMs().coerceAtLeast(1L)
+                    isRunning = false
+                    startedAtEpochMs = 0L
+                    isServiceActive = true
+                    promoteToForeground()
+                    notifyWebSync()
+                }
             }
 
             ACTION_STOP -> {
-                stopAndClear()
-                onTimerStateChanged?.invoke(false, 0L)
-                return START_NOT_STICKY
+                val wasActive = isRunning || accumulatedMs > 0L
+                isRunning = false
+                accumulatedMs = 0L
+                startedAtEpochMs = 0L
+                if (wasActive) {
+                    // Reset back to ready 00:00 on lock screen while app stays open
+                    isServiceActive = true
+                    promoteToForeground()
+                    notifyWebSync()
+                } else {
+                    // Second Stop tap while already at 00:00 hides the notification
+                    stopAndClear()
+                    notifyWebSync()
+                    return START_NOT_STICKY
+                }
             }
 
             else -> {
@@ -105,6 +124,17 @@ class TimerForegroundService : Service() {
         super.onTaskRemoved(rootIntent)
     }
 
+    private fun notifyWebSync() {
+        val elapsed = getCurrentElapsedMs()
+        val cb = onTimerStateChanged
+        if (cb != null) {
+            pendingWebSync = false
+            cb.invoke(isRunning, elapsed)
+        } else {
+            pendingWebSync = true
+        }
+    }
+
     private fun stopAndClear() {
         isServiceActive = false
         isRunning = false
@@ -121,11 +151,13 @@ class TimerForegroundService : Service() {
             if (existing == null) {
                 val channel = NotificationChannel(
                     CHANNEL_ID,
-                    "Χρονόμετρο Γεύματος",
-                    NotificationManager.IMPORTANCE_LOW
+                    "Χρονόμετρο Γεύματος (Οθόνη Κλειδώματος)",
+                    NotificationManager.IMPORTANCE_DEFAULT
                 ).apply {
-                    description = "Προβολή ενεργού χρονομέτρου θηλασμού στην οθόνη κλειδώματος και στη γραμμή κατάστασης"
+                    description = "Προβολή χρονομέτρου με Έναρξη, Παύση και Διακοπή στην οθόνη κλειδώματος"
                     lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+                    setSound(null, null)
+                    enableVibration(false)
                     setShowBadge(false)
                 }
                 manager.createNotificationChannel(channel)
@@ -144,6 +176,18 @@ class TimerForegroundService : Service() {
         ServiceCompat.startForeground(this, NOTIFICATION_ID, notification, fgsType)
     }
 
+    private fun serviceActionPendingIntent(action: String, requestCode: Int): PendingIntent {
+        val intent = Intent(this, TimerForegroundService::class.java).apply {
+            this.action = action
+        }
+        return PendingIntent.getService(
+            this,
+            requestCode,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+    }
+
     private fun buildNotification(): Notification {
         val openIntent = Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -155,27 +199,9 @@ class TimerForegroundService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val toggleIntent = Intent(this, TimerForegroundService::class.java).apply {
-            action = ACTION_TOGGLE
-        }
-        val togglePending = PendingIntent.getService(
-            this,
-            1,
-            toggleIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-
-        val stopIntent = Intent(this, TimerForegroundService::class.java).apply {
-            action = ACTION_STOP
-        }
-        val stopPending = PendingIntent.getService(
-            this,
-            2,
-            stopIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-
-        val toggleLabel = if (isRunning) "Παύση" else "Συνέχεια"
+        val startPending = serviceActionPendingIntent(ACTION_START, 1)
+        val pausePending = serviceActionPendingIntent(ACTION_PAUSE, 2)
+        val stopPending = serviceActionPendingIntent(ACTION_STOP, 3)
 
         val builder = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_timer_notif)
@@ -183,30 +209,45 @@ class TimerForegroundService : Service() {
             .setOnlyAlertOnce(true)
             .setSilent(true)
             .setCategory(NotificationCompat.CATEGORY_STOPWATCH)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setContentIntent(openPending)
-            .addAction(0, toggleLabel, togglePending)
-            .addAction(0, "Μηδενισμός", stopPending)
+            .addAction(0, "Έναρξη", startPending)
+            .addAction(0, "Παύση", pausePending)
+            .addAction(0, "Διακοπή", stopPending)
 
         if (isRunning) {
             val baseWhen = System.currentTimeMillis() - getCurrentElapsedMs()
             builder
                 .setContentTitle("Χρονόμετρο Γεύματος")
-                .setContentText("Σε εξέλιξη — πατήστε για επιστροφή στην εφαρμογή")
+                .setContentText("Σε εξέλιξη — Έναρξη / Παύση / Διακοπή")
                 .setUsesChronometer(true)
                 .setShowWhen(true)
                 .setWhen(baseWhen)
-        } else {
+        } else if (accumulatedMs > 0L) {
             val formatted = formatMMSS(accumulatedMs)
             builder
                 .setContentTitle("Χρονόμετρο Γεύματος • $formatted")
-                .setContentText("Σε παύση — πατήστε «Συνέχεια» ή ανοίξτε την εφαρμογή")
+                .setContentText("Σε παύση — πατήστε «Έναρξη» για συνέχεια ή «Διακοπή»")
+                .setUsesChronometer(false)
+                .setShowWhen(false)
+        } else {
+            builder
+                .setContentTitle("Χρονόμετρο Γεύματος • 00:00")
+                .setContentText("Έτοιμο — πατήστε «Έναρξη» από την οθόνη κλειδώματος")
                 .setUsesChronometer(false)
                 .setShowWhen(false)
         }
 
-        return builder.build()
+        val notification = builder.build()
+
+        // Request Android 16+ Live Update promotion while timer is active
+        if (Build.VERSION.SDK_INT >= 36 && (isRunning || accumulatedMs > 0L)) {
+            notification.extras.putBoolean("android.requestPromotedOngoing", true)
+        }
+
+        return notification
     }
 
     private fun formatMMSS(ms: Long): String {

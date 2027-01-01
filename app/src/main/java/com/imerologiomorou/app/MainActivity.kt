@@ -4,6 +4,7 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -22,10 +23,12 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 
 class MainActivity : AppCompatActivity() {
 
+    private lateinit var rootContainer: FrameLayout
     private lateinit var webView: WebView
     private var fileChooserCallback: ValueCallback<Array<Uri>>? = null
     private var pendingBackupJson: String? = null
@@ -37,8 +40,9 @@ class MainActivity : AppCompatActivity() {
     ) { granted ->
         val pending = pendingTimerSync
         pendingTimerSync = null
-        if (granted && pending != null) {
-            sendSyncToService(pending.first, pending.second)
+        if (granted) {
+            val state = pending ?: Pair(false, 0L)
+            sendSyncToService(state.first, state.second)
         }
     }
 
@@ -78,18 +82,18 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        val root = FrameLayout(this)
+        rootContainer = FrameLayout(this)
         webView = WebView(this)
-        root.addView(
+        rootContainer.addView(
             webView,
             FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT
             )
         )
-        setContentView(root)
+        setContentView(rootContainer)
 
-        ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
+        ViewCompat.setOnApplyWindowInsetsListener(rootContainer) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
             insets
@@ -146,7 +150,8 @@ class MainActivity : AppCompatActivity() {
         TimerForegroundService.onTimerStateChanged = { running, elapsedMs ->
             pushTimerStateToWeb(running, elapsedMs)
         }
-        if (TimerForegroundService.isServiceActive) {
+        if (TimerForegroundService.isServiceActive || TimerForegroundService.pendingWebSync) {
+            TimerForegroundService.pendingWebSync = false
             pushTimerStateToWeb(
                 TimerForegroundService.isRunning,
                 TimerForegroundService.getCurrentElapsedMs()
@@ -161,7 +166,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun pushTimerStateToWeb(running: Boolean, elapsedMs: Long) {
         runOnUiThread {
-            if (running) {
+            val keepAwake = running || elapsedMs > 0L
+            if (keepAwake) {
                 window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             } else {
                 window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -180,19 +186,28 @@ class MainActivity : AppCompatActivity() {
             putExtra(TimerForegroundService.EXTRA_ELAPSED_MS, elapsedMs)
         }
         try {
-            if (!running && elapsedMs == 0L) {
-                if (TimerForegroundService.isServiceActive) {
-                    startService(intent)
-                }
-            } else {
-                ContextCompat.startForegroundService(this, intent)
-            }
+            ContextCompat.startForegroundService(this, intent)
         } catch (_: Exception) {
             // Ignore if system temporarily restricts background FGS start
         }
     }
 
     inner class AndroidBridge {
+
+        @JavascriptInterface
+        fun setThemeAppearance(bgHex: String, isNight: Boolean) {
+            runOnUiThread {
+                try {
+                    val color = Color.parseColor(bgHex)
+                    rootContainer.setBackgroundColor(color)
+                    webView.setBackgroundColor(color)
+                    val controller = WindowCompat.getInsetsController(window, window.decorView)
+                    controller.isAppearanceLightStatusBars = !isNight
+                    controller.isAppearanceLightNavigationBars = !isNight
+                } catch (_: Exception) {
+                }
+            }
+        }
 
         @JavascriptInterface
         fun setKeepScreenOn(keepOn: Boolean) {
@@ -208,16 +223,11 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun syncTimer(running: Boolean, elapsedMs: Long) {
             runOnUiThread {
-                if (running) {
+                val keepAwake = running || elapsedMs > 0L
+                if (keepAwake) {
                     window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                 } else {
                     window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-                }
-
-                val shouldShow = running || elapsedMs > 0L
-                if (!shouldShow) {
-                    sendSyncToService(false, 0L)
-                    return@runOnUiThread
                 }
 
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

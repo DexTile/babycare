@@ -3,48 +3,98 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#D9777F">
+<meta id="themeColorMeta" name="theme-color" content="#C48B5C">
 <title>Ημερολόγιο Μωρού</title>
 <style>
   :root {
-    --bg: #FDF8F5;
+    --bg: #FDF9F4;
     --card: #FFFFFF;
-    --text: #2D2627;
-    --muted: #7A6E70;
-    --border: #EFE4DF;
-    --primary: #D9777F;
-    --primary-soft: #FCEEEF;
-    --feed: #D9777F;
-    --feed-soft: #FCEEEF;
+    --text: #2E2723;
+    --muted: #7D7068;
+    --border: #EFE6DC;
+    --primary: #C48B5C;
+    --primary-soft: #FAF0E4;
+    --feed: #C48B5C;
+    --feed-soft: #FAF0E4;
     --diaper: #5E9785;
     --diaper-soft: #EBF5F1;
-    --weight: #C98E4E;
-    --weight-soft: #FAF1E6;
+    --weight: #B8864B;
+    --weight-soft: #FAF2E6;
     --danger: #C94A4A;
     --danger-soft: #FDECEC;
-    --input-bg: #FAF5F2;
+    --input-bg: #F9F4EE;
     --shadow: 0 2px 10px rgba(45, 38, 39, 0.06);
     --radius: 16px;
   }
 
+  body.theme-girl {
+    --bg: #FDF6F8;
+    --text: #2F2428;
+    --muted: #7F6B72;
+    --border: #F2DFE5;
+    --primary: #D96B8A;
+    --primary-soft: #FCEBF0;
+    --feed: #D96B8A;
+    --feed-soft: #FCEBF0;
+    --input-bg: #FAF1F4;
+  }
+
+  body.theme-boy {
+    --bg: #F4F8FD;
+    --text: #222A35;
+    --muted: #657487;
+    --border: #DCE6F2;
+    --primary: #4E86C6;
+    --primary-soft: #E9F2FC;
+    --feed: #4E86C6;
+    --feed-soft: #E9F2FC;
+    --input-bg: #EFF5FB;
+  }
+
   body.night {
-    --bg: #121012;
-    --card: #1D1A1D;
-    --text: #EFE8E9;
-    --muted: #A39698;
-    --border: #302A2E;
-    --primary: #D47A82;
-    --primary-soft: #332024;
-    --feed: #D47A82;
-    --feed-soft: #332024;
+    --bg: #131110;
+    --card: #1E1B19;
+    --text: #F0EAE6;
+    --muted: #A59A92;
+    --border: #322C28;
+    --primary: #D19A6B;
+    --primary-soft: #31251B;
+    --feed: #D19A6B;
+    --feed-soft: #31251B;
     --diaper: #6CA895;
     --diaper-soft: #1C2E29;
     --weight: #D19B5E;
     --weight-soft: #30261B;
     --danger: #E06666;
     --danger-soft: #361D1D;
-    --input-bg: #262226;
+    --input-bg: #272320;
     --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  }
+
+  body.night.theme-girl {
+    --bg: #151013;
+    --card: #21191E;
+    --text: #F2E8EC;
+    --muted: #AA959D;
+    --border: #362830;
+    --primary: #E07D99;
+    --primary-soft: #38202A;
+    --feed: #E07D99;
+    --feed-soft: #38202A;
+    --input-bg: #2A2026;
+  }
+
+  body.night.theme-boy {
+    --bg: #0F1319;
+    --card: #181E27;
+    --text: #E8EFF7;
+    --muted: #93A2B5;
+    --border: #283241;
+    --primary: #6DA3DF;
+    --primary-soft: #1D2C3F;
+    --feed: #6DA3DF;
+    --feed-soft: #1D2C3F;
+    --input-bg: #202834;
   }
 
   * {
@@ -726,6 +776,39 @@
     color: var(--danger);
   }
 
+  /* First-Launch Onboarding Modal */
+  .modal-overlay.onboarding {
+    z-index: 65;
+    align-items: center;
+    padding: 16px;
+    background: rgba(0, 0, 0, 0.62);
+  }
+
+  .onboarding-card {
+    background: var(--card);
+    width: 100%;
+    max-width: 440px;
+    max-height: 92vh;
+    overflow-y: auto;
+    border-radius: 22px;
+    padding: 22px 18px 20px;
+    border: 1px solid var(--border);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+  }
+
+  .onboarding-title {
+    margin: 0 0 4px 0;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .onboarding-sub {
+    margin: 0 0 18px 0;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
   /* Toast */
   .toast {
     position: fixed;
@@ -888,7 +971,14 @@
       <div class="card-title">Στοιχεία Μωρού</div>
       <div class="field">
         <label for="profName">Όνομα μωρού</label>
-        <input id="profName" class="input" type="text" placeholder="π.χ. Μαρία">
+        <input id="profName" class="input" type="text" placeholder="π.χ. Μαρία ή Νίκος">
+      </div>
+      <div class="field">
+        <label>Φύλο μωρού</label>
+        <div class="choice-grid">
+          <button type="button" class="choice-btn" data-sex="boy" onclick="selectBabySex('boy')">Αγόρι</button>
+          <button type="button" class="choice-btn" data-sex="girl" onclick="selectBabySex('girl')">Κορίτσι</button>
+        </div>
       </div>
       <div class="field">
         <label for="profDob">Ημερομηνία γέννησης</label>
@@ -1020,8 +1110,8 @@
       </div>
 
       <div class="field">
-        <label for="feedMinutes">Διάρκεια (λεπτά) — προαιρετικό</label>
-        <input id="feedMinutes" class="input" type="number" inputmode="numeric" min="0" max="300" placeholder="π.χ. 15">
+        <label for="feedDuration">Διάρκεια (λλ:δδ ή λεπτά) — προαιρετικό</label>
+        <input id="feedDuration" class="input" type="text" placeholder="π.χ. 05:30 ή 15">
       </div>
     </div>
 
@@ -1091,6 +1181,48 @@
   </div>
 </div>
 
+<!-- FIRST-LAUNCH BABY INFO MODAL -->
+<div id="onboardingModal" class="modal-overlay onboarding">
+  <div class="onboarding-card">
+    <h2 class="onboarding-title">Καλώς ήρθατε!</h2>
+    <p class="onboarding-sub">Συμπληρώστε τα στοιχεία του μωρού σας.</p>
+
+    <div class="field">
+      <label for="obName">Όνομα μωρού</label>
+      <input id="obName" class="input" type="text" placeholder="π.χ. Μαρία ή Νίκος">
+    </div>
+
+    <div class="field">
+      <label>Φύλο μωρού</label>
+      <div class="choice-grid">
+        <button type="button" class="choice-btn" data-ob-sex="boy" onclick="selectOnboardingSex('boy')">Αγόρι</button>
+        <button type="button" class="choice-btn" data-ob-sex="girl" onclick="selectOnboardingSex('girl')">Κορίτσι</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="obDob">Ημερομηνία γέννησης</label>
+      <input id="obDob" class="input" type="date">
+    </div>
+
+    <div class="row-2">
+      <div class="field">
+        <label for="obWeight">Βάρος γέννησης (kg)</label>
+        <input id="obWeight" class="input" type="text" inputmode="decimal" placeholder="π.χ. 3.35">
+      </div>
+      <div class="field">
+        <label for="obHeight">Ύψος γέννησης (cm)</label>
+        <input id="obHeight" class="input" type="text" inputmode="decimal" placeholder="π.χ. 51">
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button id="skipOnboardingBtn" class="btn btn-secondary" type="button" style="flex:0 0 auto;">Αργότερα</button>
+      <button id="saveOnboardingBtn" class="btn btn-primary" type="button">Έναρξη</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast" class="toast"></div>
 
 <script>
@@ -1098,9 +1230,10 @@
   var STORAGE_KEY = 'imerologio_morou_simple_v1';
 
   var state = {
-    profile: { name: '', dob: '', birthWeight: '', birthHeight: '' },
+    profile: { name: '', sex: '', dob: '', birthWeight: '', birthHeight: '' },
     nightMode: false,
     welcomeDismissed: false,
+    onboardingDone: false,
     entries: [],
     timer: { running: false, startMs: 0, elapsedMs: 0 }
   };
@@ -1135,9 +1268,18 @@
       if (raw) {
         var parsed = JSON.parse(raw);
         if (parsed && typeof parsed === 'object') {
-          if (parsed.profile) state.profile = parsed.profile;
+          if (parsed.profile) {
+            state.profile = {
+              name: parsed.profile.name || '',
+              sex: (parsed.profile.sex === 'boy' || parsed.profile.sex === 'girl') ? parsed.profile.sex : '',
+              dob: parsed.profile.dob || '',
+              birthWeight: parsed.profile.birthWeight || '',
+              birthHeight: parsed.profile.birthHeight || ''
+            };
+          }
           if (typeof parsed.nightMode === 'boolean') state.nightMode = parsed.nightMode;
           if (typeof parsed.welcomeDismissed === 'boolean') state.welcomeDismissed = parsed.welcomeDismissed;
+          if (typeof parsed.onboardingDone === 'boolean') state.onboardingDone = parsed.onboardingDone;
           if (Array.isArray(parsed.entries)) state.entries = parsed.entries;
           if (parsed.timer) state.timer = parsed.timer;
         }
@@ -1282,14 +1424,147 @@
     return pad(mins) + ':' + pad(secs);
   }
 
+  function parseDurationInput(val) {
+    var str = String(val || '').trim();
+    if (!str) return null;
+    if (str.indexOf(':') !== -1) {
+      var parts = str.split(':');
+      if (parts.length === 2) {
+        var m = parseInt(parts[0], 10);
+        var s = parseInt(parts[1], 10);
+        if (!isNaN(m) && !isNaN(s) && m >= 0 && s >= 0 && s < 60) {
+          var sec = m * 60 + s;
+          return { seconds: sec, text: formatTimerMMSS(sec) };
+        }
+      } else if (parts.length === 3) {
+        var h = parseInt(parts[0], 10);
+        var mm = parseInt(parts[1], 10);
+        var ss = parseInt(parts[2], 10);
+        if (!isNaN(h) && !isNaN(mm) && !isNaN(ss) && h >= 0 && mm >= 0 && mm < 60 && ss >= 0 && ss < 60) {
+          var sec3 = h * 3600 + mm * 60 + ss;
+          return { seconds: sec3, text: pad(h) + ':' + pad(mm) + ':' + pad(ss) };
+        }
+      }
+      return null;
+    }
+    var minsOnly = parseInt(str, 10);
+    if (!isNaN(minsOnly) && minsOnly > 0) {
+      return { seconds: minsOnly * 60, minutes: minsOnly, text: null };
+    }
+    return null;
+  }
+
+  function formatEntryDuration(entry) {
+    if (!entry) return '';
+    if (entry.duration) return 'Διάρκεια ' + entry.duration;
+    if (typeof entry.durationSec === 'number' && !isNaN(entry.durationSec)) {
+      return 'Διάρκεια ' + formatTimerMMSS(entry.durationSec);
+    }
+    if (entry.minutes) return entry.minutes + ' λεπτά';
+    return '';
+  }
+
   // --- Rendering ---
+  function getThemeColors(sex, isNight) {
+    if (sex === 'girl') {
+      return isNight
+        ? { bg: '#151013', primary: '#E07D99' }
+        : { bg: '#FDF6F8', primary: '#D96B8A' };
+    }
+    if (sex === 'boy') {
+      return isNight
+        ? { bg: '#0F1319', primary: '#6DA3DF' }
+        : { bg: '#F4F8FD', primary: '#4E86C6' };
+    }
+    return isNight
+      ? { bg: '#131110', primary: '#D19A6B' }
+      : { bg: '#FDF9F4', primary: '#C48B5C' };
+  }
+
   function applyTheme() {
+    var sex = (state.profile && (state.profile.sex === 'boy' || state.profile.sex === 'girl')) ? state.profile.sex : '';
+    document.body.classList.remove('theme-girl', 'theme-boy');
+    if (sex === 'girl') {
+      document.body.classList.add('theme-girl');
+    } else if (sex === 'boy') {
+      document.body.classList.add('theme-boy');
+    }
+
     if (state.nightMode) {
       document.body.classList.add('night');
     } else {
       document.body.classList.remove('night');
     }
     document.getElementById('nightSwitch').checked = state.nightMode;
+
+    var colors = getThemeColors(sex, !!state.nightMode);
+    var meta = document.getElementById('themeColorMeta');
+    if (meta) meta.setAttribute('content', colors.primary);
+    try {
+      if (window.AndroidBridge && typeof window.AndroidBridge.setThemeAppearance === 'function') {
+        window.AndroidBridge.setThemeAppearance(colors.bg, !!state.nightMode);
+      }
+    } catch (e) {}
+  }
+
+  function renderSexButtons() {
+    var sex = (state.profile && (state.profile.sex === 'boy' || state.profile.sex === 'girl')) ? state.profile.sex : '';
+    var btns = document.querySelectorAll('[data-sex]');
+    for (var i = 0; i < btns.length; i++) {
+      if (btns[i].getAttribute('data-sex') === sex) {
+        btns[i].classList.add('active');
+      } else {
+        btns[i].classList.remove('active');
+      }
+    }
+    var obBtns = document.querySelectorAll('[data-ob-sex]');
+    for (var j = 0; j < obBtns.length; j++) {
+      if (obBtns[j].getAttribute('data-ob-sex') === sex) {
+        obBtns[j].classList.add('active');
+      } else {
+        obBtns[j].classList.remove('active');
+      }
+    }
+  }
+
+  window.selectBabySex = function (sex) {
+    if (sex !== 'girl' && sex !== 'boy') return;
+    state.profile.sex = sex;
+    safeSave();
+    applyTheme();
+    renderSexButtons();
+  };
+
+  window.selectOnboardingSex = function (sex) {
+    window.selectBabySex(sex);
+  };
+
+  function shouldShowOnboarding() {
+    if (state.onboardingDone || state.welcomeDismissed) return false;
+    var p = state.profile || {};
+    var hasProfile = !!(
+      (p.name && p.name.trim()) ||
+      p.sex === 'boy' ||
+      p.sex === 'girl' ||
+      p.dob ||
+      (p.birthWeight && String(p.birthWeight).trim()) ||
+      (p.birthHeight && String(p.birthHeight).trim())
+    );
+    if (hasProfile || state.entries.length > 0) return false;
+    return true;
+  }
+
+  function openOnboardingModal() {
+    document.getElementById('obName').value = state.profile.name || '';
+    document.getElementById('obDob').value = state.profile.dob || '';
+    document.getElementById('obWeight').value = state.profile.birthWeight || '';
+    document.getElementById('obHeight').value = state.profile.birthHeight || '';
+    renderSexButtons();
+    document.getElementById('onboardingModal').classList.add('open');
+  }
+
+  function closeOnboardingModal() {
+    document.getElementById('onboardingModal').classList.remove('open');
   }
 
   function renderHeader() {
@@ -1350,7 +1625,8 @@
         if (lastFeed.milkType) parts.push(lastFeed.milkType);
         if (lastFeed.ml) parts.push(lastFeed.ml + ' ml');
       }
-      if (lastFeed.minutes) parts.push(lastFeed.minutes + ' λεπτά');
+      var durLabel = formatEntryDuration(lastFeed);
+      if (durLabel) parts.push(durLabel);
       detEl.textContent = parts.join(' • ');
     } else {
       agoEl.textContent = 'Καμία καταχώρηση';
@@ -1381,7 +1657,7 @@
       toggleBtn.textContent = 'Παύση';
       saveBtn.classList.remove('hidden');
       resetBtn.classList.remove('hidden');
-    } else if (totalSec > 0) {
+    } else if (isTimerActive()) {
       toggleBtn.textContent = 'Συνέχεια';
       saveBtn.classList.remove('hidden');
       resetBtn.classList.remove('hidden');
@@ -1447,7 +1723,8 @@
           if (item.milkType) metaParts.push(item.milkType);
           if (item.ml) metaParts.push(item.ml + ' ml');
         }
-        if (item.minutes) metaParts.push(item.minutes + ' λεπτά');
+        var itemDur = formatEntryDuration(item);
+        if (itemDur) metaParts.push(itemDur);
         if (prevFeedGapById[item.id]) {
           badge = 'Διάστημα από προηγ. γεύμα: ' + prevFeedGapById[item.id];
         }
@@ -1491,6 +1768,7 @@
     document.getElementById('profDob').value = state.profile.dob || '';
     document.getElementById('profWeight').value = state.profile.birthWeight || '';
     document.getElementById('profHeight').value = state.profile.birthHeight || '';
+    renderSexButtons();
     document.getElementById('backupInfo').textContent = 'Αποθηκευμένες καταχωρήσεις: ' + state.entries.length;
   }
 
@@ -1503,12 +1781,16 @@
     renderSettings();
   }
 
-  // --- Keep Screen Awake While Timer Runs ---
+  // --- Keep Screen Awake While Timer Is Active (Running or Paused) ---
+  function isTimerActive() {
+    return !!(state.timer.running || (state.timer.elapsedMs || 0) > 0);
+  }
+
   function updateAwakeBadge() {
     var badge = document.getElementById('awakeBadge');
     if (!badge) return;
     var hasNativeKeepOn = !!(window.AndroidBridge && typeof window.AndroidBridge.setKeepScreenOn === 'function');
-    if (state.timer.running && (wakeLockSentinel || hasNativeKeepOn)) {
+    if (isTimerActive() && (wakeLockSentinel || hasNativeKeepOn)) {
       badge.classList.remove('hidden');
     } else {
       badge.classList.add('hidden');
@@ -1538,7 +1820,7 @@
     };
     safeSave();
     renderTimer();
-    updateAwakeBadge();
+    syncWakeLock();
   };
 
   function releaseWakeLock() {
@@ -1552,13 +1834,13 @@
   }
 
   function requestWakeLock() {
-    if (!state.timer.running || wakeLockSentinel || wakeLockRequesting) return;
+    if (!isTimerActive() || wakeLockSentinel || wakeLockRequesting) return;
     try {
       if (navigator.wakeLock && typeof navigator.wakeLock.request === 'function') {
         wakeLockRequesting = true;
         navigator.wakeLock.request('screen').then(function (sentinel) {
           wakeLockRequesting = false;
-          if (!state.timer.running) {
+          if (!isTimerActive()) {
             try { sentinel.release().catch(function () {}); } catch (e) {}
             wakeLockSentinel = null;
             updateAwakeBadge();
@@ -1584,7 +1866,7 @@
   }
 
   function syncWakeLock() {
-    var active = !!state.timer.running;
+    var active = isTimerActive();
     try {
       if (window.AndroidBridge && typeof window.AndroidBridge.setKeepScreenOn === 'function') {
         window.AndroidBridge.setKeepScreenOn(active);
@@ -1605,7 +1887,7 @@
   });
 
   document.addEventListener('click', function () {
-    if (state.timer.running && !wakeLockSentinel) {
+    if (isTimerActive() && !wakeLockSentinel) {
       requestWakeLock();
     }
   });
@@ -1613,7 +1895,7 @@
   // --- Timer Actions ---
   window.toggleTimer = function () {
     if (state.timer.running) {
-      state.timer.elapsedMs += (Date.now() - state.timer.startMs);
+      state.timer.elapsedMs += Math.max(1, Date.now() - state.timer.startMs);
       state.timer.running = false;
       state.timer.startMs = 0;
     } else {
@@ -1638,7 +1920,7 @@
   window.saveTimerToFeed = function () {
     var totalMs = state.timer.elapsedMs || 0;
     if (state.timer.running && state.timer.startMs) {
-      totalMs += (Date.now() - state.timer.startMs);
+      totalMs += Math.max(1, Date.now() - state.timer.startMs);
       state.timer.elapsedMs = totalMs;
       state.timer.running = false;
       state.timer.startMs = 0;
@@ -1647,8 +1929,8 @@
       syncWakeLock();
       syncNativeTimer();
     }
-    var mins = Math.max(1, Math.round(totalMs / 60000));
-    openModal('feed', null, mins);
+    var shownTime = formatTimerMMSS(getTimerSeconds());
+    openModal('feed', null, shownTime);
   };
 
   // --- Navigation ---
@@ -1739,10 +2021,10 @@
     }
   };
 
-  window.openModal = function (type, existing, prefillMinutes) {
+  window.openModal = function (type, existing, prefillDuration) {
     modalMode = type;
     editingId = existing ? existing.id : null;
-    timerFromSave = !!prefillMinutes;
+    timerFromSave = (prefillDuration !== undefined && prefillDuration !== null);
 
     document.getElementById('feedFields').classList.add('hidden');
     document.getElementById('diaperFields').classList.add('hidden');
@@ -1779,9 +2061,9 @@
       }
       onMilkTypeChange();
       document.getElementById('bottleMl').value = (existing && existing.ml) ? existing.ml : '';
-      document.getElementById('feedMinutes').value = existing
-        ? (existing.minutes || '')
-        : (prefillMinutes ? prefillMinutes : '');
+      document.getElementById('feedDuration').value = existing
+        ? (existing.duration || (typeof existing.durationSec === 'number' ? formatTimerMMSS(existing.durationSec) : (existing.minutes || '')))
+        : (prefillDuration !== undefined && prefillDuration !== null ? prefillDuration : '');
     } else if (type === 'diaper') {
       document.getElementById('diaperFields').classList.remove('hidden');
       selectDiaperType(existing ? (existing.diaperType || 'pee') : 'pee');
@@ -1822,8 +2104,16 @@
 
     if (modalMode === 'feed') {
       entry.feedType = selectedFeedType;
-      var mins = parseInt(document.getElementById('feedMinutes').value, 10);
-      if (!isNaN(mins) && mins > 0) entry.minutes = mins;
+      var rawDur = document.getElementById('feedDuration').value.trim();
+      var parsedDur = parseDurationInput(rawDur);
+      if (parsedDur) {
+        if (parsedDur.text) {
+          entry.duration = parsedDur.text;
+          entry.durationSec = parsedDur.seconds;
+        } else if (parsedDur.minutes) {
+          entry.minutes = parsedDur.minutes;
+        }
+      }
       if (selectedFeedType === 'bottle') {
         var milkVal = document.getElementById('milkType').value;
         if (milkVal === 'Άλλο') {
@@ -1911,13 +2201,39 @@
     renderHeader();
   });
 
+  document.getElementById('saveOnboardingBtn').addEventListener('click', function () {
+    state.profile = {
+      name: document.getElementById('obName').value.trim(),
+      sex: (state.profile && (state.profile.sex === 'boy' || state.profile.sex === 'girl')) ? state.profile.sex : '',
+      dob: document.getElementById('obDob').value,
+      birthWeight: document.getElementById('obWeight').value.trim(),
+      birthHeight: document.getElementById('obHeight').value.trim()
+    };
+    state.onboardingDone = true;
+    state.welcomeDismissed = true;
+    safeSave();
+    closeOnboardingModal();
+    renderAll();
+    showToast('Τα στοιχεία του μωρού αποθηκεύτηκαν');
+  });
+
+  document.getElementById('skipOnboardingBtn').addEventListener('click', function () {
+    state.onboardingDone = true;
+    state.welcomeDismissed = true;
+    safeSave();
+    closeOnboardingModal();
+    renderAll();
+  });
+
   document.getElementById('saveProfileBtn').addEventListener('click', function () {
     state.profile = {
       name: document.getElementById('profName').value.trim(),
+      sex: (state.profile && (state.profile.sex === 'boy' || state.profile.sex === 'girl')) ? state.profile.sex : '',
       dob: document.getElementById('profDob').value,
       birthWeight: document.getElementById('profWeight').value.trim(),
       birthHeight: document.getElementById('profHeight').value.trim()
     };
+    state.onboardingDone = true;
     state.welcomeDismissed = true;
     safeSave();
     renderAll();
@@ -1943,12 +2259,16 @@
     if (obj.profile && typeof obj.profile === 'object') {
       state.profile = {
         name: obj.profile.name || '',
+        sex: (obj.profile.sex === 'boy' || obj.profile.sex === 'girl') ? obj.profile.sex : '',
         dob: obj.profile.dob || '',
         birthWeight: obj.profile.birthWeight || '',
         birthHeight: obj.profile.birthHeight || ''
       };
     }
     state.entries = obj.entries;
+    state.onboardingDone = true;
+    state.welcomeDismissed = true;
+    closeOnboardingModal();
     safeSave();
     renderAll();
     showToast('Επαναφέρθηκαν ' + state.entries.length + ' καταχωρήσεις');
@@ -2054,6 +2374,9 @@
   // Init & live tick
   safeLoad();
   renderAll();
+  if (shouldShowOnboarding()) {
+    openOnboardingModal();
+  }
   syncWakeLock();
   syncNativeTimer();
   setInterval(function () {
