@@ -858,6 +858,87 @@
     grid-template-columns: 1fr 1fr;
     gap: 10px;
   }
+
+  .sync-status {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    margin: 6px 0 8px;
+  }
+
+  .sync-status.ok {
+    color: var(--diaper);
+  }
+
+  .sync-status.err {
+    color: var(--danger);
+  }
+
+  .wifi-addr-pill {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--input-bg);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 4px 10px;
+    margin-bottom: 10px;
+  }
+
+  .sync-advanced-toggle {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 0 0;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+
+  .doctor-preview-box {
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 14px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .doctor-preview-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .doctor-preview-stat {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+  }
+
+  .doctor-preview-stat .d-lbl {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .doctor-preview-stat .d-val {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--text);
+    margin-top: 2px;
+  }
+
+  .doctor-preview-stat .d-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
 </style>
 </head>
 <body>
@@ -1032,11 +1113,39 @@
     </div>
 
     <div class="card">
+      <div class="card-title" data-i18n="wifi_sync_title">Συγχρονισμός Wi-Fi (2 Τηλέφωνα)</div>
+      <div class="switch-row" style="margin-bottom:10px;">
+        <div>
+          <div style="font-weight:700;" data-i18n="wifi_enable_title">Τοπικός συγχρονισμός Wi-Fi</div>
+          <div class="hint" style="margin-top:2px;" data-i18n="wifi_enable_sub">Συγχρονίζει αυτόματα στο ίδιο οικιακό Wi-Fi — χωρίς λογαριασμό ή cloud</div>
+        </div>
+        <label class="switch">
+          <input id="wifiSyncSwitch" type="checkbox">
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div id="wifiMyAddress" class="wifi-addr-pill hidden"></div>
+      <div id="wifiSyncStatus" class="sync-status" data-i18n="wifi_status_off">Ο συγχρονισμός Wi-Fi είναι ανενεργός.</div>
+      <button id="wifiSyncNowBtn" class="btn btn-primary" type="button" style="width:100%;" onclick="triggerWifiSyncNow()" data-i18n="wifi_btn_sync">Συγχρονισμός τώρα</button>
+      <div style="text-align:center; margin-top:6px;">
+        <button id="wifiManualToggleBtn" class="sync-advanced-toggle" type="button" onclick="toggleManualIpBox()" data-i18n="wifi_manual_toggle">Δεν βρίσκεται το άλλο τηλέφωνο; Εισαγωγή IP</button>
+      </div>
+      <div id="wifiManualBox" class="field hidden" style="margin-top:10px; margin-bottom:0;">
+        <label for="wifiManualIp" data-i18n="wifi_manual_lbl">IP άλλου τηλεφώνου (προαιρετικό)</label>
+        <input id="wifiManualIp" class="input" type="text" inputmode="decimal" placeholder="π.χ. 192.168.1.25" data-i18n-placeholder="wifi_manual_ph" onchange="saveManualWifiIp()">
+        <div class="hint" data-i18n="wifi_manual_hint">Αφήστε το κενό για αυτόματη εύρεση στο ίδιο Wi-Fi.</div>
+      </div>
+    </div>
+
+    <div class="card">
       <div class="card-title" data-i18n="backup_title">Αντίγραφο Ασφαλείας</div>
       <div id="backupInfo" class="hint" style="margin-bottom:12px; font-size:13px;">Αποθηκευμένες καταχωρήσεις: 0</div>
       <div class="row-2">
         <button id="backupBtn" class="btn btn-primary" type="button" data-i18n="btn_backup_save">Αποθήκευση</button>
         <button id="restoreBtn" class="btn btn-secondary" type="button" data-i18n="btn_restore">Επαναφορά</button>
+      </div>
+      <div style="margin-top:10px;">
+        <button id="openDoctorBackupBtn" class="btn btn-secondary" type="button" style="width:100%;" onclick="openDoctorModal()" data-i18n="btn_doctor_backup">Αντίγραφο για Γιατρό (PDF)</button>
       </div>
       <input id="restoreFileInput" type="file" accept=".json,application/json,text/plain" class="hidden">
       <div style="margin-top:10px; text-align:center;">
@@ -1201,6 +1310,35 @@
   </div>
 </div>
 
+<!-- DOCTOR REPORT MODAL -->
+<div id="doctorModal" class="modal-overlay">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h2 data-i18n="doc_modal_title">Αντίγραφο για Γιατρό</h2>
+      <button class="close-btn" type="button" onclick="closeDoctorModal()">×</button>
+    </div>
+    <p class="hint" style="margin-top:0; font-size:13px;" data-i18n="doc_modal_desc">
+      Δημιουργεί ευανάγνωστη αναφορά PDF με στοιχεία μωρού, ανάπτυξη βάρους, ημερήσια σύνοψη και αναλυτικό ιστορικό για τον παιδίατρο.
+    </p>
+    <div class="field">
+      <label data-i18n="doc_range_lbl">Χρονική περίοδος</label>
+      <div class="choice-grid cols-3">
+        <button type="button" class="choice-btn active" data-doc-range="7" onclick="selectDoctorRange('7')" data-i18n="doc_range_7">7 ημέρες</button>
+        <button type="button" class="choice-btn" data-doc-range="30" onclick="selectDoctorRange('30')" data-i18n="doc_range_30">30 ημέρες</button>
+        <button type="button" class="choice-btn" data-doc-range="all" onclick="selectDoctorRange('all')" data-i18n="doc_range_all">Όλα</button>
+      </div>
+    </div>
+    <div id="doctorPreviewBox" class="doctor-preview-box"></div>
+    <div class="row-2">
+      <button class="btn btn-primary" type="button" onclick="saveDoctorPdf()" data-i18n="doc_btn_save_pdf">Αποθήκευση PDF</button>
+      <button class="btn btn-secondary" type="button" onclick="shareDoctorPdf()" data-i18n="doc_btn_share_pdf">Αποστολή (PDF)</button>
+    </div>
+    <div style="margin-top:10px; text-align:center;">
+      <button class="btn btn-secondary btn-sm" type="button" onclick="copyDoctorSummaryText()" data-i18n="doc_btn_copy_text">Αντιγραφή σύνοψης σε κείμενο</button>
+    </div>
+  </div>
+</div>
+
 <!-- FIRST-LAUNCH BABY INFO MODAL -->
 <div id="onboardingModal" class="modal-overlay onboarding">
   <div class="onboarding-card">
@@ -1251,11 +1389,14 @@
 
   var state = {
     profile: { name: '', sex: '', dob: '', birthWeight: '', birthHeight: '' },
+    profileUpdatedAt: 0,
     lang: 'el',
     nightMode: false,
     welcomeDismissed: false,
     onboardingDone: false,
     entries: [],
+    deletedIds: {},
+    wifiSync: { enabled: false, manualIp: '', lastSyncMs: 0 },
     timer: { running: false, startMs: 0, elapsedMs: 0 }
   };
 
@@ -1413,6 +1554,82 @@
       toast_copied: 'Αντιγράφηκε στο πρόχειρο',
       toast_select_copy: 'Επιλέξτε και αντιγράψτε το κείμενο',
       toast_paste_first: 'Επικολλήστε πρώτα το κείμενο',
+      wifi_sync_title: 'Συγχρονισμός Wi-Fi (2 Τηλέφωνα)',
+      wifi_enable_title: 'Τοπικός συγχρονισμός Wi-Fi',
+      wifi_enable_sub: 'Συγχρονίζει αυτόματα στο ίδιο οικιακό Wi-Fi — χωρίς λογαριασμό ή cloud',
+      wifi_btn_sync: 'Συγχρονισμός τώρα',
+      wifi_manual_toggle: 'Δεν βρίσκεται το άλλο τηλέφωνο; Εισαγωγή IP',
+      wifi_manual_lbl: 'IP άλλου τηλεφώνου (προαιρετικό)',
+      wifi_manual_ph: 'π.χ. 192.168.1.25',
+      wifi_manual_hint: 'Αφήστε το κενό για αυτόματη εύρεση στο ίδιο Wi-Fi.',
+      wifi_my_addr_prefix: 'Διεύθυνση αυτού του τηλεφώνου: ',
+      wifi_status_off: 'Ο συγχρονισμός Wi-Fi είναι ανενεργός.',
+      wifi_status_searching: 'Αναζήτηση άλλου τηλεφώνου στο ίδιο Wi-Fi... (ανοίξτε την εφαρμογή και στα 2)',
+      wifi_status_found_prefix: 'Βρέθηκε στο Wi-Fi: ',
+      wifi_status_syncing: 'Συγχρονισμός μέσω Wi-Fi...',
+      wifi_status_synced_prefix: 'Συγχρονίστηκε μέσω Wi-Fi στις ',
+      wifi_err_android_only: 'Ο συγχρονισμός Wi-Fi λειτουργεί μέσα στην εφαρμογή Android.',
+      wifi_err_no_wifi: 'Συνδεθείτε πρώτα στο οικιακό Wi-Fi.',
+      wifi_err_no_peer: 'Δεν βρέθηκε άλλο τηλέφωνο. Ανοίξτε την εφαρμογή και στα 2 τηλέφωνα στο ίδιο Wi-Fi.',
+      wifi_err_connect: 'Αποτυχία σύνδεσης με το άλλο τηλέφωνο. Ελέγξτε ότι είναι ανοιχτή η εφαρμογή.',
+      toast_wifi_on: 'Ο συγχρονισμός Wi-Fi ενεργοποιήθηκε',
+      toast_wifi_off: 'Ο συγχρονισμός Wi-Fi απενεργοποιήθηκε',
+      toast_wifi_synced: 'Ο συγχρονισμός Wi-Fi ολοκληρώθηκε!',
+      toast_wifi_received: 'Ενημερώθηκαν τα δεδομένα από το άλλο τηλέφωνο',
+      btn_doctor_backup: 'Αντίγραφο για Γιατρό (PDF)',
+      doc_modal_title: 'Αντίγραφο για Γιατρό',
+      doc_modal_desc: 'Δημιουργεί ευανάγνωστη αναφορά PDF με στοιχεία μωρού, ανάπτυξη βάρους, ημερήσια σύνοψη και αναλυτικό ιστορικό για τον παιδίατρο.',
+      doc_range_lbl: 'Χρονική περίοδος',
+      doc_range_7: '7 ημέρες',
+      doc_range_30: '30 ημέρες',
+      doc_range_all: 'Όλα',
+      doc_range_7_full: 'Τελευταίες 7 ημέρες',
+      doc_range_30_full: 'Τελευταίες 30 ημέρες',
+      doc_range_all_full: 'Όλο το ιστορικό',
+      doc_btn_save_pdf: 'Αποθήκευση PDF',
+      doc_btn_share_pdf: 'Αποστολή (PDF)',
+      doc_btn_copy_text: 'Αντιγραφή σύνοψης σε κείμενο',
+      doc_pdf_title: 'Αναφορά για Παιδίατρο — Ημερολόγιο Μωρού',
+      doc_period_prefix: 'Περίοδος: ',
+      doc_generated_prefix: 'Ημερομηνία: ',
+      doc_sec_baby: 'ΣΤΟΙΧΕΙΑ ΜΩΡΟΥ',
+      doc_sec_summary: 'ΣΥΝΟΨΗ ΠΕΡΙΟΔΟΥ',
+      doc_sec_weight: 'ΙΣΤΟΡΙΚΟ ΒΑΡΟΥΣ & ΑΝΑΠΤΥΞΗΣ',
+      doc_sec_daily: 'ΗΜΕΡΗΣΙΑ ΣΥΝΟΨΗ',
+      doc_sec_log: 'ΑΝΑΛΥΤΙΚΟ ΗΜΕΡΟΛΟΓΙΟ',
+      doc_lbl_name: 'Όνομα',
+      doc_lbl_sex: 'Φύλο',
+      doc_lbl_dob: 'Ημ. γέννησης',
+      doc_lbl_age: 'Ηλικία',
+      doc_lbl_bweight: 'Βάρος γέννησης',
+      doc_lbl_bheight: 'Ύψος γέννησης',
+      doc_card_feeds_day: 'Γεύματα / ημέρα',
+      doc_card_diapers_day: 'Πάνες / ημέρα',
+      doc_card_latest_weight: 'Τελευταίο βάρος',
+      doc_card_bottle_day: 'Μπιμπερό / ημέρα',
+      doc_total_prefix: 'Σύνολο: ',
+      doc_diaper_break_fmt: function (p, k, b) { return 'Ούρα: ' + p + ' • Κόπρ: ' + k + ' • Και τα 2: ' + b; },
+      doc_from_birth: ' από γέννηση',
+      doc_birth_weight_note: 'Βάρος γέννησης',
+      doc_no_weight: 'Χωρίς μέτρηση',
+      doc_bottle_days_sub: 'Μ.Ο. ημερών με μπιμπερό',
+      doc_no_bottle: 'Χωρίς μπιμπερό',
+      doc_col_date: 'Ημερομηνία',
+      doc_col_datetime: 'Ημ/νία & Ώρα',
+      doc_col_weight: 'Βάρος',
+      doc_col_change: 'Μεταβολή',
+      doc_col_height: 'Ύψος',
+      doc_col_notes: 'Σχόλια',
+      doc_col_feeds: 'Γεύματα',
+      doc_col_bottle: 'Μπιμπερό',
+      doc_col_diapers: 'Πάνες (Ο / Κ / 2)',
+      doc_col_cat: 'Κατηγορία',
+      doc_col_details: 'Λεπτομέρειες',
+      doc_empty_period: 'Δεν υπάρχουν καταχωρήσεις σε αυτή την περίοδο.',
+      doc_page_word: 'Σελίδα',
+      doc_log_limit_fmt: function (shown, total) { return 'Εμφανίζονται οι ' + shown + ' πιο πρόσφατες από ' + total + ' καταχωρήσεις.'; },
+      doc_preview_entries_fmt: function (n) { return 'Καταχωρήσεις στην αναφορά: ' + n; },
+      doc_toast_web_saved: 'Η αναφορά για τον γιατρό αποθηκεύτηκε (ανοίξτε & πατήστε Εκτύπωση -> PDF)',
       toast_restored_fmt: function (total, f, d, w) {
         return 'Επαναφέρθηκαν ' + total + ' καταχωρήσεις (' + f + ' γεύμ., ' + d + ' πάν., ' + w + ' βάρ.)';
       }
@@ -1559,6 +1776,82 @@
       toast_copied: 'Copied to clipboard',
       toast_select_copy: 'Select and copy the text',
       toast_paste_first: 'Paste the backup text first',
+      wifi_sync_title: 'Home Wi-Fi Sync (2 Phones)',
+      wifi_enable_title: 'Local Wi-Fi sync',
+      wifi_enable_sub: 'Syncs directly on your home Wi-Fi — no account, no cloud',
+      wifi_btn_sync: 'Sync now',
+      wifi_manual_toggle: 'Phone not found? Enter IP manually',
+      wifi_manual_lbl: 'Other phone IP (optional)',
+      wifi_manual_ph: 'e.g. 192.168.1.25',
+      wifi_manual_hint: 'Leave blank for automatic discovery on the same Wi-Fi.',
+      wifi_my_addr_prefix: 'This phone\'s Wi-Fi IP: ',
+      wifi_status_off: 'Wi-Fi sync is off.',
+      wifi_status_searching: 'Searching for another phone on the same Wi-Fi... (open app on both)',
+      wifi_status_found_prefix: 'Found on Wi-Fi: ',
+      wifi_status_syncing: 'Syncing over Wi-Fi...',
+      wifi_status_synced_prefix: 'Synced over Wi-Fi at ',
+      wifi_err_android_only: 'Local Wi-Fi sync runs inside the Android app.',
+      wifi_err_no_wifi: 'Connect to your home Wi-Fi first.',
+      wifi_err_no_peer: 'No other phone found. Open the app on both phones on the same Wi-Fi.',
+      wifi_err_connect: 'Could not reach the other phone. Make sure the app is open on both.',
+      toast_wifi_on: 'Home Wi-Fi sync enabled',
+      toast_wifi_off: 'Home Wi-Fi sync turned off',
+      toast_wifi_synced: 'Wi-Fi sync complete!',
+      toast_wifi_received: 'Updated data from the other phone',
+      btn_doctor_backup: 'Backup for Doctor (PDF)',
+      doc_modal_title: 'Backup for Doctor',
+      doc_modal_desc: 'Creates a readable PDF report with baby details, weight growth, daily summary, and chronological log for your pediatrician.',
+      doc_range_lbl: 'Time period',
+      doc_range_7: '7 days',
+      doc_range_30: '30 days',
+      doc_range_all: 'All',
+      doc_range_7_full: 'Last 7 days',
+      doc_range_30_full: 'Last 30 days',
+      doc_range_all_full: 'All history',
+      doc_btn_save_pdf: 'Save PDF',
+      doc_btn_share_pdf: 'Share (PDF)',
+      doc_btn_copy_text: 'Copy text summary',
+      doc_pdf_title: 'Pediatrician Report — Baby Diary',
+      doc_period_prefix: 'Period: ',
+      doc_generated_prefix: 'Date: ',
+      doc_sec_baby: 'BABY INFORMATION',
+      doc_sec_summary: 'PERIOD SUMMARY',
+      doc_sec_weight: 'WEIGHT & GROWTH HISTORY',
+      doc_sec_daily: 'DAILY SUMMARY',
+      doc_sec_log: 'DETAILED CHRONOLOGICAL LOG',
+      doc_lbl_name: 'Name',
+      doc_lbl_sex: 'Sex',
+      doc_lbl_dob: 'Date of birth',
+      doc_lbl_age: 'Age',
+      doc_lbl_bweight: 'Birth weight',
+      doc_lbl_bheight: 'Birth height',
+      doc_card_feeds_day: 'Feeds / day',
+      doc_card_diapers_day: 'Diapers / day',
+      doc_card_latest_weight: 'Latest weight',
+      doc_card_bottle_day: 'Bottle / day',
+      doc_total_prefix: 'Total: ',
+      doc_diaper_break_fmt: function (p, k, b) { return 'Pee: ' + p + ' • Poop: ' + k + ' • Both: ' + b; },
+      doc_from_birth: ' from birth',
+      doc_birth_weight_note: 'Birth weight',
+      doc_no_weight: 'No weight logged',
+      doc_bottle_days_sub: 'Avg on bottle days',
+      doc_no_bottle: 'No bottle feeds',
+      doc_col_date: 'Date',
+      doc_col_datetime: 'Date & Time',
+      doc_col_weight: 'Weight',
+      doc_col_change: 'Change',
+      doc_col_height: 'Height',
+      doc_col_notes: 'Notes',
+      doc_col_feeds: 'Feeds',
+      doc_col_bottle: 'Bottle',
+      doc_col_diapers: 'Diapers (P / Po / B)',
+      doc_col_cat: 'Category',
+      doc_col_details: 'Details',
+      doc_empty_period: 'No entries recorded in this period.',
+      doc_page_word: 'Page',
+      doc_log_limit_fmt: function (shown, total) { return 'Showing latest ' + shown + ' of ' + total + ' entries.'; },
+      doc_preview_entries_fmt: function (n) { return 'Entries included in report: ' + n; },
+      doc_toast_web_saved: 'Doctor report saved (open & Print -> Save as PDF)',
       toast_restored_fmt: function (total, f, d, w) {
         return 'Restored ' + total + ' entries (' + f + ' feeds, ' + d + ' diapers, ' + w + ' weights)';
       }
@@ -1677,6 +1970,15 @@
             }
             state.entries = cleanLoaded;
           }
+          if (typeof parsed.profileUpdatedAt === 'number') state.profileUpdatedAt = parsed.profileUpdatedAt;
+          if (parsed.deletedIds && typeof parsed.deletedIds === 'object') state.deletedIds = parsed.deletedIds;
+          if (parsed.wifiSync && typeof parsed.wifiSync === 'object') {
+            state.wifiSync = {
+              enabled: !!parsed.wifiSync.enabled,
+              manualIp: String(parsed.wifiSync.manualIp || ''),
+              lastSyncMs: Number(parsed.wifiSync.lastSyncMs) || 0
+            };
+          }
           if (parsed.timer) state.timer = parsed.timer;
         }
       }
@@ -1691,10 +1993,11 @@
     } catch (e) {
       // Ignore storage restriction errors
     }
+    pushSnapshotToNativeWifi();
   }
 
   function makeId() {
-    return 'id_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+    return 'id_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
   }
 
   function pad(n) {
@@ -1929,9 +2232,11 @@
   window.selectBabySex = function (sex) {
     if (sex !== 'girl' && sex !== 'boy') return;
     state.profile.sex = sex;
+    state.profileUpdatedAt = Date.now();
     safeSave();
     applyTheme();
     renderSexButtons();
+    scheduleWifiAutoSync();
   };
 
   window.selectOnboardingSex = function (sex) {
@@ -2179,6 +2484,7 @@
     document.getElementById('profWeight').value = state.profile.birthWeight || '';
     document.getElementById('profHeight').value = state.profile.birthHeight || '';
     renderSexButtons();
+    renderWifiSyncSettings();
     document.getElementById('backupInfo').textContent = t('saved_entries_prefix') + state.entries.length;
   }
 
@@ -2514,6 +2820,7 @@
       id: editingId || makeId(),
       type: modalMode,
       time: ts,
+      updatedAt: Date.now(),
       comment: comment
     };
 
@@ -2573,9 +2880,13 @@
       }
     }
 
+    if (state.deletedIds && state.deletedIds[entry.id]) {
+      delete state.deletedIds[entry.id];
+    }
     safeSave();
     closeModal();
     renderAll();
+    scheduleWifiAutoSync();
   };
 
   window.toggleDeleteConfirm = function (show) {
@@ -2586,11 +2897,14 @@
 
   window.confirmDeleteEntry = function () {
     if (!editingId) return;
+    if (!state.deletedIds || typeof state.deletedIds !== 'object') state.deletedIds = {};
+    state.deletedIds[editingId] = Date.now();
     state.entries = state.entries.filter(function (e) { return e.id !== editingId; });
     safeSave();
     closeModal();
     renderAll();
     showToast(t('toast_entry_deleted'));
+    scheduleWifiAutoSync();
   };
 
   // --- Night Mode ---
@@ -2624,12 +2938,14 @@
       birthWeight: document.getElementById('obWeight').value.trim(),
       birthHeight: document.getElementById('obHeight').value.trim()
     };
+    state.profileUpdatedAt = Date.now();
     state.onboardingDone = true;
     state.welcomeDismissed = true;
     safeSave();
     closeOnboardingModal();
     renderAll();
     showToast(t('toast_profile_saved'));
+    scheduleWifiAutoSync();
   });
 
   document.getElementById('skipOnboardingBtn').addEventListener('click', function () {
@@ -2648,11 +2964,13 @@
       birthWeight: document.getElementById('profWeight').value.trim(),
       birthHeight: document.getElementById('profHeight').value.trim()
     };
+    state.profileUpdatedAt = Date.now();
     state.onboardingDone = true;
     state.welcomeDismissed = true;
     safeSave();
     renderAll();
     showToast(t('toast_profile_saved'));
+    scheduleWifiAutoSync();
   });
 
   // --- Backup & Restore ---
@@ -2730,10 +3048,13 @@
         : (raw.note !== undefined ? raw.note : ''));
     var comment = String(commentVal || '').trim();
 
+    var updRaw = raw.updatedAt !== undefined ? Number(raw.updatedAt) : NaN;
+    var updatedAt = (!isNaN(updRaw) && updRaw > 0) ? Math.round(updRaw) : ts;
     var entry = {
       id: id,
       type: type,
       time: ts,
+      updatedAt: updatedAt,
       comment: comment
     };
 
@@ -2919,9 +3240,11 @@
     }
 
     closeOnboardingModal();
+    state.profileUpdatedAt = Date.now();
     safeSave();
     renderAll();
     showToast(t('toast_restored_fmt')(normalized.length, feedCount, diaperCount, weightCount));
+    scheduleWifiAutoSync();
     return true;
   }
 
@@ -3053,12 +3376,840 @@
     }
   };
 
+  // --- Backup for Doctor (Pediatrician PDF & Summary Report) ---
+  var selectedDoctorRange = '7';
+
+  function formatShortDate(ts) {
+    var d = new Date(ts);
+    return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear();
+  }
+
+  function formatDobDisplay(dobStr) {
+    if (!dobStr) return '—';
+    var parts = dobStr.split('-');
+    if (parts.length !== 3) return dobStr;
+    return parts[2] + '/' + parts[1] + '/' + parts[0];
+  }
+
+  function formatDecimalLocale(num, decimals) {
+    var s = num.toFixed(decimals);
+    return getLang() === 'el' ? s.replace('.', ',') : s;
+  }
+
+  function buildDoctorReportData(range) {
+    var sorted = getSortedEntries();
+    var now = Date.now();
+    var cutoff = 0;
+    if (range === '7') cutoff = now - 7 * 86400000;
+    else if (range === '30') cutoff = now - 30 * 86400000;
+
+    var inRange = sorted.filter(function (e) {
+      return cutoff === 0 || Number(e.time) >= cutoff;
+    });
+
+    var feeds = [];
+    var diapers = [];
+    var weights = [];
+    var dayBuckets = {};
+    var dayKeysOrdered = [];
+
+    for (var i = 0; i < inRange.length; i++) {
+      var item = inRange[i];
+      var ts = Number(item.time) || now;
+      var d = new Date(ts);
+      var dKey = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+      if (!dayBuckets[dKey]) {
+        dayBuckets[dKey] = {
+          label: formatShortDate(ts),
+          feeds: 0,
+          breastFeeds: 0,
+          bottleFeeds: 0,
+          bottleMl: 0,
+          pee: 0,
+          poop: 0,
+          both: 0
+        };
+        dayKeysOrdered.push(dKey);
+      }
+      var b = dayBuckets[dKey];
+      if (item.type === 'feed') {
+        feeds.push(item);
+        b.feeds++;
+        if (item.feedType === 'bottle') {
+          b.bottleFeeds++;
+          if (item.ml) b.bottleMl += Number(item.ml) || 0;
+        } else {
+          b.breastFeeds++;
+        }
+      } else if (item.type === 'diaper') {
+        diapers.push(item);
+        if (item.diaperType === 'poop') b.poop++;
+        else if (item.diaperType === 'both') b.both++;
+        else b.pee++;
+      } else if (item.type === 'weight') {
+        weights.push(item);
+      }
+    }
+
+    var activeDays = Math.max(1, dayKeysOrdered.length);
+    var feedsPerDay = feeds.length > 0 ? formatDecimalLocale(feeds.length / activeDays, 1) : '0';
+    var diapersPerDay = diapers.length > 0 ? formatDecimalLocale(diapers.length / activeDays, 1) : '0';
+
+    var totalPee = 0;
+    var totalPoop = 0;
+    var totalBoth = 0;
+    for (var di = 0; di < diapers.length; di++) {
+      if (diapers[di].diaperType === 'poop') totalPoop++;
+      else if (diapers[di].diaperType === 'both') totalBoth++;
+      else totalPee++;
+    }
+
+    var bottleDays = 0;
+    var totalBottleMl = 0;
+    for (var bk = 0; bk < dayKeysOrdered.length; bk++) {
+      var db = dayBuckets[dayKeysOrdered[bk]];
+      if (db.bottleMl > 0) {
+        bottleDays++;
+        totalBottleMl += db.bottleMl;
+      }
+    }
+
+    // Weight calculations (all weights sorted ascending for accurate deltas)
+    var allWeightsAsc = sorted.filter(function (e) { return e.type === 'weight'; }).reverse();
+    var birthKg = parseDecimal(state.profile ? state.profile.birthWeight : '');
+    var latestW = allWeightsAsc.length > 0 ? allWeightsAsc[allWeightsAsc.length - 1] : null;
+    var latestKg = latestW ? parseDecimal(latestW.kg) : NaN;
+
+    var latestWeightVal = '—';
+    var latestWeightSub = t('doc_no_weight');
+    if (!isNaN(latestKg) && latestKg > 0) {
+      latestWeightVal = formatWeightKg(latestKg) + ' kg';
+      if (!isNaN(birthKg) && birthKg > 0) {
+        var gainG = Math.round((latestKg - birthKg) * 1000);
+        latestWeightSub = (gainG >= 0 ? '+' : '') + gainG + t('grams_short') + t('doc_from_birth');
+      } else {
+        latestWeightSub = formatShortDate(latestW.time);
+      }
+    } else if (!isNaN(birthKg) && birthKg > 0) {
+      latestWeightVal = formatWeightKg(birthKg) + ' kg';
+      latestWeightSub = t('doc_birth_weight_note');
+    }
+
+    var weightDiffMap = {};
+    for (var wa = 0; wa < allWeightsAsc.length; wa++) {
+      var curKg = parseDecimal(allWeightsAsc[wa].kg);
+      var prevKg = wa > 0 ? parseDecimal(allWeightsAsc[wa - 1].kg) : birthKg;
+      if (!isNaN(curKg) && !isNaN(prevKg) && prevKg > 0) {
+        var dg = Math.round((curKg - prevKg) * 1000);
+        weightDiffMap[allWeightsAsc[wa].id] = (dg >= 0 ? '+' : '') + dg + t('grams_short');
+      }
+    }
+
+    var weightRows = [];
+    for (var wi = 0; wi < weights.length; wi++) {
+      var we = weights[wi];
+      var wKg = parseDecimal(we.kg);
+      var wStr = (!isNaN(wKg) && wKg > 0) ? (formatWeightKg(wKg) + ' kg (' + Math.round(wKg * 1000) + t('grams_short') + ')') : '—';
+      weightRows.push([
+        formatShortDate(we.time),
+        wStr,
+        weightDiffMap[we.id] || '—',
+        we.height ? (we.height + ' cm') : '—',
+        we.comment || ''
+      ]);
+    }
+
+    var dailyRows = [];
+    for (var dIdx = 0; dIdx < dayKeysOrdered.length; dIdx++) {
+      var rowB = dayBuckets[dayKeysOrdered[dIdx]];
+      var feedCol = String(rowB.feeds);
+      var bottleCol = rowB.bottleMl > 0 ? (rowB.bottleMl + ' ml') : (rowB.bottleFeeds > 0 ? (rowB.bottleFeeds + 'x') : '—');
+      var diaperTotal = rowB.pee + rowB.poop + rowB.both;
+      var diaperCol = diaperTotal > 0 ? (diaperTotal + ' (' + rowB.pee + ' / ' + rowB.poop + ' / ' + rowB.both + ')') : '0';
+      dailyRows.push([rowB.label, feedCol, bottleCol, diaperCol]);
+    }
+
+    var maxLogRows = 250;
+    var logSlice = inRange.slice(0, maxLogRows);
+    var logRows = [];
+    for (var li = 0; li < logSlice.length; li++) {
+      var le = logSlice[li];
+      var dtStr = formatShortDate(le.time) + ' ' + formatTime(le.time);
+      var catStr = '';
+      var detParts = [];
+      if (le.type === 'feed') {
+        catStr = t('feed_generic');
+        detParts.push(getFeedLabel(le.feedType));
+        if (le.milkType) detParts.push(translateMilkType(le.milkType));
+        if (le.ml) detParts.push(le.ml + ' ml');
+        var durStr = formatEntryDuration(le);
+        if (durStr) detParts.push(durStr);
+      } else if (le.type === 'diaper') {
+        catStr = t('diaper_word');
+        detParts.push(getDiaperLabel(le.diaperType) || '—');
+      } else if (le.type === 'weight') {
+        catStr = t('weight_word');
+        var lKg = parseDecimal(le.kg);
+        if (!isNaN(lKg) && lKg > 0) detParts.push(formatWeightKg(lKg) + ' kg');
+        if (le.height) detParts.push(t('height_prefix') + le.height + ' cm');
+      }
+      logRows.push([dtStr, catStr, detParts.join(' • '), le.comment || '']);
+    }
+
+    var rangeLabel = range === '7' ? t('doc_range_7_full')
+      : (range === '30' ? t('doc_range_30_full') : t('doc_range_all_full'));
+
+    var sexVal = state.profile.sex === 'boy' ? t('sex_boy')
+      : (state.profile.sex === 'girl' ? t('sex_girl') : '—');
+    var ageVal = formatBabyAge(state.profile.dob) || '—';
+    var bwDisplay = (!isNaN(birthKg) && birthKg > 0) ? (formatWeightKg(birthKg) + ' kg') : '—';
+    var bhDisplay = state.profile.birthHeight ? (state.profile.birthHeight + ' cm') : '—';
+
+    var sexTheme = (state.profile && (state.profile.sex === 'boy' || state.profile.sex === 'girl')) ? state.profile.sex : '';
+    var accentHex = getThemeColors(sexTheme, false).primary;
+
+    return {
+      title: t('doc_pdf_title'),
+      subtitle: t('doc_period_prefix') + rangeLabel + '  •  ' + t('doc_generated_prefix') + formatShortDate(now),
+      accentHex: accentHex,
+      totalEntriesCount: inRange.length,
+      babySectionTitle: t('doc_sec_baby'),
+      babyFields: [
+        { label: t('doc_lbl_name'), value: (state.profile.name && state.profile.name.trim()) ? state.profile.name.trim() : '—' },
+        { label: t('doc_lbl_sex'), value: sexVal },
+        { label: t('doc_lbl_dob'), value: formatDobDisplay(state.profile.dob) },
+        { label: t('doc_lbl_age'), value: ageVal },
+        { label: t('doc_lbl_bweight'), value: bwDisplay },
+        { label: t('doc_lbl_bheight'), value: bhDisplay }
+      ],
+      summarySectionTitle: t('doc_sec_summary'),
+      summaryCards: [
+        { label: t('doc_card_feeds_day'), value: feedsPerDay, sub: t('doc_total_prefix') + feeds.length },
+        { label: t('doc_card_diapers_day'), value: diapersPerDay, sub: t('doc_diaper_break_fmt')(totalPee, totalPoop, totalBoth) },
+        { label: t('doc_card_latest_weight'), value: latestWeightVal, sub: latestWeightSub },
+        { label: t('doc_card_bottle_day'), value: bottleDays > 0 ? (Math.round(totalBottleMl / bottleDays) + ' ml') : '—', sub: bottleDays > 0 ? t('doc_bottle_days_sub') : t('doc_no_bottle') }
+      ],
+      weightSectionTitle: t('doc_sec_weight'),
+      weightHeaders: [t('doc_col_date'), t('doc_col_weight'), t('doc_col_change'), t('doc_col_height'), t('doc_col_notes')],
+      weightRows: weightRows,
+      dailySectionTitle: t('doc_sec_daily'),
+      dailyHeaders: [t('doc_col_date'), t('doc_col_feeds'), t('doc_col_bottle'), t('doc_col_diapers')],
+      dailyRows: dailyRows,
+      logSectionTitle: t('doc_sec_log'),
+      logNote: inRange.length > maxLogRows ? t('doc_log_limit_fmt')(maxLogRows, inRange.length) : '',
+      logHeaders: [t('doc_col_datetime'), t('doc_col_cat'), t('doc_col_details'), t('doc_col_notes')],
+      logRows: logRows,
+      emptyText: t('doc_empty_period'),
+      pageWord: t('doc_page_word')
+    };
+  }
+
+  function buildDoctorPlainText(rep) {
+    var lines = [];
+    lines.push(rep.title);
+    lines.push(rep.subtitle);
+    lines.push('');
+    lines.push('=== ' + rep.babySectionTitle + ' ===');
+    for (var i = 0; i < rep.babyFields.length; i++) {
+      lines.push(rep.babyFields[i].label + ': ' + rep.babyFields[i].value);
+    }
+    lines.push('');
+    lines.push('=== ' + rep.summarySectionTitle + ' ===');
+    for (var j = 0; j < rep.summaryCards.length; j++) {
+      var sc = rep.summaryCards[j];
+      lines.push(sc.label + ': ' + sc.value + (sc.sub ? (' (' + sc.sub + ')') : ''));
+    }
+    if (rep.weightRows.length > 0) {
+      lines.push('');
+      lines.push('=== ' + rep.weightSectionTitle + ' ===');
+      for (var w = 0; w < rep.weightRows.length; w++) {
+        var wr = rep.weightRows[w];
+        lines.push(wr[0] + ' • ' + wr[1] + (wr[2] !== '—' ? (' (' + wr[2] + ')') : '') + (wr[3] !== '—' ? (' • ' + wr[3]) : '') + (wr[4] ? (' — ' + wr[4]) : ''));
+      }
+    }
+    if (rep.dailyRows.length > 0) {
+      lines.push('');
+      lines.push('=== ' + rep.dailySectionTitle + ' ===');
+      for (var d = 0; d < rep.dailyRows.length; d++) {
+        var dr = rep.dailyRows[d];
+        lines.push(dr[0] + ' • ' + rep.dailyHeaders[1] + ': ' + dr[1] + ' • ' + rep.dailyHeaders[2] + ': ' + dr[2] + ' • ' + rep.dailyHeaders[3] + ': ' + dr[3]);
+      }
+    }
+    return lines.join('\n');
+  }
+
+  function buildDoctorPrintableHtml(rep) {
+    function renderTbl(headers, rows) {
+      if (!rows || rows.length === 0) return '<p class="empty">' + escapeHtml(rep.emptyText) + '</p>';
+      var out = '<table><thead><tr>';
+      for (var h = 0; h < headers.length; h++) out += '<th>' + escapeHtml(headers[h]) + '</th>';
+      out += '</tr></thead><tbody>';
+      for (var r = 0; r < rows.length; r++) {
+        out += '<tr>';
+        for (var c = 0; c < rows[r].length; c++) out += '<td>' + escapeHtml(rows[r][c]) + '</td>';
+        out += '</tr>';
+      }
+      out += '</tbody></table>';
+      return out;
+    }
+
+    var babyHtml = '<div class="grid-3">';
+    for (var i = 0; i < rep.babyFields.length; i++) {
+      babyHtml += '<div><div class="lbl">' + escapeHtml(rep.babyFields[i].label) + '</div><div class="val">' + escapeHtml(rep.babyFields[i].value) + '</div></div>';
+    }
+    babyHtml += '</div>';
+
+    var cardsHtml = '<div class="grid-2">';
+    for (var j = 0; j < rep.summaryCards.length; j++) {
+      var sc = rep.summaryCards[j];
+      cardsHtml += '<div class="scard"><div class="lbl">' + escapeHtml(sc.label) + '</div><div class="big">' + escapeHtml(sc.value) + '</div><div class="sub">' + escapeHtml(sc.sub) + '</div></div>';
+    }
+    cardsHtml += '</div>';
+
+    return '<!DOCTYPE html><html lang="' + getLang() + '"><head><meta charset="UTF-8"><title>' + escapeHtml(rep.title) + '</title><style>' +
+      'body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#241F1C;margin:24px;max-width:820px;}' +
+      '.banner{background:' + rep.accentHex + ';color:#fff;padding:18px 20px;border-radius:12px;margin-bottom:18px;}' +
+      '.banner h1{margin:0 0 4px;font-size:20px;}.banner div{font-size:13px;opacity:.92;}' +
+      'h2{font-size:13px;color:' + rep.accentHex + ';border-bottom:2px solid #EAE2DC;padding-bottom:4px;margin:20px 0 10px;}' +
+      '.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;background:#FAF7F5;border:1px solid #E5DDD7;border-radius:10px;padding:12px;}' +
+      '.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}' +
+      '.scard{border:1px solid #E5DDD7;border-radius:10px;padding:10px 12px;}' +
+      '.lbl{font-size:11px;font-weight:700;color:#6E6560;}.val{font-size:14px;font-weight:700;margin-top:2px;}' +
+      '.big{font-size:18px;font-weight:800;margin-top:2px;}.sub{font-size:11px;color:#6E6560;margin-top:2px;}' +
+      'table{width:100%;border-collapse:collapse;font-size:12px;}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #EAE2DC;vertical-align:top;}' +
+      'th{background:#F7F2EE;font-weight:700;}.empty{font-size:12px;color:#756B66;font-style:italic;}' +
+      '@media print{body{margin:0;}}' +
+      '</style></head><body>' +
+      '<div class="banner"><h1>' + escapeHtml(rep.title) + '</h1><div>' + escapeHtml(rep.subtitle) + '</div></div>' +
+      '<h2>' + escapeHtml(rep.babySectionTitle) + '</h2>' + babyHtml +
+      '<h2>' + escapeHtml(rep.summarySectionTitle) + '</h2>' + cardsHtml +
+      '<h2>' + escapeHtml(rep.weightSectionTitle) + '</h2>' + renderTbl(rep.weightHeaders, rep.weightRows) +
+      '<h2>' + escapeHtml(rep.dailySectionTitle) + '</h2>' + renderTbl(rep.dailyHeaders, rep.dailyRows) +
+      '<h2>' + escapeHtml(rep.logSectionTitle) + '</h2>' +
+      (rep.logNote ? ('<p class="empty">' + escapeHtml(rep.logNote) + '</p>') : '') +
+      renderTbl(rep.logHeaders, rep.logRows) +
+      '</body></html>';
+  }
+
+  function renderDoctorPreview() {
+    var box = document.getElementById('doctorPreviewBox');
+    if (!box) return;
+    var rep = buildDoctorReportData(selectedDoctorRange);
+    var html = '<div style="font-weight:700; color:var(--text);">' + escapeHtml(t('doc_preview_entries_fmt')(rep.totalEntriesCount)) + '</div>';
+    html += '<div class="doctor-preview-grid">';
+    for (var i = 0; i < rep.summaryCards.length; i++) {
+      var sc = rep.summaryCards[i];
+      html += '<div class="doctor-preview-stat">';
+      html += '<div class="d-lbl">' + escapeHtml(sc.label) + '</div>';
+      html += '<div class="d-val">' + escapeHtml(sc.value) + '</div>';
+      html += '<div class="d-sub">' + escapeHtml(sc.sub) + '</div>';
+      html += '</div>';
+    }
+    html += '</div>';
+    box.innerHTML = html;
+  }
+
+  function makeDoctorFileName(ext) {
+    var today = new Date();
+    var prefix = getLang() === 'en' ? 'doctor_report_' : 'anafora_giatrou_';
+    return prefix + today.getFullYear() + '-' + pad(today.getMonth() + 1) + '-' + pad(today.getDate()) + '.' + ext;
+  }
+
+  window.openDoctorModal = function () {
+    selectDoctorRange(selectedDoctorRange);
+    document.getElementById('doctorModal').classList.add('open');
+  };
+
+  window.closeDoctorModal = function () {
+    document.getElementById('doctorModal').classList.remove('open');
+  };
+
+  window.selectDoctorRange = function (range) {
+    selectedDoctorRange = range;
+    var btns = document.querySelectorAll('[data-doc-range]');
+    for (var i = 0; i < btns.length; i++) {
+      if (btns[i].getAttribute('data-doc-range') === range) btns[i].classList.add('active');
+      else btns[i].classList.remove('active');
+    }
+    renderDoctorPreview();
+  };
+
+  window.saveDoctorPdf = function () {
+    var rep = buildDoctorReportData(selectedDoctorRange);
+    var fname = makeDoctorFileName('pdf');
+    try {
+      if (window.AndroidBridge && typeof window.AndroidBridge.saveDoctorReportPdf === 'function') {
+        window.AndroidBridge.saveDoctorReportPdf(fname, JSON.stringify(rep));
+        return;
+      }
+    } catch (e) {}
+
+    // Browser fallback: download standalone printable HTML (Print -> Save as PDF)
+    try {
+      var htmlDoc = buildDoctorPrintableHtml(rep);
+      var blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = makeDoctorFileName('html');
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      showToast(t('doc_toast_web_saved'));
+    } catch (e) {
+      copyDoctorSummaryText();
+    }
+  };
+
+  window.shareDoctorPdf = function () {
+    var rep = buildDoctorReportData(selectedDoctorRange);
+    var fname = makeDoctorFileName('pdf');
+    try {
+      if (window.AndroidBridge && typeof window.AndroidBridge.shareDoctorReportPdf === 'function') {
+        window.AndroidBridge.shareDoctorReportPdf(fname, JSON.stringify(rep));
+        return;
+      }
+    } catch (e) {}
+
+    // Browser fallback: open printable report in new tab (or download)
+    try {
+      var htmlDoc = buildDoctorPrintableHtml(rep);
+      var w = window.open('', '_blank');
+      if (w) {
+        w.document.open();
+        w.document.write(htmlDoc);
+        w.document.close();
+        setTimeout(function () { try { w.print(); } catch (e) {} }, 350);
+        return;
+      }
+    } catch (e) {}
+    saveDoctorPdf();
+  };
+
+  window.copyDoctorSummaryText = function () {
+    var rep = buildDoctorReportData(selectedDoctorRange);
+    var text = buildDoctorPlainText(rep);
+    try {
+      if (window.AndroidBridge && typeof window.AndroidBridge.copyToClipboard === 'function') {
+        window.AndroidBridge.copyToClipboard(text);
+        return;
+      }
+    } catch (e) {}
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        showToast(t('toast_copied'));
+      }, function () {
+        showToast(t('toast_select_copy'));
+      });
+    } else {
+      try {
+        var tmp = document.createElement('textarea');
+        tmp.value = text;
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand('copy');
+        document.body.removeChild(tmp);
+        showToast(t('toast_copied'));
+      } catch (err) {
+        showToast(t('toast_select_copy'));
+      }
+    }
+  };
+
   // Backdrop closes
   document.getElementById('entryModal').addEventListener('click', function (e) {
     if (e.target === this) closeModal();
   });
   document.getElementById('backupModal').addEventListener('click', function (e) {
     if (e.target === this) closeBackupModal();
+  });
+  document.getElementById('doctorModal').addEventListener('click', function (e) {
+    if (e.target === this) closeDoctorModal();
+  });
+
+  // --- Local Home Wi-Fi Sync (2 Phones, Zero Cloud) ---
+  var wifiStatusCache = { running: false, localIp: '', localAddress: '', deviceName: '', peers: [] };
+  var wifiUiState = 'idle'; // 'idle' | 'syncing' | 'error'
+  var wifiErrorMsg = '';
+  var wifiAutoSyncTimer = null;
+  var wifiAutoSyncedPeers = {};
+
+  function hasProfileContent(p) {
+    if (!p || typeof p !== 'object') return false;
+    return !!(
+      (p.name && String(p.name).trim()) ||
+      p.sex === 'boy' ||
+      p.sex === 'girl' ||
+      p.dob ||
+      (p.birthWeight && String(p.birthWeight).trim()) ||
+      (p.birthHeight && String(p.birthHeight).trim())
+    );
+  }
+
+  function buildWifiSnapshotJson() {
+    return JSON.stringify({
+      app: 'ImerologioMorou',
+      version: 2,
+      deviceName: (wifiStatusCache && wifiStatusCache.deviceName) ? wifiStatusCache.deviceName : '',
+      profile: state.profile,
+      profileUpdatedAt: Number(state.profileUpdatedAt) || (hasProfileContent(state.profile) ? 1 : 0),
+      entries: state.entries,
+      deletedIds: state.deletedIds || {}
+    });
+  }
+
+  function pushSnapshotToNativeWifi() {
+    try {
+      if (window.AndroidBridge && typeof window.AndroidBridge.updateWifiSnapshot === 'function') {
+        window.AndroidBridge.updateWifiSnapshot(buildWifiSnapshotJson());
+      }
+    } catch (e) {}
+  }
+
+  function mergeRemoteSnapshot(remoteObj) {
+    if (!remoteObj || typeof remoteObj !== 'object') return false;
+    var remoteEntries = Array.isArray(remoteObj.entries) ? remoteObj.entries : [];
+    var remoteDeleted = (remoteObj.deletedIds && typeof remoteObj.deletedIds === 'object') ? remoteObj.deletedIds : {};
+    var remoteProfile = (remoteObj.profile && typeof remoteObj.profile === 'object') ? remoteObj.profile : null;
+
+    var changed = false;
+
+    // 1. Merge deleted tombstones (keep highest deletion timestamp per id)
+    if (!state.deletedIds || typeof state.deletedIds !== 'object') state.deletedIds = {};
+    var mergedDeleted = {};
+    var k;
+    for (k in state.deletedIds) {
+      if (Object.prototype.hasOwnProperty.call(state.deletedIds, k)) {
+        mergedDeleted[k] = Number(state.deletedIds[k]) || 0;
+      }
+    }
+    for (k in remoteDeleted) {
+      if (Object.prototype.hasOwnProperty.call(remoteDeleted, k)) {
+        var rDel = Number(remoteDeleted[k]) || 0;
+        var lDel = mergedDeleted[k] || 0;
+        if (rDel > lDel) {
+          mergedDeleted[k] = rDel;
+          changed = true;
+        }
+      }
+    }
+
+    // 2. Merge entries by id (newest updatedAt wins; deletion wins if >= updatedAt)
+    var localMap = {};
+    for (var i = 0; i < state.entries.length; i++) {
+      var le = state.entries[i];
+      if (!le || !le.id) continue;
+      if (!le.updatedAt) le.updatedAt = le.time || Date.now();
+      localMap[le.id] = le;
+    }
+
+    var remoteMap = {};
+    var remUsed = {};
+    for (var j = 0; j < remoteEntries.length; j++) {
+      var normR = normalizeEntry(remoteEntries[j], '', remUsed);
+      if (normR && normR.id) remoteMap[normR.id] = normR;
+    }
+
+    var allIds = {};
+    for (k in localMap) {
+      if (Object.prototype.hasOwnProperty.call(localMap, k)) allIds[k] = true;
+    }
+    for (k in remoteMap) {
+      if (Object.prototype.hasOwnProperty.call(remoteMap, k)) allIds[k] = true;
+    }
+
+    var mergedList = [];
+    for (k in allIds) {
+      var loc = localMap[k] || null;
+      var rem = remoteMap[k] || null;
+      var locUpd = loc ? (Number(loc.updatedAt) || Number(loc.time) || 1) : 0;
+      var remUpd = rem ? (Number(rem.updatedAt) || Number(rem.time) || 1) : 0;
+      var delTs = mergedDeleted[k] || 0;
+
+      var winner = null;
+      var winnerUpd = 0;
+      if (loc && rem) {
+        if (remUpd > locUpd) {
+          winner = rem;
+          winnerUpd = remUpd;
+          changed = true;
+        } else {
+          winner = loc;
+          winnerUpd = locUpd;
+        }
+      } else if (rem) {
+        winner = rem;
+        winnerUpd = remUpd;
+        changed = true;
+      } else if (loc) {
+        winner = loc;
+        winnerUpd = locUpd;
+      }
+
+      if (!winner) continue;
+      if (delTs >= winnerUpd) {
+        if (loc) changed = true;
+        continue;
+      }
+      mergedList.push(winner);
+    }
+
+    // 3. Merge baby profile (newest profileUpdatedAt wins)
+    var localHasProf = hasProfileContent(state.profile);
+    var remoteHasProf = hasProfileContent(remoteProfile);
+    var locProfUpd = Number(state.profileUpdatedAt) || (localHasProf ? 1 : 0);
+    var remProfUpd = Number(remoteObj.profileUpdatedAt) || (remoteHasProf ? 1 : 0);
+
+    if (remoteHasProf && (remProfUpd > locProfUpd || !localHasProf)) {
+      state.profile = {
+        name: String(remoteProfile.name || ''),
+        sex: (remoteProfile.sex === 'boy' || remoteProfile.sex === 'girl') ? remoteProfile.sex : '',
+        dob: String(remoteProfile.dob || ''),
+        birthWeight: String(remoteProfile.birthWeight || ''),
+        birthHeight: String(remoteProfile.birthHeight || '')
+      };
+      state.profileUpdatedAt = remProfUpd;
+      state.onboardingDone = true;
+      state.welcomeDismissed = true;
+      closeOnboardingModal();
+      changed = true;
+    }
+
+    state.deletedIds = mergedDeleted;
+    if (changed) {
+      state.entries = mergedList;
+      if (mergedList.length > 0) {
+        state.onboardingDone = true;
+        state.welcomeDismissed = true;
+        closeOnboardingModal();
+      }
+    }
+    return changed;
+  }
+
+  function updateWifiStatusUi() {
+    var addrEl = document.getElementById('wifiMyAddress');
+    var statusEl = document.getElementById('wifiSyncStatus');
+    if (!statusEl) return;
+
+    statusEl.classList.remove('ok', 'err');
+    var enabled = !!(state.wifiSync && state.wifiSync.enabled);
+
+    if (addrEl) {
+      if (enabled && wifiStatusCache.localAddress) {
+        addrEl.textContent = t('wifi_my_addr_prefix') + wifiStatusCache.localAddress;
+        addrEl.classList.remove('hidden');
+      } else {
+        addrEl.classList.add('hidden');
+      }
+    }
+
+    if (!enabled) {
+      statusEl.textContent = t('wifi_status_off');
+      return;
+    }
+
+    if (wifiUiState === 'syncing') {
+      statusEl.textContent = t('wifi_status_syncing');
+      return;
+    }
+    if (wifiUiState === 'error' && wifiErrorMsg) {
+      statusEl.textContent = wifiErrorMsg;
+      statusEl.classList.add('err');
+      return;
+    }
+
+    var peers = Array.isArray(wifiStatusCache.peers) ? wifiStatusCache.peers : [];
+    if (state.wifiSync.lastSyncMs > 0) {
+      var text = t('wifi_status_synced_prefix') + formatTime(state.wifiSync.lastSyncMs);
+      if (peers.length > 0) {
+        text += ' • ' + peers[0].name;
+      }
+      statusEl.textContent = text;
+      statusEl.classList.add('ok');
+      return;
+    }
+
+    if (peers.length > 0) {
+      var names = [];
+      for (var i = 0; i < peers.length; i++) {
+        names.push(peers[i].name || peers[i].host);
+      }
+      statusEl.textContent = t('wifi_status_found_prefix') + names.join(', ');
+      statusEl.classList.add('ok');
+    } else {
+      statusEl.textContent = t('wifi_status_searching');
+    }
+  }
+
+  function renderWifiSyncSettings() {
+    if (!state.wifiSync) state.wifiSync = { enabled: false, manualIp: '', lastSyncMs: 0 };
+    var sw = document.getElementById('wifiSyncSwitch');
+    var ipEl = document.getElementById('wifiManualIp');
+    if (sw) sw.checked = !!state.wifiSync.enabled;
+    if (ipEl && document.activeElement !== ipEl) {
+      ipEl.value = state.wifiSync.manualIp || '';
+    }
+    if (state.wifiSync.manualIp) {
+      var box = document.getElementById('wifiManualBox');
+      if (box) box.classList.remove('hidden');
+    }
+    updateWifiStatusUi();
+  }
+
+  window.toggleManualIpBox = function () {
+    var box = document.getElementById('wifiManualBox');
+    if (box) box.classList.toggle('hidden');
+  };
+
+  window.saveManualWifiIp = function () {
+    var ipEl = document.getElementById('wifiManualIp');
+    if (!state.wifiSync) state.wifiSync = { enabled: false, manualIp: '', lastSyncMs: 0 };
+    state.wifiSync.manualIp = ipEl ? ipEl.value.trim() : '';
+    safeSave();
+  };
+
+  function startOrStopNativeWifiSync() {
+    var enabled = !!(state.wifiSync && state.wifiSync.enabled);
+    try {
+      if (window.AndroidBridge && typeof window.AndroidBridge.setWifiSyncEnabled === 'function') {
+        window.AndroidBridge.setWifiSyncEnabled(enabled, buildWifiSnapshotJson());
+      }
+    } catch (e) {}
+  }
+
+  function scheduleWifiAutoSync() {
+    if (!state.wifiSync || !state.wifiSync.enabled) return;
+    var peers = Array.isArray(wifiStatusCache.peers) ? wifiStatusCache.peers : [];
+    var hasTarget = peers.length > 0 || !!(state.wifiSync.manualIp && state.wifiSync.manualIp.trim());
+    if (!hasTarget) return;
+    if (wifiAutoSyncTimer) clearTimeout(wifiAutoSyncTimer);
+    wifiAutoSyncTimer = setTimeout(function () {
+      runWifiSync(false);
+    }, 650);
+  }
+
+  function runWifiSync(manual) {
+    if (!window.AndroidBridge || typeof window.AndroidBridge.syncOverWifi !== 'function') {
+      if (manual) {
+        wifiUiState = 'error';
+        wifiErrorMsg = t('wifi_err_android_only');
+        updateWifiStatusUi();
+        showToast(wifiErrorMsg);
+      }
+      return;
+    }
+
+    var ipEl = document.getElementById('wifiManualIp');
+    if (ipEl && state.wifiSync) {
+      state.wifiSync.manualIp = ipEl.value.trim();
+    }
+    if (!state.wifiSync.enabled) {
+      state.wifiSync.enabled = true;
+      var sw = document.getElementById('wifiSyncSwitch');
+      if (sw) sw.checked = true;
+      safeSave();
+    }
+
+    wifiUiState = 'syncing';
+    wifiErrorMsg = '';
+    updateWifiStatusUi();
+    try {
+      window.AndroidBridge.syncOverWifi(
+        buildWifiSnapshotJson(),
+        (state.wifiSync && state.wifiSync.manualIp) ? state.wifiSync.manualIp : '',
+        !!manual
+      );
+    } catch (e) {
+      wifiUiState = 'error';
+      wifiErrorMsg = t('wifi_err_connect');
+      updateWifiStatusUi();
+    }
+  }
+
+  window.triggerWifiSyncNow = function () {
+    runWifiSync(true);
+  };
+
+  window.onNativeWifiStatus = function (statusObj) {
+    if (!statusObj || typeof statusObj !== 'object') return;
+    wifiStatusCache = statusObj;
+    if (wifiUiState === 'error' && Array.isArray(statusObj.peers) && statusObj.peers.length > 0) {
+      wifiUiState = 'idle';
+      wifiErrorMsg = '';
+    }
+    updateWifiStatusUi();
+
+    // Auto-sync once when a new peer appears on the same home Wi-Fi
+    if (state.wifiSync && state.wifiSync.enabled && Array.isArray(statusObj.peers)) {
+      for (var i = 0; i < statusObj.peers.length; i++) {
+        var pid = statusObj.peers[i].id || statusObj.peers[i].host;
+        if (pid && !wifiAutoSyncedPeers[pid]) {
+          wifiAutoSyncedPeers[pid] = true;
+          scheduleWifiAutoSync();
+          break;
+        }
+      }
+    }
+  };
+
+  window.onNativeWifiData = function (payload) {
+    if (!payload || !payload.snapshot) return;
+    try {
+      var remoteObj = JSON.parse(String(payload.snapshot));
+      var changed = mergeRemoteSnapshot(remoteObj);
+      state.wifiSync.lastSyncMs = Date.now();
+      wifiUiState = 'idle';
+      wifiErrorMsg = '';
+      safeSave();
+      if (changed) {
+        renderAll();
+        if (!payload.initiatedByUs) {
+          showToast(t('toast_wifi_received'));
+        }
+      } else {
+        updateWifiStatusUi();
+      }
+    } catch (e) {}
+  };
+
+  window.onNativeWifiSyncResult = function (res) {
+    if (!res || typeof res !== 'object') return;
+    if (res.ok) {
+      state.wifiSync.lastSyncMs = Date.now();
+      wifiUiState = 'idle';
+      wifiErrorMsg = '';
+      safeSave();
+      updateWifiStatusUi();
+      if (res.manual) showToast(t('toast_wifi_synced'));
+    } else {
+      var code = res.error || '';
+      var msg = code === 'no_wifi' ? t('wifi_err_no_wifi')
+        : (code === 'no_peer' ? t('wifi_err_no_peer') : t('wifi_err_connect'));
+      if (res.manual) {
+        wifiUiState = 'error';
+        wifiErrorMsg = msg;
+        updateWifiStatusUi();
+        showToast(msg);
+      } else {
+        wifiUiState = 'idle';
+        updateWifiStatusUi();
+      }
+    }
+  };
+
+  document.getElementById('wifiSyncSwitch').addEventListener('change', function (e) {
+    if (!state.wifiSync) state.wifiSync = { enabled: false, manualIp: '', lastSyncMs: 0 };
+    state.wifiSync.enabled = !!e.target.checked;
+    wifiUiState = 'idle';
+    wifiErrorMsg = '';
+    wifiAutoSyncedPeers = {};
+    safeSave();
+    startOrStopNativeWifiSync();
+    updateWifiStatusUi();
+    showToast(state.wifiSync.enabled ? t('toast_wifi_on') : t('toast_wifi_off'));
   });
 
   // Init & live tick
@@ -3069,6 +4220,7 @@
   }
   syncWakeLock();
   syncNativeTimer();
+  startOrStopNativeWifiSync();
   setInterval(function () {
     if (state.timer.running) renderTimer();
     if (currentTab === 'home') renderHome();

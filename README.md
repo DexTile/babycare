@@ -1,20 +1,11 @@
-# Ημερολόγιο Μωρού — Android Project
+# Ημερολόγιο Μωρού — Android Project (with Local Home Wi-Fi Sync)
 
-Complete native Android project wrapping your Greek **Ημερολόγιο Μωρού** app:
-- **First-Launch Baby Info Setup:** Prompts for Name, Sex (Αγόρι / Κορίτσι), Birth Date, Birth Weight, and Birth Height on first open (can be edited anytime in Settings).
-- **Automatic Theme by Sex:** Selecting Αγόρι or Κορίτσι automatically adjusts the app's day & night color palette and Android system bars.
-- **Simple In-App Timer with Exact Save:** Original clean timer (`Έναρξη` / `Παύση` / `Συνέχεια`, `Αποθήκευση`, `Μηδενισμός`) that saves the exact `MM:SS` time displayed.
-- **Stays Awake When Running or Paused:** Keeps the screen on automatically (`FLAG_KEEP_SCREEN_ON`) while the timer is active or paused, releasing on reset/save.
-- **Lock-Screen & Status-Bar Timer:** Live chronometer on the Android lock screen with **Έναρξη**, **Παύση**, and **Διακοπή** buttons synced directly with the app.
-- **Native JSON Backup & Restore + Custom App Icons** across all Android densities (`mdpi`–`xxxhdpi`) and Adaptive Icons.
+Complete native Android project wrapping your Greek/English **Ημερολόγιο Μωρού** app:
+- **Local Home Wi-Fi Sync (2 Phones — Zero Cloud, Zero Accounts):** Built-in native peer discovery (`NsdManager` + UDP LAN broadcast + optional manual IP fallback) and direct TCP two-way smart merging (`LocalSyncManager.kt`). Both phones sync feeds, diapers, weights, edits, deletions, and baby profile directly over your home Wi-Fi with no Firebase, no URLs, and no internet required.
+- **Graphic Lock-Screen & Status-Bar Timer:** Custom `RemoteViews` timer matching the in-app design, baby theme color (Pink/Blue/Neutral), language (EL/EN), and dark mode, with Start/Pause/Resume, Save, and Clear controls.
+- **2-Row Responsive In-App Timer:** Start/Pause + Save on row 1, Clear below, saving exact `MM:SS` duration and keeping the screen awake while running or paused.
+- **First-Launch Baby Info Setup, Bilingual Support (Ελληνικά / English), Full JSON Backup & Restore, and **Backup for Doctor (PDF)** (pediatrician summary report with Save PDF, Share PDF, and Text Summary).**
 
-## Option 1: Compile via GitHub Actions (No Android Studio Needed)
-1. Unzip `ImerologioMorou_Android_v14.zip`.
-2. Upload all files and folders (including `.github/workflows/build-apk.yml`) to the **root** of your GitHub repository.
-3. Open the **Actions** tab -> **Build Android APK** -> wait ~2–3 minutes -> download **ImerologioMorou-APK** under **Artifacts**.
-4. Unzip the downloaded artifact and install `app-debug.apk` on your Android phone.
-
-## Option 2: Compile in Android Studio (PC)
-1. Unzip `ImerologioMorou_Android_v14.zip` and open the folder in Android Studio.
-2. Wait for Gradle sync (JDK 17, Android SDK 36).
-3. Click **Build -> Build Bundle(s) / APK(s) -> Build APK(s)**.
+## Compile via GitHub Actions
+1. Unzip `ImerologioMorou_Android_v18.zip` and upload the files to the root of your GitHub repository (including `app/src/main/java/com/imerologiomorou/app/LocalSyncManager.kt`).
+2. Open **Actions -> Build Android APK** -> download **ImerologioMorou-APK** and install `app-debug.apk` on both phones.

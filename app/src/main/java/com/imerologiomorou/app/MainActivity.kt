@@ -25,9 +25,13 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import org.json.JSONObject
+import java.io.File
+import java.io.FileOutputStream
 import java.io.OutputStream
 
 class MainActivity : AppCompatActivity() {
@@ -36,12 +40,16 @@ class MainActivity : AppCompatActivity() {
     private lateinit var webView: WebView
     private var fileChooserCallback: ValueCallback<Array<Uri>>? = null
     private var pendingBackupJson: String? = null
+    private var pendingDoctorPdfBytes: ByteArray? = null
     @Volatile
     private var pendingRestoreJson: String? = null
     private var pendingTimerSync: Pair<Boolean, Long>? = null
     private var askedNotifPermissionThisSession = false
     private var webPageLoaded = false
     private var pendingOpenSaveTimer = false
+    private lateinit var localSyncManager: LocalSyncManager
+    @Volatile
+    private var wifiSyncEnabled = false
 
     private val notifPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -91,6 +99,34 @@ class MainActivity : AppCompatActivity() {
                 Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
             } catch (e: Exception) {
                 val msg = if (TimerForegroundService.currentLang == "en") "Error saving backup" else "Σφάλμα αποθήκευσης αντιγράφου"
+                Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private val createDoctorPdfLauncher = registerForActivityResult(
+        ActivityResultContracts.CreateDocument("application/pdf")
+    ) { uri ->
+        val pdfBytes = pendingDoctorPdfBytes
+        pendingDoctorPdfBytes = null
+        if (uri != null && pdfBytes != null) {
+            try {
+                val stream: OutputStream? = try {
+                    contentResolver.openOutputStream(uri, "wt")
+                } catch (_: Exception) {
+                    contentResolver.openOutputStream(uri, "w")
+                }
+                if (stream == null) {
+                    throw IllegalStateException("Cannot open output stream")
+                }
+                stream.use { out ->
+                    out.write(pdfBytes)
+                    out.flush()
+                }
+                val msg = if (TimerForegroundService.currentLang == "en") "Doctor report PDF saved" else "Η αναφορά για τον γιατρό αποθηκεύτηκε (PDF)"
+                Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+            } catch (e: Exception) {
+                val msg = if (TimerForegroundService.currentLang == "en") "Error saving PDF report" else "Σφάλμα αποθήκευσης PDF"
                 Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
             }
         }
@@ -159,6 +195,13 @@ class MainActivity : AppCompatActivity() {
                     pendingOpenSaveTimer = false
                     triggerSaveTimerFromNotification()
                 }
+                if (wifiSyncEnabled && ::localSyncManager.isInitialized) {
+                    val literal = JSONObject.quote(localSyncManager.getStatusJson().toString())
+                    webView.evaluateJavascript(
+                        "if(window.onNativeWifiStatus){window.onNativeWifiStatus(JSON.parse($literal));}",
+                        null
+                    )
+                }
             }
         }
         webView.webChromeClient = object : WebChromeClient() {
@@ -182,6 +225,54 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+
+        localSyncManager = LocalSyncManager(
+            context = this,
+            onStateChanged = { statusObj ->
+                val literal = JSONObject.quote(statusObj.toString())
+                runOnUiThread {
+                    if (webPageLoaded) {
+                        webView.evaluateJavascript(
+                            "if(window.onNativeWifiStatus){window.onNativeWifiStatus(JSON.parse($literal));}",
+                            null
+                        )
+                    }
+                }
+            },
+            onRemoteSnapshotReceived = { remoteJson, peerLabel, initiatedByUs ->
+                val payload = JSONObject().apply {
+                    put("snapshot", remoteJson)
+                    put("peer", peerLabel)
+                    put("initiatedByUs", initiatedByUs)
+                }
+                val literal = JSONObject.quote(payload.toString())
+                runOnUiThread {
+                    if (webPageLoaded) {
+                        webView.evaluateJavascript(
+                            "if(window.onNativeWifiData){window.onNativeWifiData(JSON.parse($literal));}",
+                            null
+                        )
+                    }
+                }
+            },
+            onSyncFinished = { ok, errorCode, syncedCount, manual ->
+                val payload = JSONObject().apply {
+                    put("ok", ok)
+                    put("error", errorCode)
+                    put("count", syncedCount)
+                    put("manual", manual)
+                }
+                val literal = JSONObject.quote(payload.toString())
+                runOnUiThread {
+                    if (webPageLoaded) {
+                        webView.evaluateJavascript(
+                            "if(window.onNativeWifiSyncResult){window.onNativeWifiSyncResult(JSON.parse($literal));}",
+                            null
+                        )
+                    }
+                }
+            }
+        )
 
         webView.addJavascriptInterface(AndroidBridge(), "AndroidBridge")
         webView.loadUrl("file:///android_asset/index.html")
@@ -259,7 +350,24 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        if (wifiSyncEnabled && ::localSyncManager.isInitialized) {
+            localSyncManager.start()
+        }
+    }
+
+    override fun onStop() {
+        if (::localSyncManager.isInitialized) {
+            localSyncManager.stop()
+        }
+        super.onStop()
+    }
+
     override fun onDestroy() {
+        if (::localSyncManager.isInitialized) {
+            localSyncManager.stop()
+        }
         TimerForegroundService.onTimerStateChanged = null
         super.onDestroy()
     }
@@ -351,6 +459,76 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
+        fun saveDoctorReportPdf(fileName: String, reportJson: String) {
+            Thread {
+                try {
+                    val bytes = DoctorReportPdfGenerator.generatePdfBytes(reportJson)
+                    runOnUiThread {
+                        pendingDoctorPdfBytes = bytes
+                        try {
+                            createDoctorPdfLauncher.launch(fileName)
+                        } catch (e: Exception) {
+                            pendingDoctorPdfBytes = null
+                            val msg = if (TimerForegroundService.currentLang == "en") "Could not save PDF" else "Δεν ήταν δυνατή η αποθήκευση PDF"
+                            Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                } catch (e: Exception) {
+                    runOnUiThread {
+                        val msg = if (TimerForegroundService.currentLang == "en") "Error creating PDF report" else "Σφάλμα δημιουργίας αναφοράς PDF"
+                        Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }.start()
+        }
+
+        @JavascriptInterface
+        fun shareDoctorReportPdf(fileName: String, reportJson: String) {
+            Thread {
+                try {
+                    val bytes = DoctorReportPdfGenerator.generatePdfBytes(reportJson)
+                    val safeName = fileName.replace(Regex("[^a-zA-Z0-9._-]"), "_")
+                    val dir = File(cacheDir, "reports")
+                    if (!dir.exists()) dir.mkdirs()
+                    val pdfFile = File(dir, if (safeName.endsWith(".pdf")) safeName else "$safeName.pdf")
+                    FileOutputStream(pdfFile).use { out ->
+                        out.write(bytes)
+                        out.flush()
+                    }
+                    val uri = FileProvider.getUriForFile(
+                        this@MainActivity,
+                        "${packageName}.fileprovider",
+                        pdfFile
+                    )
+                    runOnUiThread {
+                        try {
+                            val isEn = (TimerForegroundService.currentLang == "en")
+                            val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                                type = "application/pdf"
+                                putExtra(Intent.EXTRA_STREAM, uri)
+                                putExtra(
+                                    Intent.EXTRA_SUBJECT,
+                                    if (isEn) "Baby Diary — Doctor Report" else "Ημερολόγιο Μωρού — Αναφορά για Παιδίατρο"
+                                )
+                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            }
+                            val chooserTitle = if (isEn) "Share Doctor Report" else "Αποστολή Αναφοράς στον Γιατρό"
+                            startActivity(Intent.createChooser(shareIntent, chooserTitle))
+                        } catch (e: Exception) {
+                            val msg = if (TimerForegroundService.currentLang == "en") "Could not share PDF" else "Δεν ήταν δυνατή η αποστολή PDF"
+                            Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                } catch (e: Exception) {
+                    runOnUiThread {
+                        val msg = if (TimerForegroundService.currentLang == "en") "Error creating PDF report" else "Σφάλμα δημιουργίας αναφοράς PDF"
+                        Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }.start()
+        }
+
+        @JavascriptInterface
         fun saveBackupFile(fileName: String, jsonContent: String) {
             runOnUiThread {
                 pendingBackupJson = jsonContent
@@ -397,6 +575,53 @@ class MainActivity : AppCompatActivity() {
             }
             TimerForegroundService.currentTheme = normalized
             refreshNotificationUi()
+        }
+
+        @JavascriptInterface
+        fun setWifiSyncEnabled(enabled: Boolean, snapshotJson: String) {
+            wifiSyncEnabled = enabled
+            if (::localSyncManager.isInitialized) {
+                localSyncManager.updateLocalSnapshot(snapshotJson)
+                if (enabled) {
+                    localSyncManager.start()
+                } else {
+                    localSyncManager.stop()
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun updateWifiSnapshot(snapshotJson: String) {
+            if (::localSyncManager.isInitialized) {
+                localSyncManager.updateLocalSnapshot(snapshotJson)
+            }
+        }
+
+        @JavascriptInterface
+        fun syncOverWifi(snapshotJson: String, manualAddress: String, manualTrigger: Boolean) {
+            if (::localSyncManager.isInitialized) {
+                if (!localSyncManager.isRunning()) {
+                    wifiSyncEnabled = true
+                    localSyncManager.start()
+                }
+                localSyncManager.syncNow(snapshotJson, manualAddress, manualTrigger)
+            }
+        }
+
+        @JavascriptInterface
+        fun refreshWifiPeers() {
+            if (::localSyncManager.isInitialized && localSyncManager.isRunning()) {
+                localSyncManager.triggerDiscoveryPing()
+            }
+        }
+
+        @JavascriptInterface
+        fun getWifiSyncStatus(): String {
+            return if (::localSyncManager.isInitialized) {
+                localSyncManager.getStatusJson().toString()
+            } else {
+                "{}"
+            }
         }
 
         @JavascriptInterface
