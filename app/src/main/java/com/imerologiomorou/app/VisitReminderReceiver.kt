@@ -56,12 +56,34 @@ class VisitReminderReceiver : BroadcastReceiver() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
                 if (manager.getNotificationChannel(CHANNEL_ID) == null) {
-                    val isEn = (TimerForegroundService.currentLang == "en")
-                    val name = if (isEn) "Doctor Visit Reminders" else "Υπενθυμίσεις Επίσκεψης Γιατρού"
-                    val desc = if (isEn) {
-                        "Notifications before upcoming pediatrician appointments"
-                    } else {
-                        "Ειδοποιήσεις πριν από προγραμματισμένες επισκέψεις στον παιδίατρο"
+                    val lang = TimerForegroundService.currentLang
+                    val name = when (lang) {
+                        "el" -> "Υπενθυμίσεις Επίσκεψης Γιατρού"
+                        "de" -> "Arzttermin-Erinnerungen"
+                        "fr" -> "Rappels de rendez-vous médicaux"
+                        "it" -> "Promemoria visite mediche"
+                        "ru" -> "Напоминания о приёме врача"
+                        "sr" -> "Podsetnici za preglede"
+                        "es" -> "Recordatorios de citas médicas"
+                        "pl" -> "Przypomnienia o wizytach"
+                        "pt" -> "Lembretes de consultas"
+                        "sv" -> "Påminnelser om läkarbesök"
+                        "no" -> "Påminnelser om legetimer"
+                        else -> "Doctor Visit Reminders"
+                    }
+                    val desc = when (lang) {
+                        "el" -> "Ειδοποιήσεις πριν από προγραμματισμένες επισκέψεις στον παιδίατρο"
+                        "de" -> "Benachrichtigungen vor anstehenden Kinderarztterminen"
+                        "fr" -> "Notifications avant les rendez-vous chez le pédiatre"
+                        "it" -> "Notifiche prima delle visite dal pediatra"
+                        "ru" -> "Уведомления перед визитами к педиатру"
+                        "sr" -> "Obaveštenja pre zakazanih pregleda kod pedijatra"
+                        "es" -> "Notificaciones antes de las citas con el pediatra"
+                        "pl" -> "Powiadomienia przed wizytami u pediatry"
+                        "pt" -> "Notificações antes das consultas pediátricas"
+                        "sv" -> "Aviseringar före bokade besök hos BVC eller läkare"
+                        "no" -> "Varsler før planlagte legetimer"
+                        else -> "Notifications before upcoming pediatrician appointments"
                     }
                     val channel = NotificationChannel(
                         CHANNEL_ID,

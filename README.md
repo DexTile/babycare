@@ -1,11 +1,13 @@
-# Ημερολόγιο Μωρού — Android Project (with Local Home Wi-Fi Sync)
+# Ημερολόγιο Μωρού — Android Project (Updatable Release Build + In-App Updater)
 
-Complete native Android project wrapping your Greek/English **Ημερολόγιο Μωρού** app:
-- **Local Home Wi-Fi Sync (2 Phones — Zero Cloud, Zero Accounts):** Built-in native peer discovery (`NsdManager` + UDP LAN broadcast + optional manual IP fallback) and direct TCP two-way smart merging (`LocalSyncManager.kt`). Both phones sync feeds, diapers, weights, edits, deletions, and baby profile directly over your home Wi-Fi with no Firebase, no URLs, and no internet required.
-- **Graphic Lock-Screen & Status-Bar Timer:** Custom `RemoteViews` timer matching the in-app design, baby theme color (Pink/Blue/Neutral), language (EL/EN), and dark mode, with Start/Pause/Resume, Save, and Clear controls.
-- **2-Row Responsive In-App Timer:** Start/Pause + Save on row 1, Clear below, saving exact `MM:SS` duration and keeping the screen awake while running or paused.
-- **First-Launch Baby Info Setup, Bilingual Support (Ελληνικά / English), Full JSON Backup & Restore, and **Backup for Doctor (PDF)** (pediatrician summary report with Save PDF, Share PDF, and Text Summary).**
+Complete native Android project for **Ημερολόγιο Μωρού / Baby Diary**:
+- **Seamless Updates Without Losing Data:** Permanently signed with a consistent keystore (`app/signing/app-release.jks`, or optional GitHub Secrets override) and auto-incrementing `versionCode`, so every new APK installs directly over the previous version while keeping all saved baby diary and health booklet records intact.
+- **Built-In In-App Updater (GitHub Releases):** GitHub Actions automatically publishes each build as a GitHub Release with the `.apk` attached. Open **Settings -> App Updates** to check, download, and install updates right inside the app.
+- **12 Languages:** Greek, English, German, French, Italian, Russian, Serbian, Spanish, Polish, Portuguese, Swedish, and Norwegian.
+- **Local Home Wi-Fi Sync (2 Phones — Zero Cloud), Lock-Screen Feed Timer, Health Booklet & Doctor Report PDF.**
 
-## Compile via GitHub Actions
-1. Unzip `ImerologioMorou_Android_v24.zip` and upload the files to the root of your GitHub repository (including `app/src/main/java/com/imerologiomorou/app/LocalSyncManager.kt`).
-2. Open **Actions -> Build Android APK** -> download **ImerologioMorou-APK** and install `app-debug.apk` on both phones.
+## How to Build & Update via GitHub Actions
+1. Unzip `ImerologioMorou_Android_v33.zip` and upload all files to your GitHub repository (including `.github/workflows/build-apk.yml`, `app/build.gradle.kts`, `app/signing/app-release.jks`, and `app/src/main/java/com/imerologiomorou/app/AppUpdateManager.kt`).
+2. Wait for **Actions -> Build Android APK** to finish — it creates a signed APK both in **Artifacts** and under **Releases**.
+3. **One-time switch from old debug builds:** Back up your data in **Settings -> Backup**, uninstall the old debug APK, install this signed `v33` APK, and restore your backup.
+4. **All future updates (`v34+`):** Just commit your changes to GitHub — tap **Settings -> App Updates -> Check for updates** inside the app (or install the new APK directly) to update in place without uninstalling or losing data.

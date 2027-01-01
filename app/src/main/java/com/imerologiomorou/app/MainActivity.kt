@@ -12,6 +12,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.CalendarContract
+import android.provider.Settings
 import android.view.WindowManager
 import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
@@ -53,6 +54,19 @@ class MainActivity : AppCompatActivity() {
     private lateinit var localSyncManager: LocalSyncManager
     @Volatile
     private var wifiSyncEnabled = false
+    private var pendingUpdateDownloadUrl: String? = null
+    @Volatile
+    private var updateDownloading = false
+
+    private val installPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) {
+        val pendingUrl = pendingUpdateDownloadUrl
+        pendingUpdateDownloadUrl = null
+        if (!pendingUrl.isNullOrBlank() && AppUpdateManager.canInstallPackages(this)) {
+            startApkDownloadAndInstall(pendingUrl)
+        }
+    }
 
     private val notifPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -104,11 +118,161 @@ class MainActivity : AppCompatActivity() {
                     out.write(json.toByteArray(Charsets.UTF_8))
                     out.flush()
                 }
-                val msg = if (TimerForegroundService.currentLang == "en") "Backup saved" else "Το αντίγραφο αποθηκεύτηκε"
+                val msg = tr("backup_saved")
                 Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
             } catch (e: Exception) {
-                val msg = if (TimerForegroundService.currentLang == "en") "Error saving backup" else "Σφάλμα αποθήκευσης αντιγράφου"
+                val msg = tr("backup_err")
                 Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun tr(key: String): String {
+        val lang = TimerForegroundService.currentLang
+        return when (key) {
+            "backup_saved" -> when (lang) {
+                "el" -> "Το αντίγραφο αποθηκεύτηκε"
+                "de" -> "Backup gespeichert"
+                "fr" -> "Sauvegarde enregistrée"
+                "it" -> "Backup salvato"
+                "ru" -> "Копия сохранена"
+                "sr" -> "Kopija je sačuvana"
+                "es" -> "Copia guardada"
+                "pl" -> "Kopia zapisana"
+                "pt" -> "Backup salvo"
+                "sv" -> "Kopia sparad"
+                "no" -> "Sikkerhetskopi lagret"
+                else -> "Backup saved"
+            }
+            "backup_err" -> when (lang) {
+                "el" -> "Σφάλμα αποθήκευσης αντιγράφου"
+                "de" -> "Fehler beim Speichern des Backups"
+                "fr" -> "Erreur d'enregistrement"
+                "it" -> "Errore nel salvataggio del backup"
+                "ru" -> "Ошибка сохранения копии"
+                "sr" -> "Greška pri čuvanju kopije"
+                "es" -> "Error al guardar la copia"
+                "pl" -> "Błąd zapisywania kopii"
+                "pt" -> "Erro ao salvar backup"
+                "sv" -> "Fel vid sparande av kopia"
+                "no" -> "Feil ved lagring av kopi"
+                else -> "Error saving backup"
+            }
+            "pdf_saved" -> when (lang) {
+                "el" -> "Η αναφορά για τον γιατρό αποθηκεύτηκε (PDF)"
+                "de" -> "Arztbericht (PDF) gespeichert"
+                "fr" -> "Rapport PDF enregistré"
+                "it" -> "Report PDF salvato"
+                "ru" -> "PDF-отчёт для врача сохранён"
+                "sr" -> "PDF izveštaj za lekara sačuvan"
+                "es" -> "Informe PDF guardado"
+                "pl" -> "Raport PDF zapisany"
+                "pt" -> "Relatório PDF salvo"
+                "sv" -> "Läkar-PDF sparad"
+                "no" -> "Lege-PDF lagret"
+                else -> "Doctor report PDF saved"
+            }
+            "pdf_err" -> when (lang) {
+                "el" -> "Σφάλμα αποθήκευσης PDF"
+                "de" -> "Fehler beim Speichern des PDF"
+                "fr" -> "Erreur d'enregistrement PDF"
+                "it" -> "Errore nel salvataggio PDF"
+                "ru" -> "Ошибка сохранения PDF"
+                "sr" -> "Greška pri čuvanju PDF-a"
+                "es" -> "Error al guardar el PDF"
+                "pl" -> "Błąd zapisywania PDF"
+                "pt" -> "Erro ao salvar PDF"
+                "sv" -> "Fel vid sparande av PDF"
+                "no" -> "Feil ved lagring av PDF"
+                else -> "Error saving PDF report"
+            }
+            "backup_empty" -> when (lang) {
+                "el" -> "Το αρχείο αντιγράφου είναι κενό"
+                "de" -> "Backup-Datei ist leer"
+                "fr" -> "Le fichier est vide"
+                "it" -> "Il file di backup è vuoto"
+                "ru" -> "Файл копии пуст"
+                "sr" -> "Fajl kopije je prazan"
+                "es" -> "El archivo está vacío"
+                "pl" -> "Plik kopii jest pusty"
+                "pt" -> "Arquivo de backup vazio"
+                "sv" -> "Filen är tom"
+                "no" -> "Filen er tom"
+                else -> "Backup file is empty"
+            }
+            "backup_read_err" -> when (lang) {
+                "el" -> "Σφάλμα ανάγνωσης αρχείου αντιγράφου"
+                "de" -> "Fehler beim Lesen der Backup-Datei"
+                "fr" -> "Erreur de lecture du fichier"
+                "it" -> "Errore di lettura del file"
+                "ru" -> "Ошибка чтения файла копии"
+                "sr" -> "Greška pri čitanju fajla"
+                "es" -> "Error al leer el archivo"
+                "pl" -> "Błąd odczytu pliku"
+                "pt" -> "Erro ao ler o arquivo"
+                "sv" -> "Fel vid läsning av filen"
+                "no" -> "Feil ved lesing av filen"
+                else -> "Error reading backup file"
+            }
+            "pdf_subject" -> when (lang) {
+                "el" -> "Ημερολόγιο Μωρού — Αναφορά για Παιδίατρο"
+                "de" -> "Babytagebuch — Arztbericht"
+                "fr" -> "Journal de Bébé — Rapport Pédiatre"
+                "it" -> "Diario del Bebè — Report Pediatra"
+                "ru" -> "Дневник Малыша — Отчёт для педиатра"
+                "sr" -> "Dnevnik Bebe — Izveštaj za pedijatra"
+                "es" -> "Diario del Bebé — Informe para Pediatra"
+                "pl" -> "Dziennik Malucha — Raport dla pediatry"
+                "pt" -> "Diário do Bebê — Relatório Pediátrico"
+                "sv" -> "Babydagbok — Läkar- & BVC-rapport"
+                "no" -> "Babydagbok — Legerapport"
+                else -> "Baby Diary — Doctor Report"
+            }
+            "pdf_share_title" -> when (lang) {
+                "el" -> "Αποστολή Αναφοράς στον Γιατρό"
+                "de" -> "Arztbericht teilen"
+                "fr" -> "Partager le rapport"
+                "it" -> "Condividi report"
+                "ru" -> "Поделиться отчётом"
+                "sr" -> "Podeli izveštaj"
+                "es" -> "Compartir informe"
+                "pl" -> "Udostępnij raport"
+                "pt" -> "Compartilhar relatório"
+                "sv" -> "Dela rapport"
+                "no" -> "Del rapport"
+                else -> "Share Doctor Report"
+            }
+            "no_calendar" -> when (lang) {
+                "el" -> "Δεν βρέθηκε εφαρμογή ημερολογίου στη συσκευή"
+                "de" -> "Keine Kalender-App gefunden"
+                "fr" -> "Aucune application calendrier trouvée"
+                "it" -> "Nessuna app calendario trovata"
+                "ru" -> "Приложение календаря не найдено"
+                "sr" -> "Aplikacija kalendara nije pronađena"
+                "es" -> "No se encontró aplicación de calendario"
+                "pl" -> "Nie znaleziono aplikacji kalendarza"
+                "pt" -> "Nenhum app de calendário encontrado"
+                "sv" -> "Ingen kalenderapp hittades"
+                "no" -> "Ingen kalenderapp funnet"
+                else -> "No calendar app found on this device"
+            }
+            "copied" -> when (lang) {
+                "el" -> "Αντιγράφηκε στο πρόχειρο"
+                "de" -> "In Zwischenablage kopiert"
+                "fr" -> "Copié dans le presse-papiers"
+                "it" -> "Copiato negli appunti"
+                "ru" -> "Скопировано в буфер"
+                "sr" -> "Kopirano u privremenu memoriju"
+                "es" -> "Copiado al portapapeles"
+                "pl" -> "Skopiowano do schowka"
+                "pt" -> "Copiado para a área de transferência"
+                "sv" -> "Kopierat till urklipp"
+                "no" -> "Kopiert til utklippstavlen"
+                else -> "Copied to clipboard"
+            }
+            else -> when (lang) {
+                "el" -> "Σφάλμα ενέργειας"
+                else -> "Action failed"
             }
         }
     }
@@ -132,10 +296,10 @@ class MainActivity : AppCompatActivity() {
                     out.write(pdfBytes)
                     out.flush()
                 }
-                val msg = if (TimerForegroundService.currentLang == "en") "Doctor report PDF saved" else "Η αναφορά για τον γιατρό αποθηκεύτηκε (PDF)"
+                val msg = tr("pdf_saved")
                 Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
             } catch (e: Exception) {
-                val msg = if (TimerForegroundService.currentLang == "en") "Error saving PDF report" else "Σφάλμα αποθήκευσης PDF"
+                val msg = tr("pdf_err")
                 Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
             }
         }
@@ -150,7 +314,7 @@ class MainActivity : AppCompatActivity() {
                 input.bufferedReader(Charsets.UTF_8).readText()
             }
             if (text.isNullOrBlank()) {
-                val msg = if (TimerForegroundService.currentLang == "en") "Backup file is empty" else "Το αρχείο αντιγράφου είναι κενό"
+                val msg = tr("backup_empty")
                 Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
                 return@registerForActivityResult
             }
@@ -160,7 +324,7 @@ class MainActivity : AppCompatActivity() {
                 null
             )
         } catch (e: Exception) {
-            val msg = if (TimerForegroundService.currentLang == "en") "Error reading backup file" else "Σφάλμα ανάγνωσης αρχείου αντιγράφου"
+            val msg = tr("backup_read_err")
             Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
         }
     }
@@ -434,6 +598,97 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun startApkDownloadAndInstall(downloadUrl: String) {
+        if (updateDownloading) return
+        if (!AppUpdateManager.canInstallPackages(this)) {
+            pendingUpdateDownloadUrl = downloadUrl
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    val permIntent = Intent(
+                        Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse("package:$packageName")
+                    )
+                    installPermissionLauncher.launch(permIntent)
+                }
+            } catch (_: Exception) {
+                pendingUpdateDownloadUrl = null
+            }
+            val payload = JSONObject().apply {
+                put("status", "need_permission")
+            }
+            webView.evaluateJavascript(
+                "if(window.onNativeUpdateDownload){window.onNativeUpdateDownload($payload);}",
+                null
+            )
+            return
+        }
+
+        updateDownloading = true
+        val startPayload = JSONObject().apply {
+            put("status", "downloading")
+            put("progress", 0)
+        }
+        webView.evaluateJavascript(
+            "if(window.onNativeUpdateDownload){window.onNativeUpdateDownload($startPayload);}",
+            null
+        )
+
+        AppUpdateManager.downloadApk(
+            context = this,
+            downloadUrl = downloadUrl,
+            onProgress = { pct ->
+                runOnUiThread {
+                    val p = JSONObject().apply {
+                        put("status", "downloading")
+                        put("progress", pct)
+                    }
+                    webView.evaluateJavascript(
+                        "if(window.onNativeUpdateDownload){window.onNativeUpdateDownload($p);}",
+                        null
+                    )
+                }
+            },
+            onSuccess = { apkFile ->
+                runOnUiThread {
+                    updateDownloading = false
+                    val done = JSONObject().apply {
+                        put("status", "installing")
+                        put("progress", 100)
+                    }
+                    webView.evaluateJavascript(
+                        "if(window.onNativeUpdateDownload){window.onNativeUpdateDownload($done);}",
+                        null
+                    )
+                    try {
+                        AppUpdateManager.launchApkInstaller(this, apkFile)
+                    } catch (_: Exception) {
+                        val err = JSONObject().apply {
+                            put("status", "error")
+                            put("error", "install_failed")
+                        }
+                        webView.evaluateJavascript(
+                            "if(window.onNativeUpdateDownload){window.onNativeUpdateDownload($err);}",
+                            null
+                        )
+                    }
+                }
+            },
+            onError = { errCode ->
+                runOnUiThread {
+                    updateDownloading = false
+                    val err = JSONObject().apply {
+                        put("status", "error")
+                        put("error", errCode)
+                    }
+                    webView.evaluateJavascript(
+                        "if(window.onNativeUpdateDownload){window.onNativeUpdateDownload($err);}",
+                        null
+                    )
+                }
+            }
+        )
+    }
+
     inner class AndroidBridge {
 
         @JavascriptInterface
@@ -522,13 +777,13 @@ class MainActivity : AppCompatActivity() {
                             createDoctorPdfLauncher.launch(fileName)
                         } catch (e: Exception) {
                             pendingDoctorPdfBytes = null
-                            val msg = if (TimerForegroundService.currentLang == "en") "Could not save PDF" else "Δεν ήταν δυνατή η αποθήκευση PDF"
+                            val msg = tr("pdf_err")
                             Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show()
                         }
                     }
                 } catch (e: Exception) {
                     runOnUiThread {
-                        val msg = if (TimerForegroundService.currentLang == "en") "Error creating PDF report" else "Σφάλμα δημιουργίας αναφοράς PDF"
+                        val msg = tr("pdf_err")
                         Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show()
                     }
                 }
@@ -555,26 +810,22 @@ class MainActivity : AppCompatActivity() {
                     )
                     runOnUiThread {
                         try {
-                            val isEn = (TimerForegroundService.currentLang == "en")
                             val shareIntent = Intent(Intent.ACTION_SEND).apply {
                                 type = "application/pdf"
                                 putExtra(Intent.EXTRA_STREAM, uri)
-                                putExtra(
-                                    Intent.EXTRA_SUBJECT,
-                                    if (isEn) "Baby Diary — Doctor Report" else "Ημερολόγιο Μωρού — Αναφορά για Παιδίατρο"
-                                )
+                                putExtra(Intent.EXTRA_SUBJECT, tr("pdf_subject"))
                                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                             }
-                            val chooserTitle = if (isEn) "Share Doctor Report" else "Αποστολή Αναφοράς στον Γιατρό"
+                            val chooserTitle = tr("pdf_share_title")
                             startActivity(Intent.createChooser(shareIntent, chooserTitle))
                         } catch (e: Exception) {
-                            val msg = if (TimerForegroundService.currentLang == "en") "Could not share PDF" else "Δεν ήταν δυνατή η αποστολή PDF"
+                            val msg = tr("pdf_err")
                             Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show()
                         }
                     }
                 } catch (e: Exception) {
                     runOnUiThread {
-                        val msg = if (TimerForegroundService.currentLang == "en") "Error creating PDF report" else "Σφάλμα δημιουργίας αναφοράς PDF"
+                        val msg = tr("pdf_err")
                         Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show()
                     }
                 }
@@ -614,7 +865,8 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun setLanguage(lang: String) {
-            val normalized = if (lang == "en") "en" else "el"
+            val supported = setOf("el", "en", "de", "fr", "it", "ru", "sr", "es", "pl", "pt", "sv", "no")
+            val normalized = if (lang in supported) lang else "el"
             TimerForegroundService.currentLang = normalized
             refreshNotificationUi()
         }
@@ -702,11 +954,7 @@ class MainActivity : AppCompatActivity() {
                     }
                     startActivity(calIntent)
                 } catch (e: Exception) {
-                    val msg = if (TimerForegroundService.currentLang == "en") {
-                        "No calendar app found on this device"
-                    } else {
-                        "Δεν βρέθηκε εφαρμογή ημερολογίου στη συσκευή"
-                    }
+                    val msg = tr("no_calendar")
                     Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show()
                 }
             }
@@ -737,11 +985,54 @@ class MainActivity : AppCompatActivity() {
                 try {
                     val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                     cm.setPrimaryClip(ClipData.newPlainText("ImerologioMorouBackup", text))
-                    val msg = if (TimerForegroundService.currentLang == "en") "Copied to clipboard" else "Αντιγράφηκε στο πρόχειρο"
+                    val msg = tr("copied")
                     Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show()
                 } catch (e: Exception) {
-                    val msg = if (TimerForegroundService.currentLang == "en") "Copy failed" else "Σφάλμα αντιγραφής"
+                    val msg = tr("copy_err")
                     Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun getAppVersionInfo(): String {
+            val info = AppUpdateManager.getCurrentVersionInfo(this@MainActivity)
+            return JSONObject().apply {
+                put("versionCode", info.versionCode)
+                put("versionName", info.versionName)
+                put("githubRepo", info.defaultRepo)
+            }.toString()
+        }
+
+        @JavascriptInterface
+        fun checkForUpdate(repoOverride: String, manual: Boolean) {
+            AppUpdateManager.checkForUpdate(this@MainActivity, repoOverride, manual) { resultJson ->
+                runOnUiThread {
+                    webView.evaluateJavascript(
+                        "if(window.onNativeUpdateCheck){window.onNativeUpdateCheck($resultJson);}",
+                        null
+                    )
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun downloadAndInstallUpdate(downloadUrl: String) {
+            runOnUiThread {
+                if (downloadUrl.isNotBlank()) {
+                    startApkDownloadAndInstall(downloadUrl)
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun openUrlExternal(url: String) {
+            runOnUiThread {
+                try {
+                    if (url.startsWith("https://") || url.startsWith("http://")) {
+                        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                    }
+                } catch (_: Exception) {
                 }
             }
         }

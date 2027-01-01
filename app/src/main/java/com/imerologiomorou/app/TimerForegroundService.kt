@@ -254,7 +254,7 @@ class TimerForegroundService : Service() {
     }
 
     private fun buildNotification(): Notification {
-        val isEn = (currentLang == "en")
+        val lang = currentLang
         val elapsedMs = getCurrentElapsedMs()
         val hasTime = isRunning || elapsedMs > 0L
         val formattedTime = formatMMSS(elapsedMs)
@@ -284,20 +284,150 @@ class TimerForegroundService : Service() {
         val togglePending = serviceActionPendingIntent(ACTION_TOGGLE, 1)
         val stopPending = serviceActionPendingIntent(ACTION_STOP, 3)
 
-        val headerTitle = if (isEn) "FEED TIMER" else "ΧΡΟΝΟΜΕΤΡΟ ΓΕΥΜΑΤΟΣ"
-        val compactPrefix = if (isEn) "Feed Timer" else "Χρονόμετρο"
+        val headerTitle = when (lang) {
+            "el" -> "ΧΡΟΝΟΜΕΤΡΟ ΓΕΥΜΑΤΟΣ"
+            "de" -> "STILL-TIMER"
+            "fr" -> "CHRONO REPAS"
+            "it" -> "TIMER POPPATA"
+            "ru" -> "ТАЙМЕР КОРМЛЕНИЯ"
+            "sr" -> "TAJMER OBROKA"
+            "es" -> "CRONÓMETRO DE TOMA"
+            "pl" -> "STOPER KARMIENIA"
+            "pt" -> "CRONÔMETRO DE MAMADA"
+            "sv" -> "MATNINGSTIMER"
+            "no" -> "AMMETIMER"
+            else -> "FEED TIMER"
+        }
+        val compactPrefix = when (lang) {
+            "el" -> "Χρονόμετρο"
+            "de" -> "Timer"
+            "fr" -> "Chrono"
+            "it" -> "Timer"
+            "ru" -> "Таймер"
+            "sr" -> "Tajmer"
+            "es" -> "Cronómetro"
+            "pl" -> "Stoper"
+            "pt" -> "Cronômetro"
+            "sv" -> "Timer"
+            "no" -> "Timer"
+            else -> "Feed Timer"
+        }
         val statusText = when {
-            isRunning -> if (isEn) "● Running" else "● Σε εξέλιξη"
-            hasTime -> if (isEn) "❚❚ Paused" else "❚❚ Σε παύση"
-            else -> if (isEn) "Ready" else "Έτοιμο"
+            isRunning -> when (lang) {
+                "el" -> "● Σε εξέλιξη"
+                "de" -> "● Läuft"
+                "fr" -> "● En cours"
+                "it" -> "● In corso"
+                "ru" -> "● Идёт"
+                "sr" -> "● U toku"
+                "es" -> "● En curso"
+                "pl" -> "● Trwa"
+                "pt" -> "● Ativo"
+                "sv" -> "● Pågår"
+                "no" -> "● Pågår"
+                else -> "● Running"
+            }
+            hasTime -> when (lang) {
+                "el" -> "❚❚ Σε παύση"
+                "de" -> "❚❚ Pausiert"
+                "fr" -> "❚❚ En pause"
+                "it" -> "❚❚ In pausa"
+                "ru" -> "❚❚ Пауза"
+                "sr" -> "❚❚ Pauza"
+                "es" -> "❚❚ En pausa"
+                "pl" -> "❚❚ Pauza"
+                "pt" -> "❚❚ Pausado"
+                "sv" -> "❚❚ Pausad"
+                "no" -> "❚❚ Satt på pause"
+                else -> "❚❚ Paused"
+            }
+            else -> when (lang) {
+                "el" -> "Έτοιμο"
+                "de" -> "Bereit"
+                "fr" -> "Prêt"
+                "it" -> "Pronto"
+                "ru" -> "Готово"
+                "sr" -> "Spremno"
+                "es" -> "Listo"
+                "pl" -> "Gotowe"
+                "pt" -> "Pronto"
+                "sv" -> "Redo"
+                "no" -> "Klar"
+                else -> "Ready"
+            }
         }
         val toggleLabel = when {
-            isRunning -> if (isEn) "❚❚ Pause" else "❚❚ Παύση"
-            hasTime -> if (isEn) "▶ Resume" else "▶ Συνέχεια"
-            else -> if (isEn) "▶ Start" else "▶ Έναρξη"
+            isRunning -> when (lang) {
+                "el" -> "❚❚ Παύση"
+                "de" -> "❚❚ Pause"
+                "fr" -> "❚❚ Pause"
+                "it" -> "❚❚ Pausa"
+                "ru" -> "❚❚ Пауза"
+                "sr" -> "❚❚ Pauza"
+                "es" -> "❚❚ Pausa"
+                "pl" -> "❚❚ Pauza"
+                "pt" -> "❚❚ Pausar"
+                "sv" -> "❚❚ Pausa"
+                "no" -> "❚❚ Pause"
+                else -> "❚❚ Pause"
+            }
+            hasTime -> when (lang) {
+                "el" -> "▶ Συνέχεια"
+                "de" -> "▶ Weiter"
+                "fr" -> "▶ Reprendre"
+                "it" -> "▶ Riprendi"
+                "ru" -> "▶ Продолжить"
+                "sr" -> "▶ Nastavi"
+                "es" -> "▶ Continuar"
+                "pl" -> "▶ Wznów"
+                "pt" -> "▶ Continuar"
+                "sv" -> "▶ Fortsätt"
+                "no" -> "▶ Fortsett"
+                else -> "▶ Resume"
+            }
+            else -> when (lang) {
+                "el" -> "▶ Έναρξη"
+                "de" -> "▶ Start"
+                "fr" -> "▶ Démarrer"
+                "it" -> "▶ Avvia"
+                "ru" -> "▶ Старт"
+                "sr" -> "▶ Start"
+                "es" -> "▶ Iniciar"
+                "pl" -> "▶ Start"
+                "pt" -> "▶ Iniciar"
+                "sv" -> "▶ Starta"
+                "no" -> "▶ Start"
+                else -> "▶ Start"
+            }
         }
-        val saveLabel = if (isEn) "Save" else "Αποθήκευση"
-        val stopLabel = if (isEn) "■ Clear / Stop" else "■ Καθαρισμός / Διακοπή"
+        val saveLabel = when (lang) {
+            "el" -> "Αποθήκευση"
+            "de" -> "Speichern"
+            "fr" -> "Enregistrer"
+            "it" -> "Salva"
+            "ru" -> "Сохранить"
+            "sr" -> "Sačuvaj"
+            "es" -> "Guardar"
+            "pl" -> "Zapisz"
+            "pt" -> "Salvar"
+            "sv" -> "Spara"
+            "no" -> "Lagre"
+            else -> "Save"
+        }
+        val stopLabel = when (lang) {
+            "el" -> "■ Καθαρισμός / Διακοπή"
+            "de" -> "■ Löschen / Stopp"
+            "fr" -> "■ Effacer / Arrêter"
+            "it" -> "■ Azzera / Stop"
+            "ru" -> "■ Сброс / Стоп"
+            "sr" -> "■ Obriši / Stop"
+            "es" -> "■ Limpiar / Parar"
+            "pl" -> "■ Wyczyść / Stop"
+            "pt" -> "■ Limpar / Parar"
+            "sv" -> "■ Rensa / Stopp"
+            "no" -> "■ Nullstill / Stopp"
+            else -> "■ Clear / Stop"
+        }
 
         val primaryBg = primaryBtnDrawable()
         val iconBg = iconBgDrawable()
